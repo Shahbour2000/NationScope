@@ -14,7 +14,7 @@ const ctx = (): EngineContext => ({
   companies: ok([fx("company-detail")]), companyIds: ["x"], taxes: ok(mapTaxes(fx("country-eg"), "eg")!),
   items: { concrete: ok({ bids: [["32400", 100], ["30000", 400]] as [string, number][], asks: [], trades: [], history: null, historyPoints: null, bookDepthLevels: 2 }) }, requests: 0,
 });
-const C = (o: Partial<Controls> = {}): Controls => ({ workers: 2, ownPPPerDay: 72, sellMode: "instant", absorbSharePct: 20, priceShiftPct: 0, caps: { ...DEFAULT_CAPS }, customWage: "", capital: "", ...o });
+const C = (o: Partial<Controls> = {}): Controls => ({ workers: 2, ownPPPerDay: 72, sellMode: "instant", absorbSharePct: 20, priceShiftPct: 0, caps: { ...DEFAULT_CAPS }, customWage: "", capital: "", scenario: "balanced", ...o });
 const NOW = Date.parse("2026-11-17T00:00:00Z");
 
 describe("company view model", () => {
@@ -104,5 +104,35 @@ describe("view model: chart data, recommendations, overview", () => {
     const ov = overview(ctx(), { capacityPP: 500n, capital: null }, NOW);
     expect(ov.opps.length).toBeGreaterThan(10); expect(ov.marketPct).toBe(10); expect(ov.referenceWage).toBe(BigInt(mapJobs(fx("jobs"))!.allowed!.median));
     const c = ctx(); c.market = { state: "rate_limited", reason: "upstream" }; expect(overview(c, { capacityPP: null, capital: null }, NOW).opps).toEqual([]);
+  });
+});
+
+import { goldText } from "@/features/economy-engine/domain/fixed";
+describe("loss explanation inside the view model (real fixtures, forced loss)", () => {
+  const lossC = (o: Partial<Controls> = {}) => C({ priceShiftPct: -50, ...o });
+  it("the headline profit of every wage choice equals the scenario plan, and a loss has causes and actions", () => {
+    const v = companyView(ctx(), fx("company-detail"), lossC(), NOW)!;
+    for (const o of v.analysis.outcomes) { const e = v.explanations[o.rec.id]; expect(e.profit).toBe(o.plan.profit); expect(e.parts.labour).toBe(o.plan.labourCost); expect(e.parts.netSales).toBe(o.plan.netRevenue); expect(e.profit).toBe(e.parts.netSales - e.parts.ingredients - e.parts.labour); }
+    const e = v.explanations.balanced; expect(e.status).toBe("loss"); expect(e.causes.length).toBeGreaterThan(0); expect(e.needs.priceRisePct === null || e.needs.priceRisePct > 0).toBe(true);
+  });
+  it("'Try it' reproduces the predicted profit: wage, own work and pause give exactly the simulator's number", () => {
+    for (const own of [72, 0]) {
+      const base = lossC({ ownPPPerDay: own }); const v = companyView(ctx(), fx("company-detail"), base, NOW)!; const e = v.explanations.balanced;
+      expect(e.actions.length).toBeGreaterThan(0);
+      for (const a of e.actions) {
+        if (a.kind === "wage") { const w = companyView(ctx(), fx("company-detail"), { ...base, customWage: goldText(a.wage, 4) }, NOW)!; expect(w.custom!.plan.profit).toBe(a.profitAfter); }
+        if (a.kind === "own-work") { const w = companyView(ctx(), fx("company-detail"), { ...base, workers: 0 }, NOW)!; expect(w.analysis.outcomes.find((x) => x.rec.id === "balanced")!.plan.profit).toBe(a.profitAfter); }
+        if (a.kind === "pause") { const w = companyView(ctx(), fx("company-detail"), { ...base, workers: 0, ownPPPerDay: 0 }, NOW)!; expect(w.explanations.balanced.status).toBe("idle"); expect(a.profitAfter).toBe(0n); }
+      }
+    }
+  });
+  it("a price rise named by the explanation really breaks even when applied as the price what-if", () => {
+    const v = companyView(ctx(), fx("company-detail"), lossC(), NOW)!; const r = v.explanations.balanced.needs.priceRisePct;
+    if (r !== null) { const w = companyView(ctx(), fx("company-detail"), lossC({ priceShiftPct: -50 + 0 }), NOW)!; expect(w.simulate()).toBeDefined(); expect(v.simulate({ extraPricePct: r, wage: v.analysis.outcomes[1]!.rec.wage }).profit >= 0n).toBe(true); }
+  });
+  it("a profitable company has no loss causes; alternatives are never the company's own product", () => {
+    const ok2 = companyView(ctx(), fx("company-detail"), C({ priceShiftPct: 100 }), NOW)!; expect(ok2.explanations.balanced.status).toBe("profit"); expect(ok2.explanations.balanced.causes).toEqual([]);
+    const c = ctx(); const ov = overview(c, { capacityPP: null, capital: null }, NOW);
+    const v = companyView(c, fx("company-detail"), lossC(), NOW, ov.opps)!; for (const a of v.explanations.balanced.actions) if (a.kind === "switch") expect(a.item).not.toBe("concrete");
   });
 });

@@ -73,21 +73,15 @@ const okAnalysis = (profits: bigint[], unsold = 0): Analysis => ({
     workerNetPerShift: null, workerNetPerDay: null })),
 });
 describe("recommendations", () => {
-  const ri = (o: Partial<Parameters<typeof recommend>[0]> = {}) => ({ analysis: okAnalysis([30n, 20n, 10n]), upgrades: [], currentItem: "concrete", currentVpp: 1000n, best: null, affordablePP: null, neededPP: 100n, ...o });
+  const ri = (o: Partial<Parameters<typeof recommend>[0]> = {}) => ({ analysis: okAnalysis([30n, 20n, 10n]), upgrades: [], affordablePP: null, neededPP: 100n, ...o });
   it("offers the balanced wage when it is profitable", () => { const r = recommend(ri()); expect(r[0]).toMatchObject({ kind: "offer-wage", scenario: "balanced", wage: 200n, profit: 20n }); });
-  it("falls back to the first profitable scenario, or says not profitable", () => {
+  it("falls back to the first profitable scenario; a loss gets no 'offer' (the explanation covers it)", () => {
     expect(recommend(ri({ analysis: okAnalysis([30n, -5n, -9n]) }))[0]).toMatchObject({ scenario: "conservative" });
-    expect(recommend(ri({ analysis: okAnalysis([-1n, -5n, -9n]) }))[0]).toMatchObject({ kind: "not-profitable", severity: "bad" });
+    expect(recommend(ri({ analysis: okAnalysis([-1n, -5n, -9n]) })).some((r) => r.kind === "offer-wage")).toBe(false);
   });
   it("warns about unsold units and short capital", () => {
     const r = recommend(ri({ analysis: okAnalysis([30n, 20n, 10n], 4), affordablePP: 40n }));
     expect(r.some((x) => x.kind === "unsold" && x.unsold === 4)).toBe(true); expect(r.some((x) => x.kind === "capital-short")).toBe(true);
-  });
-  it("suggests another product only for a clear gain", () => {
-    const best = { item: "steel", vppInstant: 1200n } as never;
-    expect(recommend(ri({ best })).some((x) => x.kind === "switch-product")).toBe(true);
-    expect(recommend(ri({ best: { item: "steel", vppInstant: 1050n } as never })).some((x) => x.kind === "switch-product")).toBe(false);
-    expect(recommend(ri({ best: { item: "concrete", vppInstant: 9999n } as never })).some((x) => x.kind === "switch-product")).toBe(false);
   });
   it("automation payback is quick only under the rule-of-thumb limit; storage only when binding", () => {
     const up = (days: number) => ({ code: "automatedEngine", fromLevel: 1, toLevel: 2, cost: 5n, gain: 24, valuePerDay: 1n, paybackDays: days, binding: null });

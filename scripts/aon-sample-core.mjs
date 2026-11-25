@@ -107,3 +107,27 @@ export async function sample({ fetchFn, base, player, maxCompanies = 3, extraIte
   manifest.items = [...items];
   return manifest;
 }
+
+/**
+ * Does the game's /search find a player from PART of the name? Asks for the full name, prefixes, a middle piece and other casings,
+ * and records for each whether the player's id came back. A failed request (429, timeout, network, 5xx) makes that probe "unknown":
+ * the verdict is only "no" when every probe that was answered says the player is absent.
+ */
+export async function probeSearch({ fetchFn, base, playerName, playerId, sleep = sleepReal, minGapMs = 1100, log = () => {} }) {
+  const name = playerName; const chars = [...name];
+  const variants = [["full", name], ["lowercase", name.toLowerCase()], ["uppercase", name.toUpperCase()]];
+  if (chars.length >= 3) variants.push(["prefix-2", chars.slice(0, 2).join("")], ["prefix-3", chars.slice(0, 3).join("")]);
+  if (chars.length >= 6) variants.push(["prefix-half", chars.slice(0, Math.ceil(chars.length / 2)).join("")], ["middle", chars.slice(1, Math.min(chars.length, 5)).join("")], ["suffix-3", chars.slice(-3).join("")]);
+  const out = []; let last = 0;
+  for (const [kind, q] of variants) {
+    const wait = last + minGapMs - Date.now(); if (wait > 0) await sleep(wait); last = Date.now();
+    const r = await request(fetchFn, `${base}/api/v1/search?q=${encodeURIComponent(q)}`, { sleep });
+    if (r.kind !== "ok") { out.push({ kind, query: q, result: r.kind, found: null, players: null }); log(`  probe ${kind}: ${r.kind}`); continue; }
+    const players = Array.isArray(rec(r.data).players) ? rec(r.data).players : null;
+    out.push({ kind, query: q, result: "ok", found: players === null ? null : players.some((x) => rec(x).id === playerId), players: players === null ? null : players.length });
+    log(`  probe ${kind} "${q}": ${players === null ? "no players group" : players.some((x) => rec(x).id === playerId) ? "found" : "not found"}`);
+  }
+  const answered = out.filter((x) => x.found !== null), partial = answered.filter((x) => x.kind.startsWith("prefix") || x.kind === "middle" || x.kind === "suffix-3");
+  const verdict = partial.length === 0 ? "inconclusive" : partial.some((x) => x.found) ? (partial.every((x) => x.found) ? "partial-supported" : "partial-some") : out.length - answered.length > 0 ? "inconclusive" : "exact-only";
+  return { probes: out, verdict };
+}

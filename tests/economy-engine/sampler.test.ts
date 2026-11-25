@@ -74,3 +74,24 @@ describe("sample(): discovers ids from a player name", () => {
   });
   it("itemCodesOf reads the real market fixture", () => { expect(itemCodesOf(fx("market"))).toContain("concrete"); });
 });
+
+import { probeSearch } from "../../scripts/aon-sample-core.mjs";
+describe("probeSearch(): finds out whether partial-name search works, never guesses", () => {
+  const player = { id: "usr_a", username: "AbuDujana" };
+  const game = (match: (q: string, name: string) => boolean, over: (q: string) => Res | null = () => null) => async (url: string): Promise<Res> => {
+    const q = decodeURIComponent(url.split("q=")[1] ?? ""); const o = over(q); if (o) return o;
+    return res(200, { players: match(q, player.username) ? [player] : [] });
+  };
+  const run = (f: (u: string) => Promise<Res>) => probeSearch({ fetchFn: f as never, base: "https://x", playerName: player.username, playerId: player.id, sleep: noSleep, minGapMs: 0 });
+  it("substring-capable search is 'partial-supported'", async () => { const r = await run(game((q, n) => n.toLowerCase().includes(q.toLowerCase()))); expect(r.verdict).toBe("partial-supported"); });
+  it("exact-name-only search is 'exact-only' (full name found, prefixes not)", async () => { const r = await run(game((q, n) => q.toLowerCase() === n.toLowerCase())); expect(r.verdict).toBe("exact-only"); expect(r.probes.find((x) => x.kind === "full")!.found).toBe(true); expect(r.probes.find((x) => x.kind === "prefix-3")!.found).toBe(false); });
+  it("prefix-only search is 'partial-some'", async () => { const r = await run(game((q, n) => n.toLowerCase().startsWith(q.toLowerCase()))); expect(r.verdict).toBe("partial-some"); });
+  it("a rate limit on some probes makes the answer inconclusive, never 'exact-only'", async () => {
+    const r = await run(game((q, n) => q.toLowerCase() === n.toLowerCase(), (q) => (q.length === 2 ? res(429) : null))); expect(r.verdict).toBe("inconclusive");
+    expect(r.probes.find((x) => x.kind === "prefix-2")).toMatchObject({ result: "rate_limited", found: null });
+  });
+  it("every probe failing is inconclusive", async () => { expect((await run(async () => res(500))).verdict).toBe("inconclusive"); });
+  it("short names are probed with what exists; Arabic names work", async () => {
+    const r = await probeSearch({ fetchFn: game((q) => q === "أبو")  as never, base: "https://x", playerName: "أبو دجانة", playerId: player.id, sleep: noSleep, minGapMs: 0 }); expect(r.probes.length).toBeGreaterThanOrEqual(5);
+  });
+});

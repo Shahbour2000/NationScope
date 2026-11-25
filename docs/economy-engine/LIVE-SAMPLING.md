@@ -11,7 +11,7 @@ npm test
 ```
 macOS/Linux: `node scripts/aon-sample.mjs --player "YourInGameName" --anonymize`
 
-Options: `--max-companies 3`, `--items concrete,steel` (extra items), `--out <folder>`, `--base <url>`. `--anonymize` replaces your name and ids and drops private-looking keys (email, discord, token, session, ip...). Public market, job and country data are kept as is.
+Options: `--probe-search` (also tests whether the game's search finds your player from PART of the name: writes `search-probe.json` with a verdict `partial-supported` / `partial-some` / `exact-only` / `inconclusive`; a failed request makes a probe "unknown", never "not found"), `--max-companies 3`, `--items concrete,steel` (extra items), `--out <folder>`, `--base <url>`. `--anonymize` replaces your name and ids and drops private-looking keys (email, discord, token, session, ip...). Public market, job and country data are kept as is.
 
 ## What it does
 About 15-25 requests, at most one per 1.1 s (the API allows 60/min). Order: market, jobs, latest trades of all items, `/players/by-name/{name}` (then `/players/{id}` only if skills are missing), the player's companies, up to 3 company details, region, country, then orders, 7-day history and trades for each company item. Files go to `tests/fixtures/real/live/` with a `manifest.json` listing every request and its result.

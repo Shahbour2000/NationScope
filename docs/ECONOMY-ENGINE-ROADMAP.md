@@ -1,6 +1,6 @@
 # NationScope Economy Engine: Roadmap (authoritative)
 
-Last updated: 2026-11-17 (Session 3). Status words: **Completed** = implemented AND tested/verified; **Partial**; **Not started**; **Blocked**.
+Last updated: 2026-11-18 (Session 4). Status words: **Completed** = implemented AND tested/verified; **Partial**; **Not started**; **Blocked**.
 Evidence labels: **[wiki]** stated in the game wiki, **[live]** seen in a real captured API response, **[inferred]** follows from several sources, **[assumption]** unverified default.
 
 ## 0. Repository state (Session 3 reconciliation)
@@ -10,20 +10,20 @@ Evidence labels: **[wiki]** stated in the game wiki, **[live]** seen in a real c
 - The Build Optimizer paths are still **absent** from this tree (only `src/lib/domain/player.ts` exists of the protected list). 14 files (player.ts + `src/features/builds` + `src/features/planner`) hash-verified identical before and after this session (`docs/economy-engine/protected-hashes-baseline.txt`, report in `docs/economy-engine/PROTECTED-HASH-REPORT.md`).
 - If newer work exists on GitHub, it did not reach this session: re-send the ZIP with `.git` or the repo URL and diff against this delivery.
 
+**Session 4 state:** no new repository upload (only screenshots). Work continued from the Session 3 working tree (the tree the user already runs: the screenshots show it with real AbuDujana data). Branch/SHA still unknown (no `.git`). Protected hashes: 14/14 identical before and after.
+
 ## 1. Where things stand
 
 | Area | Status | Verification |
 |---|---|---|
-| Phase 0 audit | Completed | previous session + section 0 |
-| Pure math core (`domain/`) | Completed | exact bigint; golden + property tests |
-| Data layer (`data/context.ts`) | Completed | discovery chain, failure semantics, request budget |
-| Opportunity detector (cross-product) | Completed | 19 tests on real market and trade fixtures |
-| Recommendations (actionable) | Completed | unit tests on every rule |
-| UI redesign (tabs, cards, charts, details) | Completed on fixtures and a synthetic mock | scripted real-browser check: 19 checks x 3 viewports pass |
-| Live sampling script (Windows-ready) | Completed (script + tests with a fake fetch) | **not run against the real game** |
-| Live API verification | **Blocked** | needs a run of the script from a machine that can reach the game |
-| 7-day history | Partial: wired and charted, shape **unverified** | `readHistory` is tolerant; labelled "not yet verified" in the UI |
-| Agents | Partial: formulas only, **gated** | still no base PP/hour and no endpoint (section 6) |
+| Pure math core, data layer, opportunity detector, recommendations | Completed (Sessions 2-3) | see section 3 |
+| **Player autocomplete** (route, controller, picker, keyboard, states) | Completed | 28 controller/route/loader tests + real-browser checks. **Partial-name matching of the game's /search is NOT verified** (section 8) |
+| **Loss explanation** (causes, needs, limits, simulator-confirmed actions) | Completed | 21 domain tests + view-level "Try it matches the simulator" tests |
+| **UI/UX reorganisation** (verdict-first company view, status chips, flow chart, advanced controls collapsed) | Completed on fixtures + synthetic mock | scripted browser: 39-40 checks x 3 viewports pass |
+| Live sampling script (+ `--probe-search`) | Completed (unrun against the real game) | fake-fetch tests |
+| Live API verification | **Blocked** | needs a run from a machine that can reach the game |
+| 7-day history | Wired, shape **unverified**, no longer drawn (the chart looked erratic) | trades-based sparkline only |
+| Agents | Partial / gated | still no base PP/hour, no endpoint |
 
 ## 2. Task table
 
@@ -41,16 +41,22 @@ Evidence labels: **[wiki]** stated in the game wiki, **[live]** seen in a real c
 | 10 | Live sampling script | Completed (unrun) | P1 | `scripts/aon-sample*.mjs`, `docs/economy-engine/LIVE-SAMPLING.md` | |
 | 11 | Parsing tests on real captures | Blocked | P1 | `tests/economy-engine/live-fixtures.test.ts` | 7 tests are skipped until captures exist |
 | 12 | Agents | Partial / gated | P4 | `domain/agents.ts` | |
+| 13 | Player autocomplete | Completed | P1 | `data/players.ts`, `ui/playerSearch.ts`, `ui/PlayerPicker.tsx`, `src/app/api/economy/players/route.ts` | details in `docs/economy-engine/PLAYER-SEARCH.md` |
+| 14 | Search probe for partial names | Completed (unrun) | P1 | `scripts/aon-sample-core.mjs` (`probeSearch`), `--probe-search` | verdict only from a real run |
+| 15 | Loss explanation | Completed | P1 | `domain/explain.ts`, `view.ts`, `ui/CompaniesTab.tsx` | `docs/economy-engine/PROFITABILITY-EXPLANATIONS.md` |
+| 16 | UI/UX reorganisation | Completed | P1 | `ui/*` | `docs/economy-engine/UX-REPORT.md` |
 
-## 3. Test counts (verified by running the suite, not copied from reports)
+## 3. Test counts (verified by running the suite)
 
 | | Files | Tests |
 |---|---|---|
 | Original baseline (clean ZIP) | 52 | **399** |
-| Previous delivery (Session 2) | 55 | 477 = 399 + **78** new (domain 55, data layer 12, view model/localisation 11) |
-| This delivery | 58 | **519** = 399 + **120** new; 512 pass, **7 skipped** (live fixtures) |
+| Session 2 delivery | 55 | 477 = 399 + 78 new |
+| Session 3 delivery | 58 | 519 = 399 + 120 new (512 pass, 7 skipped) |
+| **Session 4 delivery** | 61 | **583** = 399 + **184** new (**575 pass, 8 skipped**, 0 fail) |
 
-**Discrepancy resolved:** the Session 2 roadmap said "78 domain + 12 data + 11 view = 101". That was wrong: 78 was the **total** of the three engine files (55 + 12 + 11). The total 477 was correct. New in Session 3: opportunities 19, sampler 11, live fixtures 7 (skipped), view model +5 = 42 (78 + 42 = 120).
+Engine tests by file (Session 4): domain 55, context 12, explain 21, opportunities 18, player-search 28, sampler 17, ui-text 5, view 20, live-fixtures 8 (skipped until real captures exist) = 184. Change since Session 3 (+64): explain +21, player-search +28, ui-text +5, sampler +6, view +4, live-fixtures +1 skipped, opportunities -1 (a recommendation rule moved into the explanation module; its test was replaced).
+Earlier correction kept: Session 2's "78" was the total of its three engine files, not the domain tests.
 
 ## 4. Phase 0 findings (evidence)
 
@@ -77,6 +83,8 @@ Evidence labels: **[wiki]** stated in the game wiki, **[live]** seen in a real c
 10. **Market activity:** one `/market/trades` sample (latest <=100 trades of all items) gives units/day per item only when it has >=20 trades spanning >=1 h; otherwise "unknown".
 11. **Recommendations:** offer the balanced wage if profitable (else first profitable scenario, else "not profitable"); warn on unsold units, capital shortfall (`affordable PP < planned PP`), binding storage; suggest another product only if its value/PP is >=10% higher; automation is "quick" at <=30 days payback (both NationScope rules of thumb).
 
+12. **Loss explanation:** causes are comparable by "profit gained if this one factor disappeared" (inputs when they exceed sales, wages, taxes, unsold value); needs and actions come from re-running the same plan simulator. See `PROFITABILITY-EXPLANATIONS.md`.
+
 ## 6. Known limits and open questions
 
 - Bonus effect on engine PP and own-work PP is unverified (engine PP assumed bonus-free).
@@ -96,12 +104,14 @@ Re-checked in Session 3 (repo, API reference, fixtures, wiki): **no** base PP/ho
 
 1. **Run the live sampler** (needs a machine that can reach the game): `node scripts\aon-sample.mjs --player "YourName" --anonymize` (Windows: `docs/economy-engine/LIVE-SAMPLING.md`), then `npm test`. Until it runs, orders/history/by-name/offer shapes are **unverified**, the 7 live tests stay skipped, and no live-verification claim is made.
 2. Send the repo with `.git` or its URL if newer GitHub work exists.
-3. Agents: needs base output and endpoints from the game.
+3. Partial-name search: run `node scripts\aon-sample.mjs --player "Name" --probe-search --anonymize`; until then the autocomplete simply shows whatever the game returns and says "may need the full name" on an empty result.
+3b. Agents: needs base output and endpoints from the game.
 4. Decide whether competitor company bonuses (one `/companies/{id}` per offer) are worth the request budget.
 
 ## 9. Session log
 
 **Session 1 (2026-11-16):** documents-only research, first roadmap.
 **Session 2 (2026-11-17):** Phase 0, domain, data layer, first UI, 78 tests, cumulative ZIP.
-**Session 3 (2026-11-17):** repo reconciliation (identical to Session 2, no .git); test-count correction; opportunity detector, recommendations, series helpers; all-items trades and history wired into the data layer; Windows-ready sampling script with fake-fetch tests; UI redesigned (two tabs, product cards with icons, wage cards, profit-by-wage chart, price sparkline, expandable details); scripted browser verification (19 checks x EN desktop, EN tablet, AR phone); reports; cumulative ZIP verified on a clean baseline and on the uploaded ZIP.
-Remaining: live verification, history shape, agents, optional competitor-bonus adjustment, per-item deep order books for the opportunity list.
+**Session 3 (2026-11-17):** reconciliation (identical to Session 2), opportunity detector, recommendations, history/all-trades wiring, sampler, UI redesign v1, 519 tests.
+**Session 4 (2026-11-18):** screenshots reviewed (real data; bugs seen: "worth infinity" message, erratic unverified history chart, identical wage cards when only one wage is legal, generic loss message). Implemented: player autocomplete (found that the existing /search sample proves the row shape for a FULL name only), loss explanation engine, verdict-first UI, company cards with main reason and action, single best "switch" alternative, status chips on product cards, adaptive gold precision, one-per-player remount, `--probe-search`. Browser check found and fixed: stale tab/controls after selecting a player (view now remounted per player). 583 tests.
+Remaining: live verification + partial-name probe, history shape, agents, competitor-bonus adjustment, deeper order books for the product list.

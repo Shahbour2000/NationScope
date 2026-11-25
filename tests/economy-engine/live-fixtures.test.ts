@@ -27,3 +27,14 @@ live("live captured responses", () => {
   it("history is recognised", () => { for (const f of files.filter((x) => x.startsWith("history-"))) expect(readHistory(read(f)), f).not.toBeNull(); });
   it("item trades are recognised", () => { for (const f of files.filter((x) => x.startsWith("trades-"))) expect(readTrades(read(f)), f).not.toBeNull(); });
 });
+
+/** Partial-name search probe (`--probe-search`). Skipped until the probe has been run against the real game. */
+const probeFile = `${dir}/search-probe.json`;
+describe.skipIf(!existsSync(probeFile))("live: does /search match part of a player name?", () => {
+  it("the probe ran and recorded a verdict from the real game", () => {
+    const p = JSON.parse(readFileSync(probeFile, "utf8")) as { verdict: string; probes: { kind: string; result: string; found: boolean | null }[] };
+    expect(["partial-supported", "partial-some", "exact-only", "inconclusive"]).toContain(p.verdict);
+    expect(p.probes.find((x) => x.kind === "full")).toBeDefined();
+    for (const x of p.probes) if (x.result !== "ok") expect(x.found).toBeNull(); // a failed request is never recorded as "not found"
+  });
+});

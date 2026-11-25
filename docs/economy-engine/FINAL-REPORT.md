@@ -1,39 +1,32 @@
-# Economy Engine: implementation report (Session 3)
+# Economy Engine: implementation report (Session 4)
 
-## Delivered this session
-- **Repository reconciliation** (roadmap section 0): uploaded ZIP identical to the Session 2 delivery; no `.git`, so no branch/SHA; protected hashes unchanged.
-- **Test-count correction:** baseline 399; Session 2 added 78 (not 101); this delivery adds 42 more = 120 new, **519 total (512 pass, 7 skipped)**.
-- **Opportunity detector** (`domain/opportunities.ts`): ranks every recipe by gold earnable from visible demand at the going wage (value per point minus median allowed wage, times PP the best bid can absorb, capped by your capacity); signals for thin/no buyers, wide spread, no recent trades, wage above value, inferred recipe; start cost and affordability from capital.
-- **Recommendations** (`domain/recommendations.ts`): offer wage, not profitable, switch product, automation payback, storage binding, unsold units, capital shortfall, no capacity.
-- **Market analysis:** all-items activity from one `/market/trades` request; per-item history parsed (unverified) and charted with trades as fallback; VWAP, units/day, trend, volatility, supply state kept (supply thresholds labelled as rules of thumb).
-- **Company/capital:** production tax now read from the player's country; capacity from the player's own skills (workers x shifts x PP); capital-limited PP; profit-by-wage curve.
-- **Live sampling script** + tests with a fake fetch (429/timeouts/404 semantics, discovery, anonymisation) + skipped-until-captured parsing tests.
-- **UI/UX redesign** (see `UX-REPORT.md`).
-- **Agents:** re-investigated repo, API reference, fixtures, wiki: still no base output per hour and no endpoint. Stays gated; nothing invented.
+## Delivered
+1. **Player autocomplete** (`PLAYER-SEARCH.md`): route `/api/economy/players`, framework-free controller (min 2 chars, 300 ms debounce, abort + stale-answer protection, 30 s memory cache, 5 s back-off after 429), picker with full keyboard/ARIA support, explicit selection -> `?pid=<id>` -> loader by id (no by-name call). 429/timeout/network/unrecognised answers are never shown as "no players".
+2. **Loss explanation** (`PROFITABILITY-EXPLANATIONS.md`): ranked causes with real amounts, what would have to change, limits (negative value per point; legal minimum above value), and up to 3 actions whose impact is the simulator's own result; "Try it" reproduces it exactly.
+3. **UI/UX reorganisation** (`UX-REPORT.md`).
+4. **Bug fixes found in your screenshots/browser runs:** "worth ∞" message, identical wage cards, jagged unverified history chart no longer drawn, stale tab/controls after selecting a player, tiny amounts rounded to 0, missing minus sign on a negative result.
+5. **`--probe-search`** in the sampler to settle partial-name matching against the real game.
+6. Agents re-checked: still no base PP/hour or endpoint; stay gated.
 
-## Assumptions reviewed (none upgraded without evidence)
-| Assumption | Status | Reason |
-|---|---|---|
-| PP scale x10,000 | Inferred | capacity 4,000,000 vs storage level 2 = 400 PP; no contradicting data |
-| Skill effect linear between 0 and 10 | Inferred | wiki gives endpoints only |
-| Engine PP bonus-free | Assumed | no evidence either way |
-| Employer pays gross wage | Assumed | API shows gross, tax, net only |
-| Worker loyalty | Not included | worker-specific, not in company data |
-| Selling behaviour | Instant = visible best bid only; patient = best ask capped by an assumed market share | labelled in the UI |
+## Review of the existing implementation (what I found before changing)
+The generic message came from `recommend()` (`not-profitable`) and a second "switch product" banner that divided by the current value per point (hence "∞"). Everything needed to explain a loss already existed in `PlanResult` (labour, ingredients, market tax, revenue, unsold units) and the simulator inputs; no business logic was duplicated in components (UI only formats). `recommend()` now covers only good news and heads-up items; losses belong to `explain()`.
 
-## Verification (final tree)
+## Verification (final tree, and the clean copy with the ZIP applied)
 | Check | Result |
 |---|---|
 | `tsc --noEmit` | clean |
 | `npm run lint` | clean |
-| `npm test` | 58 files, 519 tests: 512 passed, 0 failed, 7 skipped (live fixtures) |
-| `npm run build` | succeeds |
-| Browser | 19 checks x 3 viewports pass (UX-REPORT.md) |
-| Protected hashes | 14/14 identical |
-| ZIP reproduction | applied to the original clean baseline and to the uploaded ZIP: both reproduce the tested tree (see delivery note) |
+| `npm test` | 61 files, **583 tests: 575 passed, 0 failed, 8 skipped** (live fixtures) |
+| `npm run build` | succeeds (new route `/api/economy/players`) |
+| Browser | 39-40 checks x 3 viewports pass |
+| Protected hashes | 14/14 identical before and after |
+| ZIP reproduction | applied to the original clean baseline and to the previously uploaded Session 2 tree: both equal the tested tree |
 
-## Not done / limits
-Live verification (blocked, see `LIVE-API-VERIFICATION-REPORT.md`); history-based statistics (shape unverified); deep order books per item for the opportunity ranking (only the best bid level is visible for all items); competitor company bonuses; agents UI. Product icons from the game CDN not visually verified.
+## Not verified / limits
+- **Partial-name search is unverified** (see above). **No live API run** from the build environment; real by-name, orders, history and offer shapes are still uncaptured (`LIVE-API-VERIFICATION-REPORT.md`).
+- Assumptions unchanged and labelled: PP scale x10,000, linear skill table, bonus-free engine PP, employer pays gross, worker loyalty not counted, supply and unsold thresholds are NationScope rules of thumb.
+- "Switch product" counts only the visible best buy order and assumes the same workers; it is an estimate, worded as one.
+- Game item icons not visually verified (fallback icon seen offline).
 
 ## Integration
-Unzip over the repository root (paths are repository-relative; it also works on a tree that already has the Session 2 engine). No files deleted. Then `npm ci && npx tsc --noEmit && npm run lint && npm test && npm run build`. Run the sampler per `LIVE-SAMPLING.md`.
+Unzip over the repository root (it also works on the Session 2/3 trees). No files deleted. `npm ci && npx tsc --noEmit && npm run lint && npm test && npm run build`. Run `node scripts\aon-sample.mjs --player "Name" --probe-search --anonymize` (see `LIVE-SAMPLING.md`).

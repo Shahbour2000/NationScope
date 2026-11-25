@@ -12,7 +12,10 @@
 | `/countries/{id}` taxes (income, market, selfWork, production) | `country-eg.json` |
 | `/players/{id}` skills `[{code, level, maxLevel}]` | `API/PLAYER_DATA_AUDIT.md`, `player-skills.json` (hand-transcribed) |
 
+| `/search?q=<full name>`: `players` rows `{id, username, avatarUrl, countryId, level}` | `tests/fixtures/real/search.json` (real capture, full name only); used by the autocomplete parser and route tests |
+
 ## NOT verified
+| `/search` with PART of a name (prefix, middle, casing) | **unknown**; the only capture is a full name. Run `--probe-search` (see `PLAYER-SEARCH.md`). The UI makes no claim either way |
 | Data | Status |
 |---|---|
 | `/players/by-name/{name}` body | never captured; parser accepts a bare profile or `{player: ...}`; falls back to `/players/{id}` |
