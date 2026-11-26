@@ -8,8 +8,10 @@ import { dailyAbsorption, instantSale, patientSale, supplyState, tradeWindow, tr
 import { RECIPES, recipeOf } from "./domain/recipes";
 import { activityFromTrades, findOpportunities, type Opportunity } from "./domain/opportunities";
 import { recommend, type Rec } from "./domain/recommendations";
+import { explain, type Alternative, type Explanation, type Simulate } from "./domain/explain";
+import { recommendWage } from "./domain/salary";
 import { bucketSeries, type SeriesPoint } from "./domain/series";
-import type { ScenarioId } from "./domain/salary";
+import { SCENARIO_ORDER, type ScenarioId } from "./domain/salary";
 import { levelOf, maxEnergy, productionPerShift, sustainedShiftsPerDay } from "./domain/skills";
 import { upgradeRoi, type UpgradeRoi } from "./domain/upgrades";
 
@@ -23,6 +25,8 @@ export interface Controls {
   caps: Record<ScenarioId, number>;
   customWage: string;
   capital: string;
+  /** Wage choice the explanation and the detail panel are about. */
+  scenario: ScenarioId;
 }
 export const DEFAULT_CAPS: Record<ScenarioId, number> = { conservative: 60, balanced: 75, competitive: 90 };
 
@@ -51,9 +55,13 @@ export interface CompanyView {
   curve: { wage: bigint; profit: bigint }[];
   spark: SeriesPoint[]; sparkSource: "history" | "trades" | null;
   recs: Rec[];
+  /** Why the company earns or loses what it does, one per wage choice. Every number comes from the same plan simulator. */
+  explanations: Record<ScenarioId, Explanation>;
+  /** Profit if wages stayed as chosen and nothing else changed, with unlimited demand (theory) is inside the explanation. */
+  simulate: Simulate;
 }
 
-export function companyView(ctx: EngineContext, raw: unknown, c: Controls, nowMs: number, best: Opportunity | null = null): CompanyView | null {
+export function companyView(ctx: EngineContext, raw: unknown, c: Controls, nowMs: number, alts: readonly Opportunity[] = []): CompanyView | null {
   const st = readCompany(raw); if (!st) return null;
   const recipe = recipeOf(st.itemCode);
   const ppPerUnit = st.ppPerUnit ?? recipe?.ppPerUnit ?? null;
@@ -98,15 +106,24 @@ export function companyView(ctx: EngineContext, raw: unknown, c: Controls, nowMs
     },
   });
 
+  const ownPP = BigInt(Math.max(0, Math.floor(c.ownPPPerDay)));
+  const outRow = rows.get(st.itemCode);
+  const bidLevels: Level[] = bids ?? (outRow?.bestBid != null && (outRow.bidQty ?? 0) > 0 ? [{ price: outRow.bestBid, qty: outRow.bidQty ?? 0 }] : []);
+  const capUnits = abs.unitsPerDay === null ? null : (abs.unitsPerDay * c.absorbSharePct) / 100;
+  const askRef = outRow?.bestAsk ?? outRow?.last ?? null;
+  const scaleP = (p: bigint, pct: number): bigint => roundDiv(p * BigInt(100 + pct), 100n);
+  /** The ONE plan simulator: scenarios, custom wage, curve, explanations and action impacts all run through it. */
+  const simFor = (defaultWage: bigint): Simulate => (o = {}) => {
+    const x = o.extraPricePct ?? 0;
+    const lv = bidLevels.map((l) => ({ price: scaleP(l.price, x), qty: l.qty }));
+    const ref = analysis.referencePrice === null ? null : scaleP(analysis.referencePrice, x);
+    const sell = o.unlimitedDemand ? patientSale(ref, null) : c.sellMode === "instant" ? instantSale(lv) : patientSale(askRef === null ? null : scaleP(askRef, x), capUnits);
+    const tx: Taxes = o.noTaxes ? { ...taxes, marketBp: 0n, productionBp: 0n } : taxes;
+    return evaluatePlan({ ppHired: o.hiredPP ?? hired, ppOwn: o.ownPP ?? ownPP, wage: o.wage ?? defaultWage, ppPerUnit, ingredientCostPerUnit: analysis.ingredientPerUnit ?? 0n, taxes: tx, sell });
+  };
   let custom: Custom | null = null;
   const cw = c.customWage.trim() === "" ? null : parseGoldDecimal(c.customWage);
-  if (cw !== null && analysis.ok) {
-    const rowsOut = rows.get(st.itemCode);
-    const bidLevels: Level[] = bids ?? (rowsOut?.bestBid != null && (rowsOut.bidQty ?? 0) > 0 ? [{ price: rowsOut.bestBid, qty: rowsOut.bidQty ?? 0 }] : []);
-    const cap = abs.unitsPerDay === null ? null : (abs.unitsPerDay * c.absorbSharePct) / 100;
-    const sell = c.sellMode === "instant" ? instantSale(bidLevels) : patientSale(rowsOut?.bestAsk ?? rowsOut?.last ?? null, cap);
-    custom = { wage: cw, netWagePerPP: netOfTax(cw, taxes.incomeBp), plan: evaluatePlan({ ppHired: hired, ppOwn: BigInt(Math.max(0, Math.floor(c.ownPPPerDay))), wage: cw, ppPerUnit, ingredientCostPerUnit: analysis.ingredientPerUnit ?? 0n, taxes, sell }) };
-  }
+  if (cw !== null && analysis.ok) custom = { wage: cw, netWagePerPP: netOfTax(cw, taxes.incomeBp), plan: simFor(cw)() };
 
   const steel = rows.get("steel")?.bestAsk ?? null;
   const near = storeNearFull(st, nowMs);
@@ -115,15 +132,11 @@ export function companyView(ctx: EngineContext, raw: unknown, c: Controls, nowMs
   const bal = analysis.outcomes.find((x) => x.rec.id === "balanced");
   const aff = capital !== null && bal && analysis.ingredientPerUnit !== null ? affordablePP(capital, bal.rec.wage, ppPerUnit, analysis.ingredientPerUnit) : null;
 
-  // Profit-vs-wage curve (same sale model and inputs as the scenarios, 25 steps up to the legal maximum or 3x the break-even wage).
+  // Profit-vs-wage curve (25 steps up to the legal maximum or twice the break-even wage).
   const curve: CompanyView["curve"] = [];
   if (analysis.ok && analysis.vpp !== null) {
-    const rowsOut = rows.get(st.itemCode);
-    const bidLevels: Level[] = bids ?? (rowsOut?.bestBid != null && (rowsOut.bidQty ?? 0) > 0 ? [{ price: rowsOut.bestBid, qty: rowsOut.bidQty ?? 0 }] : []);
-    const cap = abs.unitsPerDay === null ? null : (abs.unitsPerDay * c.absorbSharePct) / 100;
-    const sell = c.sellMode === "instant" ? instantSale(bidLevels) : patientSale(rowsOut?.bestAsk ?? rowsOut?.last ?? null, cap);
     const top = allowed ? allowed.max : analysis.vpp > 0n ? analysis.vpp * 2n : 1000n;
-    for (let k = 0; k <= 24; k++) { const w = (top * BigInt(k)) / 24n; curve.push({ wage: w, profit: evaluatePlan({ ppHired: hired, ppOwn: BigInt(Math.max(0, Math.floor(c.ownPPPerDay))), wage: w, ppPerUnit, ingredientCostPerUnit: analysis.ingredientPerUnit ?? 0n, taxes, sell }).profit }); }
+    for (let k = 0; k <= 24; k++) { const w = (top * BigInt(k)) / 24n; curve.push({ wage: w, profit: simFor(w)().profit }); }
   }
   // Price picture: the 7-day history when its (unverified) shape parsed, otherwise the latest trades of this item.
   const shiftN = (p: string) => Number(shiftPrice(BigInt(p), c.priceShiftPct) ?? 0n);
@@ -131,11 +144,29 @@ export function companyView(ctx: EngineContext, raw: unknown, c: Controls, nowMs
   const tradePts = bucketSeries(trades.map((t) => ({ at: t.at, price: Number(t.price) })));
   const spark = histPts.length >= 2 ? histPts : tradePts.length >= 2 ? tradePts : [];
   const sparkSource: CompanyView["sparkSource"] = histPts.length >= 2 ? "history" : tradePts.length >= 2 ? "trades" : null;
-  const neededPP = hired + BigInt(Math.max(0, Math.floor(c.ownPPPerDay)));
-  const recs = recommend({ analysis, upgrades, currentItem: st.itemCode, currentVpp: analysis.vpp, best, affordablePP: aff, neededPP });
+  const neededPP = hired + ownPP;
+  const recs = recommend({ analysis, upgrades, affordablePP: aff, neededPP });
+  // Alternatives: same workers and own points on another product, balanced wage for THAT product, visible best bid only.
+  const jobNets = jobs ? jobs.value.offersNet.map((x) => BigInt(x)) : [];
+  const alternatives: Alternative[] = [];
+  for (const o of alts) {
+    if (alternatives.length >= 3) break;
+    if (o.item === st.itemCode || o.vppInstant === null || o.ingredientCost === null || o.signals.includes("no-bids") || o.signals.includes("thin-depth")) continue;
+    const m = rows.get(o.item); if (!m || m.bestBid === null) continue;
+    const rec = recommendWage("balanced", { offersNet: jobNets, incomeBp: taxes.incomeBp, breakEven: o.vppInstant, allowed, capPctOverride: c.caps });
+    const plan = evaluatePlan({ ppHired: hired, ppOwn: ownPP, wage: rec.wage, ppPerUnit: o.recipe.ppPerUnit, ingredientCostPerUnit: o.ingredientCost, taxes, sell: instantSale([{ price: m.bestBid, qty: m.bidQty ?? 0 }]) });
+    alternatives.push({ item: o.item, profitAfter: plan.profit, wage: rec.wage, vppInstant: o.vppInstant });
+  }
+  const explanations = {} as Record<ScenarioId, Explanation>;
+  for (const id of SCENARIO_ORDER) {
+    const oc = analysis.outcomes.find((x) => x.rec.id === id);
+    explanations[id] = oc
+      ? explain({ plan: oc.plan, wage: oc.rec.wage, vpp: analysis.vpp, allowed, hiredPP: hired, ownPP, affordablePP: aff, neededPP, referencePrice: analysis.referencePrice, sim: simFor(oc.rec.wage), alternatives })
+      : explain({ plan: evaluatePlan({ ppHired: 0n, ppOwn: 0n, wage: 0n, ppPerUnit, ingredientCostPerUnit: 0n, taxes, sell: instantSale([]) }), wage: 0n, vpp: null, allowed, hiredPP: 0n, ownPP: 0n, affordablePP: null, neededPP: 0n, referencePrice: null, sim: simFor(0n), alternatives: [] });
+  }
 
   return {
-    state: st, analysis, custom, upgrades, nearFull: near, affordablePP: aff, curve, spark, sparkSource, recs,
+    state: st, analysis, custom, upgrades, nearFull: near, affordablePP: aff, curve, spark, sparkSource, recs, explanations, simulate: simFor(0n),
     market: { vwap7d: win.vwap, tradeCount: win.count, unitsPerDay: abs.unitsPerDay, spanHours: abs.spanHours, supply: sup.state, daysOfSupply: sup.daysOfSupply, volatilityPct: volatilityPct(trades), trendPct: trendPct(trades), askQty: rows.get(st.itemCode)?.askQty ?? null, bidQty: rows.get(st.itemCode)?.bidQty ?? null, bookLevels: item?.bookDepthLevels ?? 0, bookEvidence: itemSlot?.state === "ok" ? itemSlot.evidence : null },
     workers: { count: workers, shiftsPerDay: shifts, ppPerShift: ppShift, ppPerShiftWithBonus: ppShiftBonus, hiredPPPerDay: hired, skillLevel, skillEvidence, energyLevel },
     taxes: { ...taxes, marketEvidence: marketPct === null ? "assumption" : weak(taxSlot?.evidence) },

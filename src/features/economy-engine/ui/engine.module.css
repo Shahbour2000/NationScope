@@ -63,3 +63,33 @@ button.card:hover, button.card:focus-visible, .card[aria-pressed="true"] { borde
 .dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; flex: none; background: var(--muted); }
 .dot.g { background: var(--gain); } .dot.r { background: var(--loss); }
 @media (max-width: 40rem) { .big { font-size: 1.3rem; } .tab { padding: 0 0.7rem; } }
+.picker { position: relative; display: grid; gap: 0.25rem; max-inline-size: 32rem; }
+.pickerRow { display: flex; align-items: center; gap: 0.5rem; padding-inline: 0.75rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); min-block-size: var(--tap); }
+.pickerRow:focus-within { border-color: var(--brand-cyan); box-shadow: var(--glow); }
+.pickerInput { flex: 1; min-inline-size: 0; background: none; border: 0; color: var(--ink); font: inherit; outline: none; min-block-size: var(--tap); }
+.dropdown { position: absolute; inset-inline: 0; inset-block-start: 100%; z-index: 20; margin-block-start: 0.25rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-lg, 0 12px 30px rgba(0,0,0,.5)); max-block-size: 20rem; overflow-y: auto; }
+.options { list-style: none; margin: 0; padding: 0.25rem; display: grid; gap: 0.1rem; }
+.option { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem; border-radius: var(--radius-sm); cursor: pointer; min-block-size: var(--tap); }
+.optionActive, .option:hover { background: var(--surface-3); }
+.optText { display: grid; min-inline-size: 0; } .optText strong { overflow-wrap: anywhere; }
+.optionMsg { padding: 0.6rem 0.8rem; display: grid; gap: 0.4rem; justify-items: start; color: var(--muted); font-size: 0.88rem; }
+.picked { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-2); flex-wrap: wrap; }
+.srOnly { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.meter > i.mutedbar { background: var(--muted); } .meter > i.warnbar { background: var(--warn-ink); }
+.flow { display: grid; gap: 0.4rem; }
+.flowRow { display: grid; grid-template-columns: minmax(5.5rem, 8rem) 1fr minmax(5rem, auto); gap: 0.6rem; align-items: center; font-size: 0.88rem; }
+.flowRow .meter { block-size: 0.6rem; } .flowValue { text-align: end; font-variant-numeric: tabular-nums; } .flowLabel { color: var(--muted); }
+.flowResult { border-block-start: 1px solid var(--line); padding-block-start: 0.4rem; } .flowResult .flowLabel { color: var(--ink); font-weight: 600; }
+.verdict { display: grid; gap: 0.9rem; padding: 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-2); }
+.verdict.lossV { border-color: #8a2f45; } .verdict.gainV { border-color: #1f7a4d; }
+.vhead { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; } .vhead .big { font-size: 1.6rem; }
+.reason { display: grid; gap: 0.35rem; } .reason h4 { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.reason p { margin: 0; }
+.actionList { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.actionItem { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); flex-wrap: wrap; }
+.actionItem > span { flex: 1 1 14rem; min-inline-size: 0; } .actionItem.first { border-color: var(--brand-cyan); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.segBtn { display: grid; gap: 0.15rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); color: inherit; font: inherit; cursor: pointer; text-align: start; min-inline-size: 0; }
+.segBtn[aria-pressed="true"] { border-color: var(--brand-cyan); box-shadow: var(--glow); }
+.statusChip { margin-inline-start: auto; }
+@media (max-width: 40rem) { .flowRow { grid-template-columns: 5rem 1fr auto; } .seg { grid-template-columns: 1fr; } }

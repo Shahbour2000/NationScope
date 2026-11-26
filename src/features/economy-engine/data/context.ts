@@ -99,7 +99,8 @@ export interface EngineContext {
   requests: number;
 }
 
-export interface LoadOptions { player?: string; maxCompanies?: number; get?: Get }
+/** `playerId` (from the autocomplete selection) wins over `player` (an exact name typed in an old link). */
+export interface LoadOptions { player?: string; playerId?: string; maxCompanies?: number; get?: Get }
 
 export async function loadEngineContext(o: LoadOptions = {}): Promise<EngineContext> {
   let requests = 0;
@@ -110,11 +111,13 @@ export async function loadEngineContext(o: LoadOptions = {}): Promise<EngineCont
   const [market, jobs, activity] = await Promise.all([slot(() => get(endpoints.market()), mapMarket), slot(() => get(endpoints.jobs()), mapJobs), slot(() => get(endpoints.allTrades({ limit: 100 })), mapAllTrades)]);
   const ctx: EngineContext = { market, jobs, activity, player: null, companies: null, companyIds: [], taxes: null, items: {}, requests: 0 };
 
-  const name = o.player?.trim();
-  if (name) {
-    // Discovery: username -> player id (+ skills). If the by-name body has no skills, the profile by id is requested once.
-    let player = await slot(() => get(endpoints.playerByName(name)), mapPlayer);
-    if (player.state === "ok" && player.value.skills.length === 0) {
+  const name = o.player?.trim(), pid = o.playerId?.trim();
+  if (pid || name) {
+    // Discovery: a selected player id -> profile (skills included); or an exact username -> by-name (+ profile by id when skills are missing).
+    let player = pid
+      ? await slot(() => get(endpoints.player(pid)), mapPlayer)
+      : await slot(() => get(endpoints.playerByName(name!)), mapPlayer);
+    if (!pid && player.state === "ok" && player.value.skills.length === 0) {
       const full = await slot(() => get(endpoints.player((player as { value: PlayerJson }).value.id)), mapPlayer);
       if (full.state === "ok") player = full;
     }

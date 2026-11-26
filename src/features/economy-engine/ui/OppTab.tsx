@@ -1,13 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
-import type { Opportunity, Signal } from "../domain/opportunities";
+import type { Opportunity } from "../domain/opportunities";
 import type { Overview } from "../view";
 import { Meter, EvTag, ItemIcon, money, tone } from "./parts";
 import { fmt, type Text } from "./text";
 import s from "./engine.module.css";
 
 type Kind = "all" | "raw" | "made";
-const SHOW: readonly Signal[] = ["no-bids", "thin-depth", "wide-spread", "wage-above-value", "inferred-recipe"];
 
 export function OppTab({ ov, names, t, capacityPP, capacityInfo, capital, setCapital }: { ov: Overview; names: Record<string, string>; t: Text; capacityPP: bigint | null; capacityInfo: { w: number; s: number; p: number } | null; capital: string; setCapital: (v: string) => void }) {
   const [kind, setKind] = useState<Kind>("all"); const [hideThin, setHideThin] = useState(false); const [onlyAff, setOnlyAff] = useState(false);
@@ -17,14 +16,24 @@ export function OppTab({ ov, names, t, capacityPP, capacityInfo, capital, setCap
   const maxV = Math.max(1, ...top.map((o) => Number(o.vppInstant ?? 0n)));
   const Card = ({ o, i }: { o: Opportunity; i: number }) => {
     const v = o.vppInstant!;
+    const weak = o.signals.includes("thin-depth") || o.signals.includes("no-bids");
+    const status: [keyof Text["opp2"], string][] = [];
+    if (i < 3 && o.headroom !== null && o.headroom > 0n && !weak && o.affordable !== false) status.push(["top", "live"]);
+    else if (o.headroom !== null && o.headroom > 0n) status.push(["profitable", "cached"]);
+    else if (o.headroom !== null) status.push(["below", "assumption"]);
+    if (weak) status.push(["weak", "inferred"]);
+    if (o.affordable === false) status.push(["over", "assumption"]);
     return (
       <div className={s.card}>
         <div className={s.head}><span className={s.rank}>{i + 1}</span><ItemIcon code={o.item} /><strong>{nm(o.item)}</strong></div>
         <div><span className={`${s.big} ${tone(v)}`}>{money(v)}</span> <span className={s.sub}>{t.opp.perPP}</span></div>
         <Meter value={Math.max(0, Number(v))} max={maxV} kind={v > 0n ? "gain" : "loss"} />
         <div className={s.sub}>{o.visibleDemandUnits === null ? t.opp.noBuyers : fmt(t.opp.demand, { n: o.visibleDemandUnits })}{o.headroom !== null ? ` · ${o.headroom > 0n ? fmt(t.opp.vsWage, { d: money(o.headroom) }) : t.opp.belowWage}` : ""}</div>
-        {o.dailyProfit !== null && o.dailyProfit > 0n && <div className={`${s.sub} ${s.gain}`}>{fmt(t.opp.earn, { g: money(o.dailyProfit, 0) })}</div>}
-        <div className={s.chips}>{o.signals.filter((x) => SHOW.includes(x)).slice(0, 3).map((x) => <span key={x} className={`${s.chip} ${x === "inferred-recipe" ? s.inferred : s.warnTag}`} title={t.sigHelp[x]}>{t.sig[x]}</span>)}</div>
+        {o.dailyProfit !== null && o.dailyProfit > 0n && <div className={`${s.sub} ${s.gain}`}>{fmt(t.opp.earn, { g: money(o.dailyProfit) })}</div>}
+        <div className={s.chips}>
+          {status.map(([k, cls]) => <span key={k} className={`${s.chip} ${s[cls]}`}>{t.opp2[k]}</span>)}
+          {o.signals.filter((x) => x === "inferred-recipe" || x === "wide-spread").map((x) => <span key={x} className={`${s.chip} ${x === "inferred-recipe" ? s.inferred : s.warnTag}`} title={t.sigHelp[x]}>{t.sig[x]}</span>)}
+        </div>
       </div>
     );
   };

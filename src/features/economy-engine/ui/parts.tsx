@@ -57,3 +57,26 @@ export function CurveChart({ curve, marks, label }: { curve: { wage: bigint; pro
     </svg>
   );
 }
+
+/** "Where the money goes": sales, market tax, ingredients, wages and the result as one bar each, scaled to the largest. */
+export function FlowBars({ parts, profit, labels, unit }: { parts: { grossSales: bigint; marketTax: bigint; ingredients: bigint; labour: bigint }; profit: bigint; labels: { gross: string; tax: string; ingredients: string; wages: string; result: string }; unit: string }) {
+  const rows: { k: string; label: string; v: bigint; cls: string; sign: string }[] = [
+    { k: "g", label: labels.gross, v: parts.grossSales, cls: "gainbar", sign: "" },
+    { k: "t", label: labels.tax, v: parts.marketTax, cls: "mutedbar", sign: "−" },
+    { k: "i", label: labels.ingredients, v: parts.ingredients, cls: "warnbar", sign: "−" },
+    { k: "w", label: labels.wages, v: parts.labour, cls: "lossbar", sign: "−" },
+    { k: "r", label: labels.result, v: profit, cls: profit >= 0n ? "gainbar" : "lossbar", sign: profit > 0n ? "+" : profit < 0n ? "−" : "" },
+  ];
+  const max = Math.max(1, ...rows.map((r) => Math.abs(Number(r.v))));
+  return (
+    <div className={s.flow} role="img" aria-label={rows.map((r) => `${r.label} ${r.sign}${money(r.v < 0n ? -r.v : r.v)}`).join(", ")}>
+      {rows.map((r) => r.v === 0n && r.k !== "r" ? null : (
+        <div key={r.k} className={`${s.flowRow} ${r.k === "r" ? s.flowResult : ""}`}>
+          <span className={s.flowLabel}>{r.label}</span>
+          <div className={s.meter}><i className={s[r.cls]} style={{ inlineSize: `${Math.max(2, (Math.abs(Number(r.v)) / max) * 100)}%` }} /></div>
+          <span className={`${s.flowValue} ${r.k === "r" ? tone(r.v) : ""}`}>{r.sign}{money(r.v < 0n ? -r.v : r.v)} <span className={s.sub}>{unit}</span></span>
+        </div>
+      ))}
+    </div>
+  );
+}
