@@ -29,6 +29,11 @@ export interface ApiClientOptions {
   cacheTtlMs: number;
   staleMaxAgeMs: number;
   limiter: RateLimiter;
+  /**
+   * Wraps a resolved API result in a shared cache (production wires this to Next's
+   * `unstable_cache`). Defaults to no caching, which is what tests and scripts get.
+   */
+  wrap?: <T>(fn: () => Promise<T>, key: string, ttlMs: number) => Promise<T>;
   maxRetries?: number;
   maxRetryDelayMs?: number;
   maxCacheEntries?: number;
@@ -77,6 +82,7 @@ export class ApiClient {
   private readonly maxRetryDelayMs: number;
   private readonly maxCacheEntries: number;
   private readonly host: string;
+  private readonly wrap: NonNullable<ApiClientOptions["wrap"]>;
 
   constructor(private readonly o: ApiClientOptions) {
     this.fetchImpl = o.fetchImpl ?? ((...args) => fetch(...args));
@@ -87,10 +93,27 @@ export class ApiClient {
     this.maxRetryDelayMs = o.maxRetryDelayMs ?? 5000;
     this.maxCacheEntries = o.maxCacheEntries ?? 200;
     this.host = new URL(o.origin).host;
+    this.wrap = o.wrap ?? ((fn) => fn());
   }
 
   async get<T>(path: string, opts: GetOptions<T>): Promise<ApiResult<T>> {
     const url = this.buildUrl(path, opts.query);
+    const ttlMs = opts.ttlMs ?? this.o.cacheTtlMs;
+    const result = await this.wrap(() => this.read(url, opts), url, ttlMs);
+    // The age is measured now, not when the entry was stored: a shared cache can serve
+    // an entry that is minutes old, and the UI must say so.
+    return {
+      ...result,
+      meta: { ...result.meta, ageMs: Math.max(0, this.now() - Date.parse(result.meta.fetchedAt)) },
+    };
+  }
+
+  /**
+   * Fetch, validate and remember in this process. This is the body get() used to have;
+   * the shared cache in `wrap` sits above it and stores the resolved result, so a hit
+   * skips the request, the JSON parse and the schema validation together.
+   */
+  private async read<T>(url: string, opts: GetOptions<T>): Promise<ApiResult<T>> {
     const ttl = opts.ttlMs ?? this.o.cacheTtlMs;
     const hit = this.cache.get(url);
 
