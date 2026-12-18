@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchScore, normalize, rankSuggestions, type Suggestion } from "@/features/search/rank";
+import { matchScore, normalize, prepareSuggestions, rankPrepared, rankSuggestions, type Suggestion } from "@/features/search/rank";
 
 const s = (type: Suggestion["type"], id: string, name: string): Suggestion => ({ type, id, name, image: null, sub: null, href: `/${type}/${id}` });
 
@@ -42,5 +42,19 @@ describe("rankSuggestions", () => {
   it("returns nothing for an empty or unmatched query", () => {
     expect(rankSuggestions("", items)).toEqual([]);
     expect(rankSuggestions("qqq", items)).toEqual([]);
+  });
+});
+
+describe("rankPrepared", () => {
+  const items = [s("player", "1", "Egypt Fan"), s("country", "eg", "Egypt"), s("unit", "u1", "Egyptian Eagles"), s("alliance", "a", "Pact of steel")];
+  const extra = [s("player", "p9", "Egyptian Eagle"), s("country", "eg", "Egypt"), s("party", "pt1", "Egypt First")];
+  it("ranks a prepared index plus per-request rows exactly as rankSuggestions does", () => {
+    for (const q of ["egypt", "egy", "e", "steel", "first", "zzz", ""]) {
+      expect(rankPrepared(q, prepareSuggestions(items), extra)).toEqual(rankSuggestions(q, [...items, ...extra]));
+      expect(rankPrepared(q, prepareSuggestions(items), extra, 2)).toEqual(rankSuggestions(q, [...items, ...extra], 2));
+    }
+  });
+  it("drops a per-request row the index already holds", () => {
+    expect(rankPrepared("egypt", prepareSuggestions(items), [s("country", "eg", "Egypt")]).filter((x) => x.id === "eg")).toHaveLength(1);
   });
 });

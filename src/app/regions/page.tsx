@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Icon } from "@/components/Icon";
+import { Pager } from "@/components/Pager";
 import { Provenance } from "@/components/Provenance";
 import { countryName, itemName, type Display } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
 import { Flag, RegionLink } from "@/features/entities/entities";
-import { summarize } from "@/features/regions/analyze";
+import { parseOffset } from "@/features/explorer/catalog";
+import { pageOf, REGION_PAGE_SIZE, summarize } from "@/features/regions/analyze";
 import { getLocale, getMessages } from "@/i18n";
 import { getRegionsMap } from "@/lib/data/world";
 import { formatDuration } from "@/lib/format";
@@ -30,15 +32,19 @@ function Rows({ rows, showAll }: { rows: React.ReactNode[]; showAll: string }) {
   );
 }
 
-export default async function RegionsPage() {
+export default async function RegionsPage({ searchParams }: { searchParams: Promise<{ offset?: string }> }) {
   const m = getMessages(await getLocale());
   const t = m.regionsPage;
+  const offset = parseOffset((await searchParams).offset);
   let res;
   try { res = await getRegionsMap(); } catch (e) { return <><h1>{t.title}</h1><ApiErrorState error={e} retryLabel={m.common.retry} /></>; }
   const d = await getDisplay();
   const nowMs = Date.now();
   const nf = new Intl.NumberFormat(d.nl);
   const sum = summarize(res.regions, res.battles, nowMs);
+  // Occupied regions are the only list that grows without limit (583 of them when this was measured), so they are
+  // paged instead of shipped whole: one render stays bounded however large the world gets.
+  const occupiedPage = pageOf(sum.occupied, offset);
   const maxControl = sum.byCountry[0]?.[1] ?? 1;
   const all = (n: number) => t.showAll.replace("{n}", nf.format(n));
   const deposits = sum.deposits.map((r) => (
@@ -57,7 +63,7 @@ export default async function RegionsPage() {
       {b.defenderCountryId && <Country id={b.defenderCountryId} d={d} />}
     </li>
   ));
-  const occupied = sum.occupied.map((r) => (
+  const occupied = occupiedPage.map((r) => (
     <li key={r.id}>
       <span className={s.grow}><RegionLink id={r.id} d={d} /></span>
       {r.countryId && <span className={s.dim}>{t.heldBy}</span>}
@@ -85,7 +91,13 @@ export default async function RegionsPage() {
       <div className={s.cols}>
         <section className={s.sec}><h2>{t.depositsTitle} <small>{nf.format(deposits.length)}</small></h2>{deposits.length ? <Rows rows={deposits} showAll={all(deposits.length)} /> : <p className={s.empty}>{t.none}</p>}</section>
         <section className={s.sec}><h2>{t.frontTitle} <small>{nf.format(fronts.length)}</small></h2>{fronts.length ? <Rows rows={fronts} showAll={all(fronts.length)} /> : <p className={s.empty}>{t.none}</p>}</section>
-        <section className={s.sec}><h2>{t.occupiedTitle} <small>{nf.format(occupied.length)}</small></h2>{occupied.length ? <Rows rows={occupied} showAll={all(occupied.length)} /> : <p className={s.empty}>{t.none}</p>}</section>
+        <section className={s.sec}>
+          <h2>{t.occupiedTitle} <small>{nf.format(sum.occupied.length)}</small></h2>
+          {occupied.length ? <ul className={s.list}>{occupied}</ul> : <p className={s.empty}>{t.none}</p>}
+          {sum.occupied.length > REGION_PAGE_SIZE
+            ? <Pager basePath="/regions" offset={offset} pageSize={REGION_PAGE_SIZE} rowCount={occupied.length} prev={m.explorer.prev} next={m.explorer.next} />
+            : null}
+        </section>
         <section className={s.sec}><h2>{t.controlTitle}</h2><div className={`${s.list} ${s.bars}`}>{control}</div></section>
       </div>
       <Provenance meta={res.meta} m={m} />
