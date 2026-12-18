@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getConfig } from "@/lib/config/env";
 import { z } from "zod";
 import { endpoints } from "@/lib/api/endpoints";
@@ -12,12 +13,12 @@ import type { Endpoint } from "@/lib/api/endpoints";
 const get = (e: Endpoint) => getApiClient().get(e.path, { schema: anyJson, query: e.query });
 const listKey = (data: unknown, key: string): unknown => (Array.isArray(data) ? data : asRecord(data)[key]);
 
-export async function getCountries() {
+export const getCountries = cache(async () => {
   const { data, meta } = await get(endpoints.countries());
   const { rows, skipped } = parseRows(listKey(data, "countries"), countrySchema);
   const o = asRecord(data);
   return { countries: rows, skipped, worldDevelopment: typeof o.worldDevelopment === "number" ? o.worldDevelopment : null, meta };
-}
+});
 
 export function toDirectory(countries: { id: string; name: string; scheme?: string | null }[]): Directory {
   return {
@@ -36,14 +37,14 @@ export async function getCountrySummary(id: string) {
  * All wars. Active and ended wars are requested separately (`status=active` / `status=ended`) so a long active list
  * cannot crowd ended wars out of a size-capped response; rows are merged and de-duplicated by id.
  */
-export async function getWars() {
+export const getWars = cache(async () => {
   const [active, ended] = await Promise.all([get(endpoints.wars({ status: "active" })), get(endpoints.wars({ status: "ended" })).catch(() => null)]);
   const a = parseRows(listKey(active.data, "wars"), warSchema);
   const e = ended ? parseRows(listKey(ended.data, "wars"), warSchema) : { rows: [], skipped: 0 };
   const seen = new Set<string>();
   const rows = [...a.rows, ...e.rows].filter((w) => (seen.has(w.id) ? false : (seen.add(w.id), true)));
   return { rows, skipped: a.skipped + e.skipped, meta: active.meta, endedMissing: ended === null };
-}
+});
 
 export async function getWar(id: string) {
   const res = await getWars();
@@ -58,15 +59,15 @@ export async function getBattlesBetween(a: string, b: string) {
   return rows.filter((r) => ((r.attackerCountryId === a && r.defenderCountryId === b) || (r.attackerCountryId === b && r.defenderCountryId === a)) && !seen.has(r.id) && (seen.add(r.id), true));
 }
 
-export async function getBattles(status?: "active" | "finished") {
+export const getBattles = cache(async (status?: "active" | "finished") => {
   const { data, meta } = await get(endpoints.battles({ status, limit: 100 }));
   return { ...parseRows(listKey(data, "battles"), battleSchema), meta };
-}
+});
 
-export async function getAlliances() {
+export const getAlliances = cache(async () => {
   const { data, meta } = await get(endpoints.alliances());
   return { ...parseRows(listKey(data, "alliances"), allianceSchema), meta };
-}
+});
 
 export async function getCitizens(countryId: string, o: { offset: number; limit: number; search?: string }) {
   const { data, meta } = await get(endpoints.citizens(countryId, o));
@@ -74,10 +75,10 @@ export async function getCitizens(countryId: string, o: { offset: number; limit:
   return { ...parseRows(rec.citizens, citizenSchema), total: typeof rec.total === "number" ? rec.total : null, hasMore: rec.hasMore === true, meta };
 }
 
-export async function getGameLeaderboards() {
+export const getGameLeaderboards = cache(async () => {
   const { data, meta } = await get(endpoints.game());
   return { ...parseRows(asRecord(data).leaderboards, leaderboardSchema), meta };
-}
+});
 
 export async function getRanking(board: string, o: { period?: "all" | "daily" | "weekly" | "monthly" | "current"; periodKey?: string; limit?: number }) {
   const { data, meta } = await get(endpoints.ranking(board, o));
@@ -85,15 +86,15 @@ export async function getRanking(board: string, o: { period?: "all" | "daily" | 
   return { ...parseRows(rec.rows, rankingRowSchema), board: asRecord(rec.board), period: typeof rec.period === "string" ? rec.period : null, meta };
 }
 
-export async function getHistory() {
+export const getHistory = cache(async () => {
   const { data, meta } = await get(endpoints.history());
   return { ...parseRows(asRecord(data).items, historyItemSchema), meta };
-}
+});
 
-export async function getArticles() {
+export const getArticles = cache(async () => {
   const { data, meta } = await get(endpoints.articles());
   return { ...parseRows(asRecord(data).items, articleSchema), meta };
-}
+});
 
 export async function getGovernment(countryId: string) {
   const [gov, mem] = await Promise.all([get(endpoints.government(countryId)), get(endpoints.governmentMembers(countryId))]);
@@ -164,13 +165,13 @@ export async function getBattleHistory(): Promise<BattleHistory> {
   throw new Error("unreachable");
 }
 
-export async function getLawsCatalog() {
+export const getLawsCatalog = cache(async () => {
   const { data, meta } = await get(endpoints.lawsCatalog());
   const head = lawsCatalogSchema.safeParse(data);
   if (!head.success) throw new Error("Unexpected /laws response");
   const parsed = parseRows(head.data.laws, lawDefSchema);
   return { laws: parsed.rows, skipped: parsed.skipped, costItem: head.data.costItem ?? null, voteHours: head.data.voteHours ?? null, answerHours: head.data.counterpartAnswerHours ?? null, maxTax: head.data.maxTaxPercent ?? null, meta };
-}
+});
 
 export async function getCountryParties(countryId: string) {
   const { data, meta } = await get(endpoints.countryParties(countryId));
@@ -187,7 +188,7 @@ export async function getCountryElections(countryId: string) {
 }
 
 /** GET /regions: the world map (regions with owner/core owner/deposit, plus the battles running on it). */
-export async function getRegionsMap() {
+export const getRegionsMap = cache(async () => {
   const { data, meta } = await get(endpoints.regions());
   const obj = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
   const regionRow = z.object({ id: z.string(), countryId: z.string().nullish(), coreCountryId: z.string().nullish(), deposit: z.object({ type: z.string().nullish(), bonusPercent: z.number().nullish(), endsAt: z.string().nullish() }).passthrough().nullish() }).passthrough();
@@ -195,10 +196,10 @@ export async function getRegionsMap() {
   const regions = parseRows(Array.isArray(obj.regions) ? obj.regions : [], regionRow);
   const battles = parseRows(Array.isArray(obj.battles) ? obj.battles : [], battleRow);
   return { regions: regions.rows, battles: battles.rows, skipped: regions.skipped, meta };
-}
+});
 
 /** GET /contracts: mercenary bounties on running battles plus auctions/contracts (shape verified for rules and bounties). */
-export async function getContracts() {
+export const getContracts = cache(async () => {
   const { data, meta } = await get(endpoints.contracts());
   const o = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
   const bounty = z.object({
@@ -217,10 +218,10 @@ export async function getContracts() {
     fee: num(rules.acceptanceFeePercent), penalty: num(rules.cancellationPenaltyPercent), expiryHours: num(rules.contractExpiryHours),
     meta,
   };
-}
+});
 
 /** GET /tournaments: the running/most recent edition with its entrants, the next scheduled one, past editions and prize rules. */
-export async function getTournaments() {
+export const getTournaments = cache(async () => {
   const { data, meta } = await get(endpoints.tournaments());
   const o = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
   const reg = z.object({ id: z.string(), entrantId: z.string(), seed: z.number().nullish(), name: z.string().nullish(), registrarName: z.string().nullish() }).passthrough();
@@ -244,7 +245,7 @@ export async function getTournaments() {
     entryFee: str(rules.entryFee), cadenceWeeks: typeof rules.cadenceWeeks === "number" ? rules.cadenceWeeks : null, minRegistrations: typeof rules.minRegistrations === "number" ? rules.minRegistrations : null,
     meta,
   };
-}
+});
 
 const lawProposal = z.object({
   id: z.string(), lawCode: z.string(), params: z.record(z.string(), z.unknown()).nullish(), proposerId: z.string().nullish(), proposerName: z.string().nullish(), status: z.string().nullish(),
