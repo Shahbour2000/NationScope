@@ -27,10 +27,11 @@ export function buildApiUrl(origin: string, prefix: string, path: string): strin
 
 /**
  * Official image sources.
- * - Item icons: https://ageofnations.world/items/{itemCode}.webp (observed on the game's public site for tank, steel, case2,
- *   helmet4, rifle, oil, bread, grain, concrete, jet, chest4, sniper). Other item codes are assumed to follow the same pattern;
- *   a missing file falls back to an icon in the UI.
+ * - Item icons: {app origin}/items/{itemCode}.webp. Verified in the game itself (the market and inventory pages of
+ *   app.ageofnations.world load every good from that path, including equipment tiers such as helmet4/chest2). The
+ *   marketing host ageofnations.world serves only a handful of the same files, which is why icons went missing.
+ *   AOW_ITEM_ICON_ORIGIN overrides the host; a missing file still falls back to an icon in the UI.
  * - Player, unit, party and company-owner images: relative "/media/..." paths returned by the API, served from the API origin.
  * No country-flag asset has been found in the API or on the public site.
  */
-export const ITEM_ICON_BASE = "https://ageofnations.world/items";
+export const ITEM_ICON_BASE = `${(process.env.AOW_ITEM_ICON_ORIGIN ?? ENVIRONMENTS.main.defaultOrigin).replace(/\/+$/, "")}/items`;
