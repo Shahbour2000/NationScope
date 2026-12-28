@@ -133,8 +133,10 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         infoLabel={m.pagesUi.head.information}
         stats={[
           { label: s.level, value: p.level, tone: "sec" },
-          ...damageCells.map((x) => ({ label: x.label, value: x.v === null ? null : small(x.v) })),
-          { label: s.offices, value: offices },
+          { label: s.rank, value: p.prestige != null ? nf.format(p.prestige) : null, tone: "good" },
+          { label: s.offices, value: offices, tone: "sec" },
+          { label: pp.badges, value: p.badges.length, tone: "good" },
+          { label: pp.recruits, value: p.referrals != null ? nf.format(p.referrals) : null },
         ]}
       />
 
