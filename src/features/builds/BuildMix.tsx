@@ -21,11 +21,11 @@ export function BuildMixView({ counts, m, nl, pending, lowerBound, link }: { cou
     <div className={s.wrap}>
       <ul className={s.mix} data-state={pending ? "pending" : known ? "ready" : "unavailable"} aria-busy={pending || undefined}>
         {KINDS.map((k: BuildKind) => {
-          const inner = <><b>{known && counts ? nf.format(counts[k]) : "\u2014"}</b><BuildMark kind={k} size={15} label={m[k]} /></>;
+          const inner = <><BuildMark kind={k} size={15} /><b>{known && counts ? nf.format(counts[k]) : "\u2014"}</b><span className={s.lbl}>{m[k]}</span></>;
           return <li key={k} data-k={k}>{link && known ? <Link href={mixHref(link.entity, link.id, k)} className={s.hit} title={m.openList.replace("{kind}", m[k])}>{inner}</Link> : inner}</li>;
         })}
       </ul>
-      {lowerBound && known ? <small className={s.cov}>{m.lowerBound}</small> : null}
+      {lowerBound && known && counts && counts.classified < counts.total ? <small className={s.cov}>{m.lowerBound}</small> : null}
       {partial && counts ? <small className={s.cov}>{m.classifiedOf.replace("{c}", nf.format(counts.classified)).replace("{n}", nf.format(counts.total))}</small> : null}
     </div>
   );
