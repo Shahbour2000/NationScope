@@ -22,7 +22,7 @@ export interface HeadMini { icon: IconName; value: ReactNode; title: string; /**
  */
 export function ProfileHeader({
   crumbs, kicker, countryId, meta, image, imageFlag, title, description, owner, badges, mini, actions,
-  infoLabel, stats, statsLabel, tabs, d,
+  infoLabel, stats, statsLabel, tabs, d, stack,
 }: {
   crumbs?: HeadCrumb[];
   kicker?: ReactNode;
@@ -47,11 +47,13 @@ export function ProfileHeader({
   tabs?: ReactNode;
   /** Only needed when a country is named; pages that do not pass it still render. */
   d?: Display;
+  /** One column: the figures stack under the name instead of sitting in their own right-hand column. */
+  stack?: boolean;
 }) {
   const shown = (stats ?? []).filter((x) => x.value !== null && x.value !== undefined && x.value !== "");
   const hasContext = Boolean((countryId && d) || meta);
   return (
-    <header className="phead">
+    <header className="phead" data-stack={stack ? "true" : undefined}>
       {crumbs && crumbs.length > 0 ? (
         <nav className="phead-crumbs" aria-label={typeof kicker === "string" ? kicker : undefined}>
           {crumbs.map((c, i) => (

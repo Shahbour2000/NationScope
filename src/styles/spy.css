@@ -977,3 +977,20 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .bc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; font-size: 12px; color: var(--dim); }
 .bc-meta .spill { margin: 0; }
 .bc-score b { color: var(--ink-2); font-family: var(--font-num); }
+
+/* Stacked variant: the reference player profile keeps everything in one column - image, name, then the figures
+   listed under each other with the value first and its label beside it. */
+.spy .phead[data-stack="true"] .phead-main { grid-template-columns: minmax(0, 1fr); }
+.spy .phead[data-stack="true"] .phead-info { grid-column: 1 / -1; margin-block-start: 0.7rem; }
+.spy .phead[data-stack="true"] .phead-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, max-content)); gap: 0.55rem 1.6rem; }
+.spy .phead[data-stack="true"] .phead-img, .spy .phead[data-stack="true"] .phead-img img, .spy .phead[data-stack="true"] .phead-img .img-fallback { inline-size: 84px; block-size: 84px; border-radius: 12px; }
+
+/* Two action cards under the player's damage block: icon, title, one line, chevron. */
+.actioncards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.6rem; margin-block-start: 0.8rem; }
+.actioncard { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.85rem; background: rgba(255, 255, 255, 0.025); color: inherit; text-decoration: none; }
+.actioncard:hover { background: rgba(255, 255, 255, 0.05); text-decoration: none; }
+.actioncard .ac-icon { display: inline-grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 8px; background: rgba(25, 200, 255, 0.12); color: var(--sec); flex: none; }
+.actioncard .ac-body { display: grid; gap: 0.1rem; min-inline-size: 0; }
+.actioncard .ac-body b { font-size: 14px; font-weight: 700; }
+.actioncard .ac-body span { font-size: 12px; color: var(--dim-2); }
+.actioncard > .icon { color: var(--dim-2); flex: none; }

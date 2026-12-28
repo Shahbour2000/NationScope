@@ -478,6 +478,7 @@ export const en = {
     durability: "Durability", recentActivity: "Recent activity", noActivityFeed: "The API returned no public activity for this player.",
     colSlot: "Slot", colItem: "Item", colRarity: "Rarity", colDurability: "Durability", colStats: "Stats",
     colSkill: "Skill", colLevel: "Level", colProgress: "Progress", colEvent: "Event", colWhen: "When",
+    dailyStats: "Daily stats", dailyStatsDesc: "See how you rank today.", hof: "Leaderboards", hofDesc: "See where you stand.",
   },
   units: {
     title: "Military units",
@@ -1013,6 +1014,7 @@ export const ar: Messages = {
     durability: "المتانة", recentActivity: "النشاط الأخير", noActivityFeed: "لم تُرجع الواجهة أي نشاط عام لهذا اللاعب.",
     colSlot: "الخانة", colItem: "المعدة", colRarity: "الندرة", colDurability: "المتانة", colStats: "الخصائص",
     colSkill: "المهارة", colLevel: "المستوى", colProgress: "التقدم", colEvent: "الحدث", colWhen: "الوقت",
+    dailyStats: "إحصاءات اليوم", dailyStatsDesc: "شاهد ترتيبك اليوم.", hof: "لوحات الصدارة", hofDesc: "شاهد موقعك بين اللاعبين.",
   },
   units: {
     title: "الوحدات العسكرية",

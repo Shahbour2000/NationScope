@@ -38,8 +38,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const p = res.player;
   const d = await getDisplay();
   const nf = new Intl.NumberFormat(d.nl);
-  const compact = new Intl.NumberFormat(d.nl, { notation: "compact", maximumFractionDigits: 1 });
-  const small = (v: string | null) => (v === null ? "—" : compact.format(Number(v)));
   const build = p.hasSkills ? classifyBuild(p.skills) : null;
   const groups = groupSkills(p.skills);
   const names = b.skills as Record<string, string>;
@@ -104,58 +102,99 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="spy" data-sec="player">
-      <ProfileHeader
-        d={d}
-        crumbs={[{ href: "/players", label: m.nav.players }, { href: base, label: p.name }]}
-        countryId={p.countryId}
-        meta={<>
-          {p.rankCode ? <span className="spill">{humanizeCode(p.rankCode)}</span> : null}
-          {p.online !== null ? <span className="spill" data-tone={p.online ? "good" : undefined}>{p.online ? u.onlineNow : u.offline}</span> : null}
-          {p.premium ? <span className="spill" data-tone="good">{pp.premium}</span> : null}
-          {build?.kind ? <Link href={`/builds/player/${encodeURIComponent(p.id)}/${build.kind}`} title={b.openList.replace("{kind}", buildName(build.kind))}><BuildBadge kind={build.kind} m={b} /></Link> : null}
-        </>}
-        image={<RemoteImage src={p.avatar} size={56} round fallback={<span aria-hidden="true"><Icon name="user" size={26} /></span>} />}
-        title={p.name}
-        owner={(p.unit || p.party || p.homeRegionId) ? <>
-          {p.unit ? (
-            <Link href={`/units/${encodeURIComponent(p.unit.id)}`} title={p.unit.name} className="nm-link">
-              {unitLogo ? <RemoteImage src={unitLogo} size={18} cls="nm-img" fallback={<Icon name="unit" size={13} />} /> : <Icon name="unit" size={13} />} {p.unit.name}{p.unit.role ? ` · ${humanizeCode(p.unit.role)}` : ""}
-            </Link>
-          ) : null}
-          {p.party ? (
-            <Link href={`/parties/${encodeURIComponent(p.party.id)}`} title={p.party.name} className="nm-link">
-              {partyLogo ? <RemoteImage src={partyLogo} size={18} cls="nm-img" fallback={<Icon name="landmark" size={13} />} /> : <Icon name="landmark" size={13} />} {p.party.name}{p.party.role ? ` · ${humanizeCode(p.party.role)}` : ""}
-            </Link>
-          ) : null}
-          {p.homeRegionId ? <RegionLink id={p.homeRegionId} d={d} /> : null}
-        </> : undefined}
-        actions={<PinButton labels={m.pins} target={{ type: "player", id: p.id, name: p.name, image: p.avatar, href: base }} />}
-        infoLabel={m.pagesUi.head.information}
-        stats={[
-          { label: s.level, value: p.level, tone: "sec" },
-          { label: s.rank, value: p.prestige != null ? nf.format(p.prestige) : null, tone: "good" },
-          { label: s.offices, value: offices, tone: "sec" },
-          { label: pp.badges, value: p.badges.length, tone: "good" },
-          { label: pp.recruits, value: p.referrals != null ? nf.format(p.referrals) : null },
-        ]}
-      />
-
       {items.length > 0 ? (
         <section className="scard" aria-label={pp.timeline}>
           <h2 className="scard-h">
-            <span><Icon name="clock" size={14} />{pp.timeline}</span>
-            <small>{items.length} · {offices} {s.offices}</small>
+            <span><Icon name="clock" size={14} />{pp.timeline}<small>{items.length} · {offices} {s.offices}</small></span>
+            <ul className="legend">
+              {legendCats.map((c) => (
+                <li key={c}><i style={{ ["--c" as string]: CAT_COLOR[c] }} />{c === "account" ? pp.accountCreated : c === "president" ? term("role", "president", d) : c === "vice" ? term("role", "vicePresident", d) : c === "minister" ? pp.minister : c === "congress" ? term("role", "congress", d) : pp.otherOffice}</li>
+              ))}
+            </ul>
           </h2>
           <CareerTimeline items={items} nowMs={nowMs} nl={d.nl} rtl={d.locale === "ar"} label={pp.timeline} ongoingLabel={pp.ongoing} todayLabel={pp.today} />
-          <ul className="legend" style={{ marginBlockStart: "0.6rem" }}>
-            {legendCats.map((c) => (
-              <li key={c}><i style={{ ["--c" as string]: CAT_COLOR[c] }} />{c === "account" ? pp.accountCreated : c === "president" ? term("role", "president", d) : c === "vice" ? term("role", "vicePresident", d) : c === "minister" ? pp.minister : c === "congress" ? term("role", "congress", d) : pp.otherOffice}</li>
-            ))}
-          </ul>
         </section>
       ) : null}
 
-      <div className="scols" data-2 style={{ marginBlockStart: "0.75rem" }}>
+      <div className="scols" data-2>
+        <div className="ucol">
+          <ProfileHeader
+            stack
+            d={d}
+            crumbs={[{ href: "/players", label: m.nav.players }, { href: base, label: p.name }]}
+            countryId={p.countryId}
+            meta={<>
+              {p.rankCode ? <span className="spill">{humanizeCode(p.rankCode)}</span> : null}
+              {p.online !== null ? <span className="spill" data-tone={p.online ? "good" : undefined}>{p.online ? u.onlineNow : u.offline}</span> : null}
+              {p.premium ? <span className="spill" data-tone="good">{pp.premium}</span> : null}
+              {build?.kind ? <Link href={`/builds/player/${encodeURIComponent(p.id)}/${build.kind}`} title={b.openList.replace("{kind}", buildName(build.kind))}><BuildBadge kind={build.kind} m={b} /></Link> : null}
+            </>}
+            image={<RemoteImage src={p.avatar} size={56} round fallback={<span aria-hidden="true"><Icon name="user" size={26} /></span>} />}
+            title={p.name}
+            owner={(p.unit || p.party || p.homeRegionId) ? <>
+              {p.unit ? (
+                <Link href={`/units/${encodeURIComponent(p.unit.id)}`} title={p.unit.name} className="nm-link">
+                  {unitLogo ? <RemoteImage src={unitLogo} size={18} cls="nm-img" fallback={<Icon name="unit" size={13} />} /> : <Icon name="unit" size={13} />} {p.unit.name}{p.unit.role ? ` · ${humanizeCode(p.unit.role)}` : ""}
+                </Link>
+              ) : null}
+              {p.party ? (
+                <Link href={`/parties/${encodeURIComponent(p.party.id)}`} title={p.party.name} className="nm-link">
+                  {partyLogo ? <RemoteImage src={partyLogo} size={18} cls="nm-img" fallback={<Icon name="landmark" size={13} />} /> : <Icon name="landmark" size={13} />} {p.party.name}{p.party.role ? ` · ${humanizeCode(p.party.role)}` : ""}
+                </Link>
+              ) : null}
+              {p.homeRegionId ? <RegionLink id={p.homeRegionId} d={d} /> : null}
+            </> : undefined}
+            actions={<PinButton labels={m.pins} target={{ type: "player", id: p.id, name: p.name, image: p.avatar, href: base }} />}
+            infoLabel={m.pagesUi.head.information}
+            stats={[
+              { label: s.level, value: p.level, tone: "sec" },
+              { label: s.rank, value: p.prestige != null ? nf.format(p.prestige) : null, tone: "good" },
+              { label: s.offices, value: offices, tone: "sec" },
+              { label: pp.badges, value: p.badges.length, tone: "good" },
+              { label: pp.recruits, value: p.referrals != null ? nf.format(p.referrals) : null },
+            ]}
+          />
+        </div>
+
+        <div className="ucol">
+            <section className="scard" aria-label={pp.damageTitle}>
+              <h2 className="scard-h"><span><Icon name="flame" size={14} />{pp.damageTitle}</span></h2>
+              <div className="tilegrid">
+                {damageCells.map((x) => (
+                  <div key={x.label} className="stat2" style={{ cursor: "default" }}>
+                    <span className="kpi-body"><span className="kpi-label">{x.label}</span><span className="kpi-val" title={x.v ?? undefined}>{nf.format(BigInt(x.v!))}</span></span>
+                  </div>
+                ))}
+              </div>
+              {eco || ecoRecent ? (
+                <>
+                  <h3 className="scard-h" style={{ marginBlockStart: "0.9rem" }}><span><Icon name="coins" size={14} />{pp.economyTitle}</span>{eco?.from ? <small>{pp.since} {when(eco.from)}</small> : null}</h3>
+                  <div className="tilegrid">
+                    {eco?.wagesEarned != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.wages}</span><span className="kpi-val"><Money value={String(eco.wagesEarned)} d={d} /></span></span></div> : null}
+                    {eco?.unitsProduced != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.produced}</span><span className="kpi-val">{nf.format(eco.unitsProduced)}</span></span></div> : null}
+                    {eco?.shiftsWorked != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.shifts}</span><span className="kpi-val">{nf.format(eco.shiftsWorked)}</span></span></div> : null}
+                    {eco?.employeeShifts != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.employeeShifts}</span><span className="kpi-val">{nf.format(eco.employeeShifts)}</span></span></div> : null}
+                    {eco?.marketBuys ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.buys}</span><span className="kpi-val">{nf.format(eco.marketBuys.trades ?? 0)} <small className="kv-sub">{nf.format(eco.marketBuys.units ?? 0)} {pp.units}</small></span></span></div> : null}
+                    {eco?.marketSells ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.sells}</span><span className="kpi-val">{nf.format(eco.marketSells.trades ?? 0)} <small className="kv-sub">{nf.format(eco.marketSells.units ?? 0)} {pp.units}</small></span></span></div> : null}
+                  </div>
+                </>
+              ) : null}
+            </section>
+            <div className="actioncards">
+              <Link className="actioncard" href="/rankings/playerDamage?period=daily">
+                <span className="ac-icon"><Icon name="trend" size={22} /></span>
+                <span className="ac-body"><b>{pp.dailyStats}</b><span>{pp.dailyStatsDesc}</span></span>
+                <Icon name="chevronr" size={16} />
+              </Link>
+              <Link className="actioncard" href="/rankings">
+                <span className="ac-icon"><Icon name="chart" size={22} /></span>
+                <span className="ac-body"><b>{pp.hof}</b><span>{pp.hofDesc}</span></span>
+                <Icon name="chevronr" size={16} />
+              </Link>
+            </div>
+        </div>
+      </div>
+
         <section className="scard" aria-label={pp.info}>
           <h2 className="scard-h"><span><Icon name="user" size={14} />{pp.info}</span>{p.referrals !== null ? <small>{pp.recruits}: {nf.format(p.referrals)}</small> : null}</h2>
           {p.bio ? <p className="p-bio" dir="auto">{p.bio}</p> : null}
@@ -213,29 +252,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
           ) : null}
         </section>
 
-        <section className="scard" aria-label={pp.damageTitle}>
-          <h2 className="scard-h"><span><Icon name="flame" size={14} />{pp.damageTitle}</span></h2>
-          <div className="tilegrid">
-            {damageCells.map((x) => (
-              <div key={x.label} className="stat2" style={{ cursor: "default" }}>
-                <span className="kpi-body"><span className="kpi-label">{x.label}</span><span className="kpi-val" title={x.v ?? undefined}>{nf.format(BigInt(x.v!))}</span></span>
-              </div>
-            ))}
-          </div>
-          {eco || ecoRecent ? (
-            <>
-              <h3 className="scard-h" style={{ marginBlockStart: "0.9rem" }}><span><Icon name="coins" size={14} />{pp.economyTitle}</span>{eco?.from ? <small>{pp.since} {when(eco.from)}</small> : null}</h3>
-              <div className="tilegrid">
-                {eco?.wagesEarned != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.wages}</span><span className="kpi-val"><Money value={String(eco.wagesEarned)} d={d} /></span></span></div> : null}
-                {eco?.unitsProduced != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.produced}</span><span className="kpi-val">{nf.format(eco.unitsProduced)}</span></span></div> : null}
-                {eco?.shiftsWorked != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.shifts}</span><span className="kpi-val">{nf.format(eco.shiftsWorked)}</span></span></div> : null}
-                {eco?.employeeShifts != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.employeeShifts}</span><span className="kpi-val">{nf.format(eco.employeeShifts)}</span></span></div> : null}
-                {eco?.marketBuys ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.buys}</span><span className="kpi-val">{nf.format(eco.marketBuys.trades ?? 0)} <small className="kv-sub">{nf.format(eco.marketBuys.units ?? 0)} {pp.units}</small></span></span></div> : null}
-                {eco?.marketSells ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.sells}</span><span className="kpi-val">{nf.format(eco.marketSells.trades ?? 0)} <small className="kv-sub">{nf.format(eco.marketSells.units ?? 0)} {pp.units}</small></span></span></div> : null}
-              </div>
-            </>
-          ) : null}
-        </section>
       </div>
 
       {p.equipment && p.equipment.length > 0 ? (
