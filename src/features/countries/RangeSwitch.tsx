@@ -18,12 +18,19 @@ export function RangeSwitch({ base, current, ranges, dShort, available, note }: 
     requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
   }, [current]);
 
-  const longest = Math.max(...ranges);
+  // A range is only dead when a shorter one already shows the identical window: the API may report fewer days than
+  // the range asks for, and then the longer range is the same slice of the same data.
+  const windowOf = (r: number) => (available > 0 ? Math.min(r, available) : r);
+  const dead = new Set<number>();
+  for (const r of ranges) {
+    const shorter = ranges.filter((x) => x < r && !dead.has(x));
+    if (shorter.some((x) => windowOf(x) === windowOf(r))) dead.add(r);
+  }
   return (
     <>
       <div className="chips" data-pending={pending ? "true" : undefined}>
         {ranges.map((r) => {
-          const usable = r <= available;
+          const usable = !dead.has(r);
           return (
             <button
               key={r}
@@ -32,7 +39,7 @@ export function RangeSwitch({ base, current, ranges, dShort, available, note }: 
               data-on={r === current}
               aria-pressed={r === current}
               disabled={!usable || (pending && r !== current)}
-              title={usable ? undefined : note.replace("{n}", String(available))}
+              title={usable ? undefined : note.replace("{r}", String(r)).replace("{n}", String(available))}
               onClick={() => {
                 if (r === current || !usable) return;
                 savedY.current = window.scrollY;
@@ -44,7 +51,7 @@ export function RangeSwitch({ base, current, ranges, dShort, available, note }: 
           );
         })}
       </div>
-      {available > 0 && available < longest ? <p className="hint" style={{ marginBlockStart: "0.35rem" }}>{note.replace("{n}", String(available))}</p> : null}
+      {dead.size > 0 ? <p className="hint" style={{ marginBlockStart: "0.35rem" }}>{note.replace("{r}", String(Math.max(...dead))).replace("{n}", String(available))}</p> : null}
     </>
   );
 }

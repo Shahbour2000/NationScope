@@ -67,22 +67,22 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                     </div>
                   </td>
                   <td data-label={b.column}>{r.build ? <BuildMark kind={r.build} size={17} label={buildLabel(r.build)} /> : <span className="muted">—</span>}</td>
-                  <td data-label={m.buffCol} data-drop="1">
+                  <td data-label={m.buffCol}>
                     {!r.buffKnown
                       ? <span className="muted" title={m.buffPending}>—</span>
                       : r.buff
                         ? <span className="pillcell" data-kind={r.buff.kind} title={r.buff.label}><Icon name={r.buff.kind === "buff" ? "buff" : "debuff"} size={15} /><b dir="ltr">{r.buff.text}</b></span>
                         : <span className="pillcell" data-kind="ready" title={m.buffNone}>{m.ready}</span>}
                   </td>
-                  <td data-label={m.country} data-drop="1">{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>
+                  <td data-label={m.country}>{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>
                   <td data-label={m.weekly} className="num">
                     <div className="dmgcell">
                       <span className="dmg-fig">{r.weeklyDamage != null ? <Icon name="war" size={12} /> : null}{fmt(r.weeklyDamage)}</span>
                       {pct !== null ? <span className="dmgbar" aria-hidden="true"><span style={{ inlineSize: `${pct}%` }} /></span> : null}
                     </div>
                   </td>
-                  <td data-label={m.lifetime} className="num" data-drop="3">{fmt(r.totalDamage)}</td>
-                  <td data-label={m.lastActive} data-drop="2">
+                  <td data-label={m.lifetime} className="num">{fmt(r.totalDamage)}</td>
+                  <td data-label={m.lastActive}>
                     <span className="presence">
                       <span className="pdot" data-online={r.online === null ? "unknown" : String(r.online)} aria-hidden="true" />
                       <span className="sr-only">{r.online === null ? m.unknownPresence : r.online ? m.onlineNow : m.offline}</span>

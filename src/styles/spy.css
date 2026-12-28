@@ -1119,8 +1119,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 /* ---------- tables on a phone ----------
    A table stays a table on a narrow screen: the same columns, the same header row, one row per subject. It is fitted
    by tightening the cell padding and dropping one type step, not by restacking cells into a list. Measured at 390, that
-   alone fits every table on the site, so no column is dropped anywhere today; if a future table still does not fit,
-   mark the least useful column data-drop and it leaves at this width, whole, rather than reflowing the others. */
+   alone fits every table on the site, so no column is dropped anywhere. */
 @media (max-width: 40rem) {
   .spy .dtable { font-size: 12.5px; }
   .spy .dtable th { font-size: 9.5px; letter-spacing: 0.06em; padding: 0 0.3rem 0.4rem; }
@@ -1162,14 +1161,29 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
    globals.css turns any .table into a stacked list of labelled cells below 48rem. On this surface that reads as a list
    of people rather than a table of members, so here the table stays a table: the same header row, aligned columns, one
    row per member, fitted by one type step, tighter padding and abbreviated figures with the exact value on tap.
-   Columns leave whole at this width, lowest priority first, and the order is stated here so it is not a guess:
-   player, weekly damage, build, lifetime damage, last active, buff state, country. Measured at 390, player + build +
-   weekly damage fit exactly in the container; lifetime needs another 60px, so it leaves with the rest. Everything
-   dropped is still on the page (unit totals in the tiles) or one tap away on the player's own page. */
+   Every column stays at every width: squeezing seven into a phone is what turns headers into vertical letter stacks,
+   so the table keeps readable column widths, scrolls sideways, and says so with a fade and a shadow on the edge that
+   still has more. The player column is sticky so the row keeps its identity while the rest moves under it. */
 .spy .table .abbr { display: none; }
 @media (max-width: 48rem) {
-  .spy .tablewrap { overflow-x: auto; }
-  .spy .tablewrap .table { min-inline-size: 0; }
+  .spy .tablewrap {
+    overflow-x: auto;
+    background:
+      linear-gradient(to right, var(--s1) 40%, rgba(11, 17, 32, 0)) left center / 20px 100% no-repeat local,
+      linear-gradient(to left, var(--s1) 40%, rgba(11, 17, 32, 0)) right center / 20px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)) left center / 10px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)) right center / 10px 100% no-repeat scroll;
+  }
+  /* All seven columns stay; the table keeps readable column widths and scrolls instead of squeezing.
+     The player column is sticky, so a row keeps its identity while the rest moves under it. */
+  .spy .tablewrap .table { min-inline-size: 34rem; }
+  .spy .table th:first-child, .spy .table td:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    background: var(--s1);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+  }
   .spy .table { display: table; font-size: 12.5px; }
   .spy .table thead { display: table-header-group; position: static; inline-size: auto; block-size: auto; overflow: visible; clip: auto; }
   .spy .table tbody { display: table-row-group; }
@@ -1178,7 +1192,6 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .spy .table td { display: table-cell; padding: 0.38rem 0.3rem; text-align: start; border: 0; vertical-align: middle; }
   .spy .table td.num { text-align: end; }
   .spy .table td::before { content: none; display: none; }
-  .spy .table [data-drop] { display: none; }
   .spy .table .full { display: none; }
   .spy .table .abbr { display: inline; }
   .spy .table .idcell { gap: 0.35rem; }
