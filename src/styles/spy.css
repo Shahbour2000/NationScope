@@ -910,3 +910,14 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .phead-stat > span { font-size: 9.5px; letter-spacing: 0.06em; }
   .phead-stats { gap: 0.4rem 0.9rem; }
 }
+
+/* ---------- ranked rows ----------
+   The rank numeral carries the colour and nothing else does: gold, silver and bronze for the first three, muted and
+   dimmed for everyone else. No icons, no chips, no glow, no gradient. Numerals stay tabular so the column is straight. */
+.dtable .rank, .dtable th:first-child { font-variant-numeric: tabular-nums; }
+.dtable .rank[data-rank="1"], .lb-rank[data-rank="1"], .lb-crown[data-rank="1"] { color: #f5c542; }
+.dtable .rank[data-rank="2"], .lb-rank[data-rank="2"], .lb-crown[data-rank="2"] { color: #cfd8ea; }
+.dtable .rank[data-rank="3"], .lb-rank[data-rank="3"], .lb-crown[data-rank="3"] { color: #cd7f32; }
+.dtable .rank[data-rank="1"], .dtable .rank[data-rank="2"], .dtable .rank[data-rank="3"] { font-weight: 700; }
+.dtable .who .cflag-img, .dtable .who .cflag { inline-size: 1.15rem; block-size: 0.86rem; border-radius: 2px; }
+.lb-crown { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: end; align-items: baseline; }

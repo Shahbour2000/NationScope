@@ -440,6 +440,7 @@ export const en = {
     buffNote: "Buff and debuff state comes from each member's profile, so it fills in as the roster loads; a dash means not loaded yet, or none.",
     clearFilter: "Clear filter", applications: "Applications", healthPerHelp: "Health per help", helpCooldown: "Help cooldown", hours: "{n}h",
     moveCost: "Move cost", nationalityChange: "Nationality change", dissolution: "Dissolution refund",
+    maintenance: "Maintenance", downgrade: "Downgrade", steel: "Steel", blocked: "Blocked", currency: "Currency", revision: "Revision", rank: "Rank", share: "Share",
   },
   search: {
     placeholder: "Search players, countries, units, alliances…", label: "Search", loading: "Searching…", noResults: "No matches. Try fewer letters.", error: "Search is unavailable right now.",
@@ -969,6 +970,7 @@ export const ar: Messages = {
     buffNote: "حالة الباف والديباف تأتي من ملف كل عضو، فتظهر تدريجيًا مع تحميل الأعضاء؛ الشرطة تعني غير محمّل بعد أو لا يوجد.",
     clearFilter: "إزالة التصفية", applications: "طلبات الانضمام", healthPerHelp: "صحة لكل مساعدة", helpCooldown: "تبريد المساعدة", hours: "{n} ساعة",
     moveCost: "تكلفة النقل", nationalityChange: "تغيير الجنسية", dissolution: "استرداد الحل",
+    maintenance: "الصيانة", downgrade: "التخفيض", steel: "حديد", blocked: "موقوف", currency: "العملة", revision: "المراجعة", rank: "الترتيب", share: "النسبة",
   },
   search: {
     placeholder: "ابحث عن لاعبين أو دول أو وحدات أو تحالفات…", label: "بحث", loading: "جارٍ البحث…", noResults: "لا نتائج. جرّب أحرفًا أقل.", error: "البحث غير متاح حاليًا.",
