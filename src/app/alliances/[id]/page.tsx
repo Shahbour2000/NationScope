@@ -46,14 +46,15 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
         owner={alliance.leaderCountryId ? <><Flag id={alliance.leaderCountryId} d={d} />{a.leader}: {safe(alliance.leaderCountryId) ? <Link href={`/countries/${encodeURIComponent(alliance.leaderCountryId)}`}>{countryName(alliance.leaderCountryId, d.dir)}</Link> : countryName(alliance.leaderCountryId, d.dir)}</> : undefined}
         actions={<PinButton labels={m.pins} target={{ type: "alliance", id: alliance.id, name: alliance.name, image: null, href: base }} />}
         infoLabel={m.pagesUi.head.information}
+        wideInfo
         stats={[
+          { label: m.countriesPage.citizens, value: nf.format(agg.citizens) },
           { label: a.development, value: alliance.development == null ? null : nf.format(alliance.development), tone: "sec" },
           { label: a.share, value: alliance.sharePercent == null ? null : `${nf.format(alliance.sharePercent)}%` },
-          { label: m.countriesPage.citizens, value: nf.format(agg.citizens) },
+          { label: a.members, value: nf.format(members.length) },
           { label: a.regions, value: nf.format(agg.regions) },
           { label: a.activeWarsHead, value: nf.format(agg.activeWars.length), tone: agg.activeWars.length > 0 ? "bad" : undefined },
-          { label: a.members, value: nf.format(members.length), row: 2 },
-          { label: a.damageBonus, value: alliance.damageBonusPercent == null ? null : `+${nf.format(alliance.damageBonusPercent)}%`, row: 2 },
+          { label: a.damageBonus, value: alliance.damageBonusPercent == null ? null : `+${nf.format(alliance.damageBonusPercent)}%` },
         ]}
         tabs={<Tabs items={tabs} label={alliance.name} />}
       />
