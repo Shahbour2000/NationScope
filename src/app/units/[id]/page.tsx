@@ -7,7 +7,7 @@ import { Provenance } from "@/components/Provenance";
 import { StateMessage } from "@/components/StateMessage";
 import { BuildMixSkeleton, BuildMixView } from "@/features/builds/BuildMix";
 import { summarizeBuilds } from "@/features/builds/classify";
-import { CountryBadge, Flag, RegionLink, StatusBadge } from "@/features/entities/entities";
+import { CountryBadge, Flag, Money, RegionLink, StatusBadge } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import type { Display } from "@/features/entities/display";
 import { RemoteImage } from "@/features/entities/RemoteImage";
@@ -19,7 +19,7 @@ import type { Messages } from "@/i18n/messages";
 import { loadBuilds, type BuildLoad } from "@/lib/data/players";
 import { getUnitDetail } from "@/lib/data/units";
 import type { UnitProfile } from "@/lib/domain/unit-detail";
-import { formatDuration } from "@/lib/format";
+import { formatDuration, humanizeCode } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 const skeleton = (h: string) => <div className="skeleton" style={{ blockSize: h }} />;
@@ -35,9 +35,18 @@ async function UnitMembersSection({ unit, load, m, d }: { unit: UnitProfile; loa
   const now = Date.now();
   const rows: MemberRow[] = unit.members.map((x) => {
     const ms = x.lastActiveAt ? now - Date.parse(x.lastActiveAt) : NaN;
-    return { ...x, build: l.results.get(x.id)?.kind ?? null, agoText: Number.isFinite(ms) ? (ms < 60_000 ? m.unitPage.justNow : m.unitPage.ago.replace("{t}", formatDuration(ms, d.m.time))) : null };
+    const info = l.info.get(x.id);
+    const stim = info?.stimulant ?? null;
+    const left = stim?.endsAt ? Date.parse(stim.endsAt) - now : null;
+    return {
+      ...x,
+      build: l.results.get(x.id)?.kind ?? null,
+      agoText: Number.isFinite(ms) ? (ms < 60_000 ? m.unitPage.justNow : m.unitPage.ago.replace("{t}", formatDuration(ms, d.m.time))) : null,
+      buffKnown: info !== undefined,
+      buff: stim ? { kind: stim.percent >= 0 ? "buff" : "debuff", text: `${stim.percent > 0 ? "+" : ""}${stim.percent}%${left !== null && left > 0 ? ` · ${formatDuration(left, d.m.time)}` : ""}` } : null,
+    };
   });
-  return rows.length === 0 ? <p className="empty-mini">{m.unitPage.noMembers}</p> : <UnitMembers rows={rows} d={d} m={m.unitPage} b={m.builds} />;
+  return rows.length === 0 ? <p className="empty-mini">{m.unitPage.noMembers}</p> : <><UnitMembers rows={rows} d={d} m={m.unitPage} b={m.builds} /><p className="hint">{m.unitPage.buffNote}</p></>;
 }
 
 export default async function UnitProfilePage({ params }: { params: Promise<{ id: string }> }) {
@@ -55,6 +64,12 @@ export default async function UnitProfilePage({ params }: { params: Promise<{ id
   const sum = summarizeMembers(unit.members);
   const owner = unit.members.find((x) => x.id === unit.ownerId);
   const load = loadBuilds(unit.members.map((x) => x.id), { maxFetch: 30 });
+  // The same promise the roster and build mix await: resolved here too so the header can count buffs and debuffs.
+  const census = await load;
+  const stimOf = (pid: string) => census.info.get(pid)?.stimulant ?? null;
+  const buffCount = unit.members.filter((x) => (stimOf(x.id)?.percent ?? 0) > 0).length;
+  const debuffCount = unit.members.filter((x) => (stimOf(x.id)?.percent ?? 0) < 0).length;
+  const buffKnown = unit.members.filter((x) => census.info.has(x.id)).length;
   const ranked = [...unit.members].filter((x) => x.weeklyDamage !== null).sort((a, b) => (BigInt(b.weeklyDamage!) > BigInt(a.weeklyDamage!) ? 1 : -1));
   const top = ranked.slice(0, 5);
   const topMax = Number(ranked[0]?.weeklyDamage ?? 0);
@@ -76,7 +91,7 @@ export default async function UnitProfilePage({ params }: { params: Promise<{ id
         desc={<>
           {unit.countryId ? <CountryBadge id={unit.countryId} d={d} /> : null}
           {unit.regionId ? <RegionLink id={unit.regionId} d={d} /> : null}
-          {owner ? <Link href={`/players/${encodeURIComponent(owner.id)}`} className="nm-link" title={owner.name}><Icon name="user" size={13} /> {owner.name}</Link> : null}
+          {owner ? <Link href={`/players/${encodeURIComponent(owner.id)}`} className="nm-link" title={owner.name}>{owner.avatar ? <RemoteImage src={owner.avatar} size={18} cls="nm-img" fallback={<Icon name="user" size={13} />} /> : <Icon name="user" size={13} />} {owner.name}</Link> : null}
           {unit.joinPolicy ? <span className="spill">{(u.join as Record<string, string>)[unit.joinPolicy] ?? unit.joinPolicy}</span> : null}
         </>}
         actions={<PinButton labels={m.pins} target={{ type: "unit", id: unit.id, name: unit.name, image: unit.logoSrc, href: base }} />}
@@ -87,6 +102,8 @@ export default async function UnitProfilePage({ params }: { params: Promise<{ id
           { label: s.online, value: sum.onlineKnown > 0 ? sum.online : "—", tone: sum.online > 0 ? "good" : undefined },
           { label: u.wins, value: unit.stats?.tournamentWins ?? "—" },
           { label: u.hq, value: unit.hq.level ?? "—" },
+          { label: u.buffs, value: buffKnown === 0 ? "—" : buffCount, tone: buffCount > 0 ? "good" : undefined },
+          { label: u.debuffs, value: buffKnown === 0 ? "—" : debuffCount, tone: debuffCount > 0 ? "bad" : undefined },
         ]}
       />
 
@@ -197,8 +214,14 @@ export default async function UnitProfilePage({ params }: { params: Promise<{ id
           <h2 className="scard-h"><span><Icon name="contract" size={14} />{u.details}</span></h2>
           <dl className="kvg">
             {unit.createdAt ? <div><dt>{s.joined}</dt><dd>{new Date(unit.createdAt).toLocaleDateString(d.nl)}</dd></div> : null}
-            <div><dt>{u.hq}</dt><dd>{unit.hq.level ?? "—"}</dd></div>
+            <div><dt>{u.hq}</dt><dd>{unit.hq.level ?? "—"}{unit.operations.hqStatus ? ` · ${humanizeCode(unit.operations.hqStatus)}` : ""}</dd></div>
             <div><dt>{u.dorm}</dt><dd>{unit.dorm.level ?? "—"}</dd></div>
+            {unit.operations.applications !== null ? <div><dt>{u.applications}</dt><dd>{nf.format(unit.operations.applications)}</dd></div> : null}
+            {unit.operations.healthPerHelp !== null ? <div><dt>{u.healthPerHelp}</dt><dd>{nf.format(unit.operations.healthPerHelp)}</dd></div> : null}
+            {unit.operations.helpCooldownHours !== null ? <div><dt>{u.helpCooldown}</dt><dd>{u.hours.replace("{n}", nf.format(unit.operations.helpCooldownHours))}</dd></div> : null}
+            {unit.operations.moveCost !== null ? <div><dt>{u.moveCost}</dt><dd><Money value={unit.operations.moveCost} d={d} /></dd></div> : null}
+            {unit.operations.nationalityChangeAt ? <div><dt>{u.nationalityChange}</dt><dd>{new Date(unit.operations.nationalityChangeAt).toLocaleDateString(d.nl)}</dd></div> : null}
+            {unit.operations.refund ? <div><dt>{u.dissolution}</dt><dd>{unit.operations.refund.percent !== null ? `${nf.format(unit.operations.refund.percent)}%` : "—"}{unit.operations.refund.money !== null ? <> · <Money value={unit.operations.refund.money} d={d} /></> : null}</dd></div> : null}
             {unit.description ? <div><dt>{u.overview}</dt><dd style={{ textAlign: "start", fontWeight: 400, color: "var(--dim)" }} dir="auto">{unit.description}</dd></div> : null}
           </dl>
         </section>

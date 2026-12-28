@@ -5,6 +5,7 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 import { regionName } from "@/lib/domain/directory";
 import { flagSrc } from "@/lib/flags";
 import { itemIconSrc, mediaSrc } from "@/lib/media";
+import { rarityColor } from "@/lib/rarity";
 import { countryName, itemName, schemeColor, term, type Display } from "./display";
 import { RemoteImage } from "./RemoteImage";
 
@@ -34,12 +35,16 @@ export function RegionLink({ id, d, link = true }: { id: string | null | undefin
   return link && idOk(id) ? <Link href={`/regions/${encodeURIComponent(id)}`}>{name}</Link> : <>{name}</>;
 }
 
-export function ItemIcon({ code, size = 24 }: { code: string; size?: number }) {
-  return <RemoteImage src={itemIconSrc(code)} size={size} fallback={<span className="img img-fallback" style={{ inlineSize: size, blockSize: size }}><Icon name="box" size={Math.round(size * 0.6)} /></span>} />;
+export function ItemIcon({ code, size = 24, rarity }: { code: string; size?: number; rarity?: string | null }) {
+  const img = <RemoteImage src={itemIconSrc(code)} size={size} fallback={<span className="img img-fallback" style={{ inlineSize: size, blockSize: size }}><Icon name="box" size={Math.round(size * 0.6)} /></span>} />;
+  // With a rarity the image sits in a tier-coloured frame, so the tier reads at a glance (game palette).
+  if (!rarity) return img;
+  const pad = Math.max(3, Math.round(size * 0.1));
+  return <span className="rar" data-rarity={rarity} style={{ ["--rc" as string]: rarityColor(rarity), padding: pad }}>{img}</span>;
 }
 
-export function ItemChip({ code, d, href }: { code: string; d: Display; href?: string }) {
-  const inner = <><ItemIcon code={code} /><span>{itemName(code, d)}</span></>;
+export function ItemChip({ code, d, href, rarity }: { code: string; d: Display; href?: string; rarity?: string | null }) {
+  const inner = <><ItemIcon code={code} rarity={rarity} /><span>{itemName(code, d)}</span></>;
   return href ? <Link className="ichip" href={href}>{inner}</Link> : <span className="ichip">{inner}</span>;
 }
 

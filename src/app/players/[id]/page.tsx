@@ -8,18 +8,21 @@ import { StateMessage } from "@/components/StateMessage";
 import { BuildBadge, ScoreBars } from "@/features/builds/BuildViews";
 import { classifyBuild } from "@/features/builds/classify";
 import { groupSkills, type SkillGroup } from "@/features/builds/skills";
-import { CountryBadge, Dt, RegionLink } from "@/features/entities/entities";
+import { CountryBadge, Dt, ItemIcon, Money, RegionLink } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import { RemoteImage } from "@/features/entities/RemoteImage";
 import { PinButton } from "@/features/pins/PinButton";
 import { getLocale, getMessages } from "@/i18n";
 import { getPlayerCompanies } from "@/lib/data/economy";
 import { getPlayerProfile } from "@/lib/data/players";
-import { getGovernmentHistory } from "@/lib/data/world";
+import { getUnits } from "@/lib/data/units";
+import { getGovernmentHistory, getPartyLogo } from "@/lib/data/world";
 import { CareerTimeline, type CareerCategory, type CareerEvent } from "@/features/players/CareerTimeline";
 import { buildTimeline } from "@/features/players/timeline";
-import { formatDateTime, humanizeCode } from "@/lib/format";
-import { countryName, term } from "@/features/entities/display";
+import { formatDateTime, formatDuration, humanizeCode } from "@/lib/format";
+import { mediaSrc } from "@/lib/media";
+import { rarityColor } from "@/lib/rarity";
+import { countryName, itemName, term } from "@/features/entities/display";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +62,10 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const offices = items.filter((x) => x.category !== "account").length;
   const legendCats = [...new Set(items.map((x) => x.category))];
 
+  // Crests for the unit and party named in the header: the unit list already carries every logo, the party needs its own request.
+  const unitLogo = p.unit ? await getUnits().then((r) => r.units.find((x) => x.id === p.unit!.id)?.logoSrc ?? null).catch(() => null) : null;
+  const partyLogo = p.party ? await getPartyLogo(p.party.id).then((path) => mediaSrc(path, d.mediaOrigin)).catch(() => null) : null;
+
   const skillList = (g: SkillGroup) => (
     <ul className="skilllist">
       {g.skills.map((k) => (
@@ -72,7 +79,19 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
     { label: s.daily, v: p.damage.day }, { label: s.weekly, v: p.damage.week }, { label: s.monthly, v: p.damage.month }, { label: s.lifetime, v: p.damage.total },
   ].filter((x) => x.v !== null);
   const eco = p.economy?.lifetime;
+  const ecoRecent = p.economy?.recent;
   const base = `/players/${encodeURIComponent(p.id)}`;
+
+  // Level progress inside the current level; only when the API gave a sane window.
+  const lvlPct = p.levelProgress ? Math.min(100, Math.max(0, ((p.levelProgress.xp - p.levelProgress.levelStart) / (p.levelProgress.next - p.levelProgress.levelStart)) * 100)) : null;
+  // Progress toward the next rank, measured in total damage between the two rank floors.
+  const totalDamage = p.damage.total !== null ? Number(p.damage.total) : null;
+  const nextFloor = p.rankNext?.minDamage ?? null;
+  const rankPct = totalDamage !== null && nextFloor !== null && p.rankMinDamage !== null && nextFloor > p.rankMinDamage
+    ? Math.min(100, Math.max(0, ((totalDamage - p.rankMinDamage) / (nextFloor - p.rankMinDamage)) * 100)) : null;
+  const stim = p.stimulant;
+  const stimLeft = stim?.endsAt ? Date.parse(stim.endsAt) - nowMs : null;
+  const buffTone = stim ? (stim.percent >= 0 ? "good" : "bad") : undefined;
 
   return (
     <div className="spy" data-sec="player">
@@ -80,11 +99,19 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         crumbs={[{ href: "/players", label: m.nav.players }, { href: base, label: p.name }]}
         badge={<RemoteImage src={p.avatar} size={56} round fallback={<span aria-hidden="true"><Icon name="user" size={26} /></span>} />}
         label={s.player}
-        title={<>{p.name}{build?.kind ? <BuildBadge kind={build.kind} m={b} /> : null}{p.online !== null ? <span className="spill" data-tone={p.online ? "good" : undefined}>{p.online ? u.onlineNow : u.offline}</span> : null}</>}
+        title={<>{p.name}{build?.kind ? <BuildBadge kind={build.kind} m={b} /> : null}{p.online !== null ? <span className="spill" data-tone={p.online ? "good" : undefined}>{p.online ? u.onlineNow : u.offline}</span> : null}{p.premium ? <span className="spill" data-tone="good">{pp.premium}</span> : null}</>}
         desc={<>
           {p.countryId ? <CountryBadge id={p.countryId} d={d} /> : null}
-          {p.unit ? <Link href={`/units/${encodeURIComponent(p.unit.id)}`} title={p.unit.name} className="nm-link"><Icon name="unit" size={13} /> {p.unit.name}</Link> : null}
-          {p.party ? <Link href={`/parties/${encodeURIComponent(p.party.id)}`} title={p.party.name} className="nm-link"><Icon name="landmark" size={13} /> {p.party.name}</Link> : null}
+          {p.unit ? (
+            <Link href={`/units/${encodeURIComponent(p.unit.id)}`} title={p.unit.name} className="nm-link">
+              {unitLogo ? <RemoteImage src={unitLogo} size={18} cls="nm-img" fallback={<Icon name="unit" size={13} />} /> : <Icon name="unit" size={13} />} {p.unit.name}
+            </Link>
+          ) : null}
+          {p.party ? (
+            <Link href={`/parties/${encodeURIComponent(p.party.id)}`} title={p.party.name} className="nm-link">
+              {partyLogo ? <RemoteImage src={partyLogo} size={18} cls="nm-img" fallback={<Icon name="landmark" size={13} />} /> : <Icon name="landmark" size={13} />} {p.party.name}
+            </Link>
+          ) : null}
           {p.rankCode ? <span className="spill">{humanizeCode(p.rankCode)}</span> : null}
         </>}
         actions={<PinButton labels={m.pins} target={{ type: "player", id: p.id, name: p.name, image: p.avatar, href: base }} />}
@@ -112,6 +139,112 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       ) : null}
 
       <div className="scols" data-2 style={{ marginBlockStart: "0.75rem" }}>
+        <section className="scard" aria-label={pp.info}>
+          <h2 className="scard-h"><span><Icon name="user" size={14} />{pp.info}</span>{p.referrals !== null ? <small>{pp.recruits}: {nf.format(p.referrals)}</small> : null}</h2>
+          {p.bio ? <p className="p-bio" dir="auto">{p.bio}</p> : null}
+          <dl className="kvg">
+            {stim ? (
+              <div>
+                <dt>{pp.status}</dt>
+                <dd>
+                  <span className="spill" data-tone={buffTone}>{stim.percent > 0 ? `${pp.buff} +${nf.format(stim.percent)}%` : `${pp.debuff} ${nf.format(stim.percent)}%`}</span>
+                  {stimLeft !== null && stimLeft > 0 ? <small className="kv-sub">{pp.endsIn.replace("{t}", formatDuration(stimLeft, d.m.time))}</small> : null}
+                </dd>
+              </div>
+            ) : <div><dt>{pp.status}</dt><dd className="muted">{pp.noStatus}</dd></div>}
+            {p.level != null ? (
+              <div>
+                <dt>{pp.levelProgress}</dt>
+                <dd>
+                  <span className="kv-inline">{nf.format(p.level)}</span>
+                  {p.levelProgress ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${lvlPct ?? 0}%` }} /></span> : null}
+                  {p.levelProgress ? <small className="kv-sub">{nf.format(p.levelProgress.xp)} / {nf.format(p.levelProgress.next)}</small> : null}
+                </dd>
+              </div>
+            ) : null}
+            {p.rankCode ? (
+              <div>
+                <dt>{pp.rankProgress.replace("{r}", p.rankNext?.code ? humanizeCode(p.rankNext.code) : "—")}</dt>
+                <dd>
+                  {rankPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${rankPct}%` }} /></span> : <span className="muted">{pp.topRank}</span>}
+                  {p.rankNext?.minDamage != null ? <small className="kv-sub">{nf.format(p.rankNext.minDamage)}</small> : null}
+                </dd>
+              </div>
+            ) : null}
+            {p.homeRegionId ? <div><dt>{pp.homeRegion}</dt><dd><RegionLink id={p.homeRegionId} d={d} /></dd></div> : null}
+            {p.offices.length > 0 ? <div><dt>{pp.officesTitle}</dt><dd>{p.offices.map((o) => <span key={o} className="chip">{term("role", o, d)}</span>)}</dd></div> : null}
+            {p.rankCode ? <div><dt>{pp.rank}</dt><dd>{humanizeCode(p.rankCode)}{p.rankAttackBonusPercent !== null ? ` · +${nf.format(p.rankAttackBonusPercent)}%` : ""}</dd></div> : null}
+            {p.joinedAt ? <div><dt>{pp.joined}</dt><dd><Dt iso={p.joinedAt} d={d} /></dd></div> : null}
+            {p.lastActiveAt ? <div><dt>{pp.lastActive}</dt><dd><Dt iso={p.lastActiveAt} d={d} /></dd></div> : null}
+            {p.unit?.role ? <div><dt>{pp.unitRole}</dt><dd>{humanizeCode(p.unit.role)}</dd></div> : null}
+            {p.party?.role ? <div><dt>{pp.partyRole}</dt><dd>{humanizeCode(p.party.role)}</dd></div> : null}
+            {p.prestige != null ? <div><dt>{s.rank}</dt><dd>{nf.format(p.prestige)}</dd></div> : null}
+            {eco?.shiftsWorked != null ? <div><dt>{s.companies}</dt><dd>{nf.format(eco.shiftsWorked)}</dd></div> : null}
+          </dl>
+          {p.badges.length > 0 ? (
+            <>
+              <h3 className="scard-h" style={{ marginBlockStart: "0.8rem" }}><span><Icon name="trophy" size={14} />{pp.badges}</span><small>{p.badges.length}</small></h3>
+              <ul className="badgelist">
+                {p.badges.map((x) => (
+                  <li key={x.code} title={x.lastAt ? `${pp.lastEarned}: ${when(x.lastAt)}` : undefined}>
+                    <b dir="auto">{x.label}</b>
+                    {x.count > 1 ? <span className="badge-n">×{nf.format(x.count)}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </section>
+
+        <section className="scard" aria-label={pp.damageTitle}>
+          <h2 className="scard-h"><span><Icon name="flame" size={14} />{pp.damageTitle}</span></h2>
+          <div className="tilegrid">
+            {damageCells.map((x) => (
+              <div key={x.label} className="stat2" style={{ cursor: "default" }}>
+                <span className="kpi-body"><span className="kpi-label">{x.label}</span><span className="kpi-val" title={x.v ?? undefined}>{nf.format(BigInt(x.v!))}</span></span>
+              </div>
+            ))}
+          </div>
+          {eco || ecoRecent ? (
+            <>
+              <h3 className="scard-h" style={{ marginBlockStart: "0.9rem" }}><span><Icon name="coins" size={14} />{pp.economyTitle}</span>{eco?.from ? <small>{pp.since} {when(eco.from)}</small> : null}</h3>
+              <div className="tilegrid">
+                {eco?.wagesEarned != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.wages}</span><span className="kpi-val"><Money value={String(eco.wagesEarned)} d={d} /></span></span></div> : null}
+                {eco?.unitsProduced != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.produced}</span><span className="kpi-val">{nf.format(eco.unitsProduced)}</span></span></div> : null}
+                {eco?.shiftsWorked != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.shifts}</span><span className="kpi-val">{nf.format(eco.shiftsWorked)}</span></span></div> : null}
+                {eco?.employeeShifts != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.employeeShifts}</span><span className="kpi-val">{nf.format(eco.employeeShifts)}</span></span></div> : null}
+                {eco?.marketBuys ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.buys}</span><span className="kpi-val">{nf.format(eco.marketBuys.trades ?? 0)} <small className="kv-sub">{nf.format(eco.marketBuys.units ?? 0)} {pp.units}</small></span></span></div> : null}
+                {eco?.marketSells ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{pp.sells}</span><span className="kpi-val">{nf.format(eco.marketSells.trades ?? 0)} <small className="kv-sub">{nf.format(eco.marketSells.units ?? 0)} {pp.units}</small></span></span></div> : null}
+              </div>
+            </>
+          ) : null}
+        </section>
+      </div>
+
+      {p.equipment && p.equipment.length > 0 ? (
+        <section className="scard" aria-label={pp.equipment} style={{ marginBlockStart: "0.75rem" }}>
+          <h2 className="scard-h"><span><Icon name="shield" size={14} />{pp.equipment}</span><small>{p.equipment.length}</small></h2>
+          <div className="eqgrid">
+            {p.equipment.map((e) => (
+              <div key={e.slot} className="eq" data-rarity={e.rarity ?? undefined} style={{ ["--rc" as string]: rarityColor(e.rarity) }}>
+                <div className="eq-top">
+                  <ItemIcon code={e.itemCode} rarity={e.rarity} size={38} />
+                  <span className="eq-rar">{e.rarity ? term("rarity", e.rarity, d) : "—"}</span>
+                </div>
+                <b className="eq-name" dir="auto">{itemName(e.itemCode, d)}</b>
+                <span className="eq-slot">{term("slot", e.slot, d)}</span>
+                {e.durability !== null ? <span className="eq-meta">{pp.durability} <b>{nf.format(e.durability)}</b></span> : null}
+                {e.stats && Object.keys(e.stats).length > 0 ? (
+                  <ul className="eq-stats">{Object.entries(e.stats).slice(0, 3).map(([k, v]) => <li key={k}>{(b.skills as Record<string, string>)[k] ?? humanizeCode(k)} <b>+{nf.format(v)}</b></li>)}</ul>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          <p className="hint">{pp.equipmentNote}</p>
+        </section>
+      ) : null}
+
+      <div className="scols" data-2 style={{ marginBlockStart: "0.75rem" }}>
         <section className="scard" aria-label={b.title}>
           <h2 className="scard-h"><span><Icon name="flame" size={14} />{b.title}</span>{build?.kind ? <BuildBadge kind={build.kind} m={b} /> : null}</h2>
           {!build ? <p className="empty-mini">{b.noSkills}</p> : (
@@ -123,18 +256,19 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
           <Info title={b.methodTitle}><p>{b.method}</p></Info>
         </section>
 
-        <section className="scard" aria-label={pp.activity}>
-          <h2 className="scard-h"><span><Icon name="user" size={14} />{pp.activity}</span></h2>
-          <dl className="kvg">
-            {p.rankCode ? <div><dt>{pp.rank}</dt><dd>{humanizeCode(p.rankCode)}</dd></div> : null}
-            {p.joinedAt ? <div><dt>{pp.joined}</dt><dd><Dt iso={p.joinedAt} d={d} /></dd></div> : null}
-            {p.lastActiveAt ? <div><dt>{pp.lastActive}</dt><dd><Dt iso={p.lastActiveAt} d={d} /></dd></div> : null}
-            {p.unit?.role ? <div><dt>{pp.unitRole}</dt><dd>{humanizeCode(p.unit.role)}</dd></div> : null}
-            {p.party?.role ? <div><dt>{pp.partyRole}</dt><dd>{humanizeCode(p.party.role)}</dd></div> : null}
-            {p.prestige != null ? <div><dt>{s.rank}</dt><dd>{nf.format(p.prestige)}</dd></div> : null}
-            {eco?.shiftsWorked != null ? <div><dt>{s.companies}</dt><dd>{nf.format(eco.shiftsWorked)}</dd></div> : null}
-          </dl>
-          {!p.rankCode && !p.joinedAt && !p.lastActiveAt && !p.unit?.role && !p.party?.role ? <p className="empty-mini">{pp.noActivity}</p> : null}
+        <section className="scard" aria-label={pp.recentActivity}>
+          <h2 className="scard-h"><span><Icon name="clock" size={14} />{pp.recentActivity}</span><small>{p.activity.length}</small></h2>
+          {p.activity.length === 0 ? <p className="empty-mini">{pp.noActivityFeed}</p> : (
+            <ul className="feedlist">
+              {p.activity.slice(0, 8).map((a) => (
+                <li key={a.id}>
+                  <span className="feed-dot" aria-hidden="true" />
+                  <span className="feed-text" dir="auto">{a.summary}</span>
+                  <small>{a.at ? when(a.at) : ""}</small>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 

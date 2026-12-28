@@ -656,3 +656,44 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 /* A header may wrap instead of forcing its column wide: the nine-column jobs table then fits 1280. */
 .spy .table th { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- glow that follows the glyphs ----------
+   .kpi-val clips its text for the ellipsis, so a text-shadow on it was cut to a rectangle ("square" halo).
+   The halo now comes from the parent, which is never clipped, and the number keeps its ellipsis. */
+.spy .kpi-val { text-shadow: none; }
+.spy .kpi-body { filter: drop-shadow(0 0 12px var(--sec-30)); }
+.spy .spy-bn { text-shadow: none; }
+.spy .spy-hero { filter: drop-shadow(0 0 18px var(--sec-30)); }
+
+/* ---------- player profile additions ---------- */
+.p-bio { margin: 0 0 0.7rem; padding-inline-start: 0.7rem; border-inline-start: 2px solid var(--sec-30); color: var(--ink-2); font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; }
+.kv-sub { display: block; color: var(--dim-2); font-size: 10.5px; font-weight: 500; letter-spacing: 0.02em; }
+.kv-inline { font-weight: 800; }
+.spy .kvg dd { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.tilegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.55rem; }
+.spy .tilegrid .stat2 { border: 0; border-block-start: 1px solid var(--edge); border-radius: 0; background: transparent; padding: 0.5rem 0 0.25rem; }
+.badgelist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.badgelist li { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.22rem 0.5rem; border: 1px solid var(--edge); border-radius: 6px; font-size: 11.5px; color: var(--ink-2); }
+.badgelist .badge-n { color: var(--sec); font-weight: 800; font-size: 10.5px; }
+.eqgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; }
+.eq { display: grid; gap: 0.28rem; padding: 0.6rem 0.7rem; border-block-start: 1px solid var(--edge); min-inline-size: 0; }
+.eq-top { display: flex; align-items: center; gap: 0.5rem; }
+.eq-rar { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rc, var(--dim-2)); }
+.eq-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eq-slot { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim-2); }
+.eq-meta { font-size: 11px; color: var(--dim); }
+.eq-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.15rem 0.55rem; font-size: 10.5px; color: var(--dim); }
+.feedlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.feedlist li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: baseline; gap: 0.5rem; font-size: 12.5px; }
+.feed-dot { inline-size: 5px; block-size: 5px; border-radius: 50%; background: var(--sec); margin-block-start: 0.4rem; }
+.feed-text { overflow-wrap: anywhere; }
+.feedlist small { color: var(--dim-2); font-size: 10.5px; white-space: nowrap; }
+.buffcell { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.1rem 0.4rem; border-radius: 5px; white-space: nowrap; }
+.buffcell[data-kind="buff"] { color: #4ade80; background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.4); }
+.buffcell[data-kind="debuff"] { color: #ef4444; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); }
+.buffcell b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.nm-img { inline-size: 18px; block-size: 18px; border-radius: 4px; object-fit: cover; flex: none; }
+
+/* Rarity frame around an item image (game palette). Set --rc per element. */
+.rar { display: inline-grid; place-items: center; border-radius: 8px; background: color-mix(in srgb, var(--rc, #9aa4b2) 18%, #0b1020); border: 1px solid color-mix(in srgb, var(--rc, #9aa4b2) 55%, transparent); flex: none; }
+.rar img, .rar .img-fallback { border-radius: 4px; }

@@ -39,6 +39,10 @@ const detailSchema = z.object({
   description: z.string().nullish(), status: z.string().nullish(), countryId: z.string().nullish(), regionId: z.string().nullish(),
   joinPolicy: z.string().nullish(), logoUrl: z.string().nullish(), ownerId: z.string().nullish(), createdAt: z.string().nullish(),
   hqLevel: num, hqAttackBonus: num, dormLevel: num, capacity: num,
+  hqStatus: z.string().nullish(), revision: num, currency: z.string().nullish(),
+  applications: z.array(z.unknown()).nullish(), healthPerHelp: num, helpCooldownHours: num, moveCost: intStr.nullish(),
+  nationalityChangeAt: z.string().nullish(),
+  dissolutionRefund: z.object({ money: intStr.nullish(), steel: num, percent: num }).passthrough().nullish(),
   members: z.array(z.unknown()).nullish(),
   stats: z.object({ totalDamage: intStr.nullish(), weeklyDamage: intStr.nullish(), tournamentWins: num }).passthrough().nullish(),
   tournaments: z.array(z.unknown()).nullish(),
@@ -58,6 +62,12 @@ export interface UnitProfile {
   hq: { level: number | null; max: number | null; attackBonus: number | null; nextAttackBonus: number | null };
   dorm: { level: number | null; max: number | null; capacity: number | null; nextCapacity: number | null };
   stats: { totalDamage: string | null; weeklyDamage: string | null; tournamentWins: number | null } | null;
+  /** Operational facts the API reports alongside the roster. */
+  operations: {
+    applications: number | null; healthPerHelp: number | null; helpCooldownHours: number | null;
+    moveCost: string | null; nationalityChangeAt: string | null; revision: number | null; hqStatus: string | null;
+    refund: { money: string | null; steel: number | null; percent: number | null } | null;
+  };
   members: UnitMember[]; skippedMembers: number; tournaments: UnitTournament[];
 }
 
@@ -92,6 +102,13 @@ export function parseUnitDetail(raw: unknown, origin: string): UnitProfile | nul
     hq: { level: v.hqLevel ?? hq?.level ?? null, max: hq?.maxLevel ?? null, attackBonus: v.hqAttackBonus ?? hq?.stats?.attackBonus ?? null, nextAttackBonus: hq?.next?.stats?.attackBonus ?? null },
     dorm: { level: v.dormLevel ?? dorm?.level ?? null, max: dorm?.maxLevel ?? null, capacity: v.capacity ?? dorm?.stats?.members ?? null, nextCapacity: dorm?.next?.stats?.members ?? null },
     stats: v.stats ? { totalDamage: v.stats.totalDamage ?? null, weeklyDamage: v.stats.weeklyDamage ?? null, tournamentWins: v.stats.tournamentWins ?? null } : null,
+    operations: {
+      applications: Array.isArray(v.applications) ? v.applications.length : null,
+      healthPerHelp: v.healthPerHelp ?? null, helpCooldownHours: v.helpCooldownHours ?? null,
+      moveCost: v.moveCost ?? null, nationalityChangeAt: v.nationalityChangeAt ?? null,
+      revision: v.revision ?? null, hqStatus: v.hqStatus ?? null,
+      refund: v.dissolutionRefund ? { money: v.dissolutionRefund.money ?? null, steel: v.dissolutionRefund.steel ?? null, percent: v.dissolutionRefund.percent ?? null } : null,
+    },
     members, skippedMembers: skipped, tournaments,
   };
 }

@@ -12,7 +12,8 @@ import type { BuildKind } from "@/features/builds/classify";
 import type { UnitMember } from "@/lib/domain/unit-detail";
 import { barPercent, maxWeekly, sortMembers, type MemberSortKey } from "./profile";
 
-export interface MemberRow extends UnitMember { agoText: string | null; build: BuildKind | null }
+export interface MemberBuff { kind: "buff" | "debuff"; /** Signed percentage and time left, already formatted for display. */ text: string }
+export interface MemberRow extends UnitMember { agoText: string | null; build: BuildKind | null; buff: MemberBuff | null; /** False while the member's profile has not been loaded, so "no buff" is never shown as a fact. */ buffKnown: boolean }
 
 const COLS: { key: MemberSortKey; label: keyof Messages["unitPage"] }[] = [
   { key: "name", label: "player" }, { key: "country", label: "country" }, { key: "weekly", label: "weekly" },
@@ -40,7 +41,7 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
         <table className="table members-table">
           <thead>
             <tr>
-              {head("name", m.player)}<th scope="col">{b.column}</th>{head("country", m.country)}{head("weekly", m.weekly, "num")}{head("lifetime", m.lifetime, "num")}{head("active", m.lastActive)}
+              {head("name", m.player)}<th scope="col">{b.column}</th><th scope="col">{m.buffCol}</th>{head("country", m.country)}{head("weekly", m.weekly, "num")}{head("lifetime", m.lifetime, "num")}{head("active", m.lastActive)}
             </tr>
           </thead>
           <tbody>
@@ -59,6 +60,13 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                     </div>
                   </td>
                   <td data-label={b.column}><BuildBadge kind={r.build} m={b} /></td>
+                  <td data-label={m.buffCol}>
+                    {!r.buffKnown
+                      ? <span className="muted" title={m.buffPending}>—</span>
+                      : r.buff
+                        ? <span className="buffcell" data-kind={r.buff.kind}>{r.buff.kind === "buff" ? m.buffs : m.debuffs}<b dir="ltr">{r.buff.text}</b></span>
+                        : <span className="muted" title={m.buffNone}>—</span>}
+                  </td>
                   <td data-label={m.country}>{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>
                   <td data-label={m.weekly} className="num">
                     <div className="dmgcell">
