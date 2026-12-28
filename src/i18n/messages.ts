@@ -405,7 +405,7 @@ export const en = {
     jobsLink: "All job offers", equipmentLink: "All equipment offers", companiesLink: "Company statistics", pricePerPoint: "gold per point",
   },
   rankingsPage: {
-    title: "Rankings", rank: "Rank", name: "Name", country: "Country", value: "Value", period: "Period", periods: { all: "All time", monthly: "Monthly", weekly: "Weekly", daily: "Daily", current: "Current" },
+    title: "Leaderboards", rank: "Rank", name: "Name", country: "Country", value: "Value", period: "Period", periods: { all: "All time", monthly: "Monthly", weekly: "Weekly", daily: "Daily", current: "Current" },
     boards: "Boards", about: "About this ranking", noRows: "This ranking has no rows.", valueNote: "Values are shown exactly as returned by the API.",
   },
   historyPage: { title: "World events", intro: "Treaties, laws, battles and territory changes across the world.", type: "Type", when: "When", what: "Event", countries: "Countries", allTypes: "All types", noMatch: "No events match.", sumNote: "Showing the latest events returned by the API." },
