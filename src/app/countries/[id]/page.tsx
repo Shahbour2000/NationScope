@@ -229,7 +229,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
           best={Number(damageBest.value)}
           bestName={damageBest.subjectId === p.id ? null : damageBest.name}
           format={(v) => compact.format(v)}
-          labels={{ heading: c.damageToday, note: c.damageTodayNote, figure: c.damageTodayFigure, ofBest: c.damageOfBest, bestToday: c.damageBestToday, behind: c.damageBehind, top: c.damageTop }}
+          labels={{ heading: m.damageBlock.heading, note: m.damageBlock.noteCountry, figure: m.damageBlock.figure, ofBest: m.damageBlock.ofBest, bestToday: m.damageBlock.bestToday, behind: m.damageBlock.behind, top: m.damageBlock.top }}
         />
       ) : null}
 

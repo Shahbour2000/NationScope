@@ -64,6 +64,7 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
           {/* Development is the alliance's headline figure: it is what the damage bonus and the world share are read from. */}
           <section className="scard" aria-label={a.development}>
             <h2 className="scard-h"><span>{a.development}</span>{alliance.sharePercent != null ? <small>{nf.format(alliance.sharePercent)}% {a.share}</small> : null}</h2>
+            <p className="sec-note">{m.sectionNotes.allianceDevelopment}</p>
             <div className="spy-bn">{alliance.development == null ? "—" : nf.format(alliance.development)}</div>
             <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
               {alliance.damageBonusPercent != null ? <div><dt>{a.damageBonus}</dt><dd style={{ color: "#f5c542" }}>+{nf.format(alliance.damageBonusPercent)}%</dd></div> : null}
@@ -75,6 +76,7 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
 
           <section className="scard" aria-label={m.builds.title}>
             <h2 className="scard-h"><span>{m.builds.title}</span></h2>
+            <p className="sec-note">{m.sectionNotes.allianceBuilds}</p>
             <Suspense fallback={<BuildMixSkeleton m={m.builds} nl={d.nl} />}><OrgBuildMix countryIds={agg.members.map((c) => c.id)} m={m.builds} nl={d.nl} link={{ entity: "alliance", id }} /></Suspense>
           </section>
         </div>
@@ -83,6 +85,7 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
           {/* Combined member statistics: every figure is the sum of the member countries' own reported values. */}
           <section className="scard" aria-label={a.aggregate}>
             <h2 className="scard-h"><span>{a.aggregate}</span></h2>
+            <p className="sec-note">{m.sectionNotes.allianceAggregate}</p>
             <div className="tilegrid">
               <div className="stat2"><span className="kpi-body"><span className="kpi-label">{a.memberCountries}</span><span className="kpi-val">{nf.format(members.length)}</span></span></div>
               <div className="stat2"><span className="kpi-body"><span className="kpi-label">{m.countriesPage.citizens}</span><span className="kpi-val">{nf.format(agg.citizens)}</span></span></div>
@@ -96,6 +99,7 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
 
           <section className="scard" aria-label={a.activeWars}>
             <h2 className="scard-h"><span><Icon name="battle" size={14} />{a.activeWars}</span><small>{nf.format(agg.activeWars.length)}</small></h2>
+            <p className="sec-note">{m.sectionNotes.allianceWars}</p>
             {agg.activeWars.length === 0 ? <p className="empty-mini">{a.noWars}</p> : (
               <>
                 <div className="table-scroll">
@@ -127,6 +131,7 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
 
       <section className="scard" style={{ marginBlockStart: "1.1rem" }} aria-label={a.memberCountries}>
         <h2 className="scard-h"><span><Icon name="flag" size={14} />{a.memberCountries}</span><small>{nf.format(members.length)}</small></h2>
+        <p className="sec-note">{m.sectionNotes.allianceMembers}</p>
         <div className="table-scroll">
           <table className="dtable">
             <thead><tr><th>{m.spy.rank}</th><th>{a.memberCountries}</th><th className="num">{a.development}</th><th>{a.share}</th><th className="num">{m.countriesPage.citizens}</th></tr></thead>

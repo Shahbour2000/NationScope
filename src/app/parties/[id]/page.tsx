@@ -79,6 +79,7 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
       <div className="scols" data-2>
         <section className="scard" aria-labelledby="eth">
           <h2 className="scard-h" id="eth"><span><Icon name="scale" size={14} />{t.ethicsTitle}</span><small>{choices.length ? `${choices.length} / 4` : ""}</small></h2>
+          <p className="sec-note">{m.sectionNotes.partyEthics}</p>
           {choices.length === 0 && !(p.ethics && p.ethics.length) ? <p className="empty-mini">{t.ethicsNone}</p> : (
             <>
               <ul className="slist">
@@ -111,6 +112,7 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
 
         <section className="scard" aria-labelledby="pol">
           <h2 className="scard-h" id="pol"><span><Icon name="landmark" size={14} />{t.politicsTitle}</span></h2>
+          <p className="sec-note">{m.sectionNotes.partyPolitics}</p>
           <dl className="kvg">
             {x.treasury != null && <div><dt>{t.treasury}</dt><dd><Money value={x.treasury} d={d} /></dd></div>}
             {x.councilSeats != null && <div><dt>{t.council}</dt><dd>{nf.format(x.councilSeats)}</dd></div>}
@@ -118,6 +120,7 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
             <div><dt>{sp.members}</dt><dd>{nf.format(memberCount)}</dd></div>
           </dl>
           <h3 className="scard-h" style={{ marginBlock: "0.9rem 0.4rem" }}><span>{t.nextElection}</span></h3>
+          <p className="sec-note">{m.sectionNotes.partyElection}</p>
           {x.nextElection && (x.nextElection.candidacyOpensAt || x.nextElection.votingOpensAt || x.nextElection.closesAt) ? (
             <ul className="slist">
               {x.nextElection.candidacyOpensAt && <li><span>{t.candidacyOpens}</span><span><Dt iso={x.nextElection.candidacyOpensAt} d={d} /></span></li>}
@@ -141,6 +144,7 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
           <span><Icon name="users" size={14} />{t.memberList}</span>
           <small>{nf.format(rows.length)}{p.members != null && p.members !== rows.length ? ` / ${nf.format(p.members)}` : ""}</small>
         </h2>
+        <p className="sec-note">{m.sectionNotes.partyMembers}</p>
         {byRole.length > 0 ? (
           <div className="chips" style={{ marginBlockEnd: "0.6rem" }}>
             {byRole.map((z) => <span key={z.r} className="chipx" data-on={z.r === "leader"}>{roleLabel(z.r)} <b>{z.n}</b></span>)}

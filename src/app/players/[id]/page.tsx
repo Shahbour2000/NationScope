@@ -16,7 +16,8 @@ import { getLocale, getMessages } from "@/i18n";
 import { getPlayerCompanies } from "@/lib/data/economy";
 import { getPlayerProfile } from "@/lib/data/players";
 import { getUnits } from "@/lib/data/units";
-import { getGovernmentHistory, getPartyLogo } from "@/lib/data/world";
+import { DamageBlock } from "@/features/damage/DamageBlock";
+import { getGovernmentHistory, getPartyLogo, getRanking } from "@/lib/data/world";
 import { CareerTimeline, type CareerCategory, type CareerEvent } from "@/features/players/CareerTimeline";
 import { buildTimeline } from "@/features/players/timeline";
 import { formatDateTime, formatDuration, humanizeCode } from "@/lib/format";
@@ -38,12 +39,20 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const p = res.player;
   const d = await getDisplay();
   const nf = new Intl.NumberFormat(d.nl);
+  const compact = new Intl.NumberFormat(d.nl, { notation: "compact", maximumFractionDigits: 1 });
   const build = p.hasSkills ? classifyBuild(p.skills) : null;
   const groups = groupSkills(p.skills);
   const names = b.skills as Record<string, string>;
   /** Message label for a build kind (the messages block nests objects, so the value is read as unknown first). */
   const buildName = (k: string) => { const v = (b as Record<string, unknown>)[k]; return typeof v === "string" ? v : k; };
   const groupTitle: Record<SkillGroup["key"], string> = { war: pp.combatSkills, eco: pp.ecoSkills, shared: pp.neutralSkills, other: pp.otherSkills };
+  // Damage today: both numbers come from the game's own player damage board, so neither is derived.
+  const damageBoard = await getRanking("playerDamage", { period: "daily", limit: 100 }).catch(() => null);
+  const damageRows = damageBoard?.rows ?? [];
+  const damageRow = damageRows.find((r) => r.subjectId === p.id) ?? null;
+  const damageBest = damageRows[0] ?? null;
+  const showDamage = !!damageRow && !!damageBest && Number(damageBest.value) > 0;
+
   const companies = await getPlayerCompanies(p.id, { limit: 6 }).catch(() => null);
   const history = p.countryId ? await getGovernmentHistory(p.countryId).catch(() => null) : null;
   const events = buildTimeline({ userId: p.id, joinedAt: p.joinedAt, countryId: p.countryId, history: history?.rows ?? [] });
@@ -159,13 +168,22 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         <div className="ucol">
             <section className="scard" aria-label={pp.damageTitle}>
               <h2 className="scard-h"><span><Icon name="flame" size={14} />{pp.damageTitle}</span></h2>
-              <div className="tilegrid">
-                {damageCells.map((x) => (
-                  <div key={x.label} className="stat2" style={{ cursor: "default" }}>
-                    <span className="kpi-body"><span className="kpi-label">{x.label}</span><span className="kpi-val" title={x.v ?? undefined}>{nf.format(BigInt(x.v!))}</span></span>
-                  </div>
+              <p className="sec-note">{m.sectionNotes.playerDamage}</p>
+              {showDamage ? (
+                <DamageBlock
+                  embedded
+                  value={Number(damageRow!.value)}
+                  best={Number(damageBest!.value)}
+                  bestName={damageBest!.subjectId === p.id ? null : damageBest!.name}
+                  format={(v) => compact.format(v)}
+                  labels={{ heading: m.damageBlock.heading, note: m.damageBlock.notePlayer, figure: m.damageBlock.figure, ofBest: m.damageBlock.ofBest, bestToday: m.damageBlock.bestToday, behind: m.damageBlock.behind, top: m.damageBlock.top }}
+                />
+              ) : null}
+              <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
+                {damageCells.filter((x) => !(showDamage && x.label === s.daily)).map((x) => (
+                  <div key={x.label}><dt>{x.label}</dt><dd title={x.v ?? undefined}>{x.v != null ? nf.format(BigInt(x.v)) : "—"}</dd></div>
                 ))}
-              </div>
+              </dl>
               {eco || ecoRecent ? (
                 <>
                   <h3 className="scard-h" style={{ marginBlockStart: "0.9rem" }}><span><Icon name="coins" size={14} />{pp.economyTitle}</span>{eco?.from ? <small>{pp.since} {when(eco.from)}</small> : null}</h3>
@@ -288,6 +306,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       <div className="scols" data-2 style={{ marginBlockStart: "0.75rem" }}>
         <section className="scard" aria-label={b.title}>
           <h2 className="scard-h"><span><Icon name="flame" size={14} />{b.title}</span>{build?.kind ? <BuildBadge kind={build.kind} m={b} /> : null}</h2>
+          <p className="sec-note">{m.sectionNotes.playerBuild}</p>
           {!build ? <p className="empty-mini">{b.noSkills}</p> : (
             <>
               <ScoreBars result={build} m={b} nl={d.nl} />
@@ -299,6 +318,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
 
         <section className="scard" aria-label={pp.recentActivity}>
           <h2 className="scard-h"><span><Icon name="clock" size={14} />{pp.recentActivity}</span><small>{p.activity.length}</small></h2>
+          <p className="sec-note">{m.sectionNotes.playerActivity}</p>
           {p.activity.length === 0 ? <p className="empty-mini">{pp.noActivityFeed}</p> : (
             <table className="dtable">
               <thead><tr><th>{pp.colEvent}</th><th className="num">{pp.colWhen}</th></tr></thead>
@@ -318,6 +338,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       {primary.length > 0 ? (
         <section className="scard" aria-label={pp.skillsTitle} style={{ marginBlockStart: "0.75rem" }}>
           <h2 className="scard-h"><span><Icon name="shield" size={14} />{pp.skillsTitle}</span></h2>
+          <p className="sec-note">{m.sectionNotes.playerSkills}</p>
           <div className="scols" data-2 style={{ margin: 0 }}>
             {primary.map((g) => (
               <div key={g.key}>

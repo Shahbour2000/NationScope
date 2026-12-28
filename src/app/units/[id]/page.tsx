@@ -14,9 +14,11 @@ import { PinButton } from "@/features/pins/PinButton";
 import { summarizeMembers } from "@/features/units/profile";
 import { UnitMembers, type MemberRow } from "@/features/units/UnitMembers";
 import { getLocale, getMessages } from "@/i18n";
+import { getRanking } from "@/lib/data/world";
 import type { Messages } from "@/i18n/messages";
 import { loadBuilds, type BuildLoad } from "@/lib/data/players";
 import { getUnitDetail } from "@/lib/data/units";
+import { DamageBlock } from "@/features/damage/DamageBlock";
 import type { UnitProfile } from "@/lib/domain/unit-detail";
 import { formatDuration, humanizeCode } from "@/lib/format";
 
@@ -91,7 +93,12 @@ export default async function UnitProfilePage({ params, searchParams }: { params
   const weeklyDamage = unit.stats?.weeklyDamage ?? null;
   const totalDamage = unit.stats?.totalDamage ?? null;
   const tournamentWins = unit.stats?.tournamentWins ?? null;
-  const weekPct = weeklyDamage !== null && totalDamage !== null && Number(totalDamage) > 0 ? Math.min(100, (Number(weeklyDamage) / Number(totalDamage)) * 100) : null;
+  // Damage today: both numbers come from the game's own unit damage board, so neither is derived.
+  const damageBoard = await getRanking("muDamage", { period: "daily", limit: 100 }).catch(() => null);
+  const damageRows = damageBoard?.rows ?? [];
+  const damageRow = damageRows.find((r) => r.subjectId === unit.id) ?? null;
+  const damageBest = damageRows[0] ?? null;
+  const showDamage = !!damageRow && !!damageBest && Number(damageBest.value) > 0;
   const pctOf = (v: number, max: number) => (max > 0 ? Math.min(100, Math.max(2, (v / max) * 100)) : 0);
 
   return (
@@ -135,19 +142,29 @@ export default async function UnitProfilePage({ params, searchParams }: { params
             <span><Icon name="users" size={14} />{u.members}{buildFilter ? <span className="spill" data-tone="sec">{buildFilter === "war" ? m.builds.war : buildFilter === "eco" ? m.builds.eco : m.builds.hybrid}</span> : null}</span>
             {buildFilter ? <Link href={`${base}?tab=members`}>{u.clearFilter}</Link> : <small>{sum.count}</small>}
           </h2>
+          <p className="sec-note">{m.sectionNotes.unitMembers}</p>
           <Suspense fallback={skeleton("14rem")}><UnitMembersSection unit={unit} load={load} m={m} d={d} build={buildFilter} /></Suspense>
         </section>
       ) : (
         <>
           <div className="scols" data-2>
             <div className="ucol">
-              {/* Potential damage -> our weekly damage, with its share of lifetime and the per-member average. */}
-              <section className="scard" aria-label={u.weekly}>
-                <h2 className="scard-h"><span>{u.weekly}</span>{weekPct !== null ? <small>{weekPct.toFixed(0)}% {u.lifetime}</small> : null}</h2>
-                <div className="spy-bn">{weeklyDamage !== null ? compact.format(Number(weeklyDamage)) : "—"}</div>
-                <p className="hint">{weeklyDamage !== null ? `${nf.format(BigInt(weeklyDamage))} ${s.damage}` : u.notProvided}</p>
-                {weekPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${weekPct}%` }} /></span> : null}
+              {/* The damage block, in the same shape as the country page: today against the best unit today. */}
+              <section className="scard" aria-label={m.damageBlock.heading}>
+                <h2 className="scard-h"><span><Icon name="war" size={14} />{m.damageBlock.heading}</span></h2>
+                <p className="sec-note">{m.damageBlock.noteUnit}</p>
+                {showDamage ? (
+                  <DamageBlock
+                    embedded
+                    value={Number(damageRow!.value)}
+                    best={Number(damageBest!.value)}
+                    bestName={damageBest!.subjectId === unit.id ? null : damageBest!.name}
+                    format={(v) => compact.format(v)}
+                    labels={{ heading: m.damageBlock.heading, note: m.damageBlock.noteUnit, figure: m.damageBlock.figure, ofBest: m.damageBlock.ofBest, bestToday: m.damageBlock.bestToday, behind: m.damageBlock.behind, top: m.damageBlock.top }}
+                  />
+                ) : <p className="empty-mini">{u.notProvided}</p>}
                 <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
+                  <div><dt>{s.weekly}</dt><dd>{weeklyDamage !== null ? compact.format(Number(weeklyDamage)) : "—"}</dd></div>
                   <div><dt>{s.avgPerMember}</dt><dd>{avgMember == null ? "—" : nf.format(avgMember)}</dd></div>
                   <div><dt>{s.active}</dt><dd>{withDamage} / {sum.count}</dd></div>
                   <div><dt>{u.lifetime}</dt><dd>{totalDamage !== null ? compact.format(Number(totalDamage)) : "—"}</dd></div>
@@ -158,6 +175,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
               {/* Damage by day -> weekly damage per member, as a table. */}
               <section className="scard" aria-label={u.topWeekly}>
                 <h2 className="scard-h"><span>{u.topWeekly}</span><small>{top.length} / {sum.count}</small></h2>
+                <p className="sec-note">{m.sectionNotes.unitTopWeekly}</p>
                 {top.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
                   <div className="table-scroll">
                     <table className="dtable">
@@ -210,6 +228,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
               {/* Today's targets -> members by country, as a table. */}
               <section className="scard" aria-label={u.byCountry}>
                 <h2 className="scard-h"><span>{u.byCountry}</span><small>{byCountry.size}</small></h2>
+                <p className="sec-note">{m.sectionNotes.unitByCountry}</p>
                 {countries.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
                   <table className="dtable">
                     <thead><tr><th>{u.rank}</th><th>{u.country}</th><th className="num">{u.members}</th><th className="num">{u.share}</th></tr></thead>
@@ -232,6 +251,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
             {/* Mercenary contracts -> our tournaments, as a table. */}
             <section className="scard">
               <h2 className="scard-h"><span><Icon name="trophy" size={14} />{u.tournaments}</span><small>{unit.tournaments.length}</small></h2>
+              <p className="sec-note">{m.sectionNotes.unitTournaments}</p>
               {unit.tournaments.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
                 <div className="table-scroll">
                   <table className="dtable">
