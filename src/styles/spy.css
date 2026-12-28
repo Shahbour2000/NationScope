@@ -1056,9 +1056,6 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .bc-half > i { display: block; block-size: 100%; }
 .bc-half[data-side="attacker"] > i { background: var(--build-war); }
 .bc-half[data-side="defender"] > i { background: var(--sec); }
-.bc-fillnum { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; }
-.bc-fillnum[data-side="attacker"] { color: var(--build-war); }
-.bc-fillnum[data-side="defender"] { color: var(--sec); }
 .bc-cap { font-size: 11px; color: var(--dim-2); }
 .bc-nocap { font-size: 12px; color: var(--dim-2); }
 .bc-tick { color: var(--dim); }

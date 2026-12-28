@@ -120,7 +120,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         actions={<PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />}
         infoLabel={m.pagesUi.head.information}
         wideInfo
-        statsNote={buildCounts && classified > 0 ? m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal)) : undefined}
+        statsNote={buildCounts && classified > 0 && classified < mixTotal ? m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal)) : undefined}
         stats={[
           { label: c.citizens, value: total == null ? null : nf.format(total) },
           { label: m.builds.eco, value: buildCounts && classified > 0 ? nf.format(buildCounts.eco) : null, icon: "eco", tone: "eco" },
@@ -199,12 +199,10 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
                   <div className="bc-foot">
                     {cap !== null && (aPts !== null || dPts !== null) ? (
                       <span className="bc-progress">
-                        <b className="bc-fillnum" data-side="attacker">{aPts ?? "—"}</b>
                         <span className="bc-track" aria-hidden="true">
                           <span className="bc-half" data-side="attacker"><i style={{ inlineSize: `${aPct}%` }} /></span>
                           <span className="bc-half" data-side="defender"><i style={{ inlineSize: `${dPct}%` }} /></span>
                         </span>
-                        <b className="bc-fillnum" data-side="defender">{dPts ?? "—"}</b>
                         <small className="bc-cap">/ {cap}</small>
                       </span>
                     ) : (
