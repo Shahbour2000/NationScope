@@ -370,9 +370,14 @@ async function partCompanies() {
     const offset = (page - 1) * 100;
     companies.push(...list(await api(`/companies?limit=100&offset=${offset}`, `companies_${page}`), "companies"));
   }
+  // Only companies that actually employ someone need a detail call: the list already
+  // carries the worker count, and a detail call for all 2,000+ companies would cost
+  // most of an hour of the API's 60-per-minute budget for nothing.
+  const hiring = companies.filter((c) => (num(c.workers) ?? 0) > 0);
+  console.log(`  ${hiring.length} of ${companies.length} companies have workers`);
   const details = {};
   const missing = [];
-  for (const c of companies) {
+  for (const c of hiring) {
     if (!c?.id) continue;
     const k = `company_${c.id}`;
     const cached = fs.existsSync(path.join(CACHE, `${key(k)}.json`));
