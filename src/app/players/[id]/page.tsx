@@ -192,8 +192,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
                 <Icon name="chevronr" size={16} />
               </Link>
             </div>
-        </div>
-      </div>
 
         <section className="scard" aria-label={pp.info}>
           <h2 className="scard-h"><span><Icon name="user" size={14} />{pp.info}</span>{p.referrals !== null ? <small>{pp.recruits}: {nf.format(p.referrals)}</small> : null}</h2>
@@ -251,7 +249,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
             </>
           ) : null}
         </section>
-
+        </div>
       </div>
 
       {p.equipment && p.equipment.length > 0 ? (
