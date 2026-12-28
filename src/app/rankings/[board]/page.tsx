@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ScrollNav } from "@/components/ScrollNav";
 import { ApiErrorState } from "@/components/ApiErrorState";
-import { PageHero } from "@/components/PageHero";
 import { Provenance } from "@/components/Provenance";
 import { Avatar, CountryBadge } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
@@ -32,53 +31,64 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
   const leader = res.rows[0] && isNum(res.rows[0].value) ? BigInt(res.rows[0].value) : 0n;
   /** Share of the leader's value, only when both values are plain integers (never guessed for other formats). */
   const share = (v: string): number | null => (leader > 0n && isNum(v) ? Number((BigInt(v) * 100n) / leader) : null);
-  const podium = res.rows.slice(0, 3), rest = res.rows.slice(3);
-  const ident = (x: (typeof res.rows)[number]) => <><Avatar path={x.avatarUrl} d={d} icon={x.subjectType === "user" ? "user" : "flag"} /><span className="pod-name" dir="auto">{x.name}</span></>;
 
+  const rows = res.rows;
+  const hrefOf = (x: (typeof rows)[number]) => link(x.subjectType, x.subjectId);
   return (
     <>
-      <PageHero icon="trophy" kicker={u.kicker.rankings} title={label} sub={grain ?? u.sub.rankings}
-        kpis={res.rows[0] ? [{ icon: "trophy", label: u.leader, value: <span dir="auto">{res.rows[0].name}</span>, tone: "gold" }, { icon: "flame", label: r.value, value: num(res.rows[0].value), tone: "purple" }, { icon: "users", label: u.entries, value: nf.format(res.rows.length) }] : undefined} />
+      <header className="lb-head">
+        <span className="spy-label"><i aria-hidden="true" />{u.kicker.rankings}</span>
+        <h1 className="spy-title">{r.title}</h1>
+        <p className="spy-desc">{label}{grain ? ` · ${grain}` : ""}</p>
+      </header>
 
-      <ScrollNav className="seg seg-scroll" label={r.boards}>
+      <ScrollNav className="lb-tabs" label={r.boards}>
         {boards.map((b) => <Link key={b.id} href={`/rankings/${encodeURIComponent(b.id)}`} aria-current={b.id === board ? "page" : undefined}>{boardLabel(b.id, b.label, d.locale)}</Link>)}
       </ScrollNav>
-      {periodKey ? <p className="res-note">{m.rankingArchive.viewing.replace("{key}", periodKey)} <Link href={`/rankings/${encodeURIComponent(board)}/archive`}>{m.rankingArchive.backToArchive}</Link></p> : null}
-      <div><nav className="seg" aria-label={r.period}>
-        {PERIODS.map((p) => <Link key={p} href={`/rankings/${encodeURIComponent(board)}${p === "all" ? "" : `?period=${p}`}`} aria-current={p === period ? "page" : undefined}>{r.periods[p]}</Link>)}
-      </nav></div>
 
-      {res.rows.length === 0 ? <p className="empty-mini panel">{r.noRows}</p> : (
+      <nav className="lb-periods" aria-label={r.period}>
+        {PERIODS.map((p) => <Link key={p} href={`/rankings/${encodeURIComponent(board)}${p === "all" ? "" : `?period=${p}`}`} aria-current={p === period ? "page" : undefined}>{r.periods[p]}</Link>)}
+      </nav>
+
+      {periodKey ? <p className="res-note">{m.rankingArchive.viewing.replace("{key}", periodKey)} <Link href={`/rankings/${encodeURIComponent(board)}/archive`}>{m.rankingArchive.backToArchive}</Link></p> : null}
+
+      {rows.length === 0 ? <p className="empty-mini">{r.noRows}</p> : (
         <>
-          <h2 className="sec-title">{u.podium}</h2>
-          <div className="podium">
-            {podium.map((x) => {
-              const href = link(x.subjectType, x.subjectId);
-              const inner = <>{<span className="pod-rank">#{x.rank}</span>}{ident(x)}{x.countryId ? <CountryBadge id={x.countryId} d={d} link={false} /> : null}<span className="pod-val">{num(x.value)}</span></>;
-              const key = `${x.subjectType}-${x.subjectId}`;
-              return href ? <Link key={key} href={href} className="pod" data-rank={x.rank}>{inner}</Link> : <div key={key} className="pod" data-rank={x.rank}>{inner}</div>;
+          <div className="lb-top">
+            {rows.slice(0, 3).map((x) => {
+              const href = hrefOf(x);
+              const inner = (
+                <>
+                  <span className="lb-crown" aria-hidden="true">{x.rank === 1 ? "👑" : ""}</span>
+                  <span className="lb-top-id">
+                    <Avatar path={x.avatarUrl} d={d} icon={x.subjectType === "user" ? "user" : "flag"} size={38} />
+                    <span className="lb-top-name" dir="auto">{x.name}</span>
+                    {x.countryId ? <CountryBadge id={x.countryId} d={d} link={false} /> : null}
+                  </span>
+                  <b className="lb-top-val">{num(x.value)}</b>
+                </>
+              );
+              return href ? <Link key={`${x.subjectType}-${x.subjectId}`} className="lb-topcard" data-rank={x.rank} href={href}>{inner}</Link>
+                : <div key={`${x.subjectType}-${x.subjectId}`} className="lb-topcard" data-rank={x.rank}>{inner}</div>;
             })}
           </div>
-          {rest.length > 0 ? (
-            <section className="panel" aria-label={u.moreRanks}>
-              <header><h2>{u.moreRanks}</h2></header>
-              <ol className="ranklist">
-                {rest.map((x) => {
-                  const href = link(x.subjectType, x.subjectId), s = share(x.value);
-                  const id = <><span className="rk-lead"><Avatar path={x.avatarUrl} d={d} icon={x.subjectType === "user" ? "user" : "flag"} /></span><span className="rk-name" dir="auto">{x.name}</span></>;
-                  return (
-                    <li key={`${x.subjectType}-${x.subjectId}`} className="rk-row">
-                      <span className="rk">{x.rank}</span>
-                      {href ? <Link href={href} className="rk-id" title={x.name}>{id}</Link> : <span className="rk-id" title={`${x.name} · ${u.unlinked}`}>{id}</span>}
-                      {x.countryId ? <CountryBadge id={x.countryId} d={d} link={false} /> : null}
-                      <span className="rk-val">{num(x.value)}</span>
-                      {s !== null ? <span className="rk-share" role="img" aria-label={`${s}% ${u.vsLeader}`}><span style={{ inlineSize: `${Math.max(1, s)}%` }} /></span> : null}
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-          ) : null}
+
+          <ol className="lb-list" aria-label={label}>
+            {rows.map((x) => {
+              const href = hrefOf(x), sh = share(x.value);
+              const id = <><Avatar path={x.avatarUrl} d={d} icon={x.subjectType === "user" ? "user" : "flag"} size={26} /><span className="lb-name" dir="auto">{x.name}</span></>;
+              return (
+                <li key={`${x.subjectType}-${x.subjectId}`} data-rank={x.rank <= 3 ? x.rank : undefined}>
+                  <span className="lb-rank">{x.rank}</span>
+                  {href ? <Link className="lb-id" href={href} title={x.name}>{id}</Link> : <span className="lb-id" title={`${x.name} · ${u.unlinked}`}>{id}</span>}
+                  {x.countryId ? <CountryBadge id={x.countryId} d={d} link={false} /> : <span />}
+                  <span className="lb-val">{num(x.value)}</span>
+                  {sh !== null ? <span className="lb-share" role="img" aria-label={`${sh}% ${u.vsLeader}`}><span style={{ inlineSize: `${Math.max(1, sh)}%` }} /></span> : <span />}
+                </li>
+              );
+            })}
+          </ol>
+          <p className="hint">{r.valueNote} · {nf.format(rows.length)} {u.entries}</p>
         </>
       )}
       <Provenance meta={res.meta} m={m} />
