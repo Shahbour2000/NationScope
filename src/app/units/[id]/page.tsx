@@ -93,6 +93,11 @@ export default async function UnitProfilePage({ params, searchParams }: { params
   const countries = [...byCountry.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   const base = `/units/${encodeURIComponent(unit.id)}`;
 
+  const weekPct = unit.stats?.totalDamage && unit.stats.weeklyDamage ? Math.min(100, (Number(unit.stats.weeklyDamage) / Number(unit.stats.totalDamage)) * 100) : null;
+  const hqPct = unit.hq.level !== null && unit.hq.max ? Math.min(100, (unit.hq.level / unit.hq.max) * 100) : null;
+  const dormPct = unit.dorm.level !== null && unit.dorm.max ? Math.min(100, (unit.dorm.level / unit.dorm.max) * 100) : null;
+  const pctOf = (v: number, max: number) => (max > 0 ? Math.min(100, Math.max(2, (v / max) * 100)) : 0);
+
   return (
     <div className="spy" data-sec="unit">
       <PageBanner
@@ -111,9 +116,9 @@ export default async function UnitProfilePage({ params, searchParams }: { params
           { label: u.members, value: <>{sum.count}{unit.capacity !== null ? <small style={{ color: "var(--dim-2)", fontWeight: 500 }}> / {unit.capacity}</small> : null}</>, tone: "sec" },
           { label: m.builds.eco, value: ecoCount, icon: "coins", href: `${base}?tab=members&build=eco` },
           { label: m.builds.war, value: warCount, icon: "battle", href: `${base}?tab=members&build=war` },
-          { label: s.online, value: sum.onlineKnown > 0 ? sum.online : "—", tone: sum.online > 0 ? "good" : undefined },
           { label: u.buffs, value: buffKnown === 0 ? "—" : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill" },
           { label: u.debuffs, value: buffKnown === 0 ? "—" : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "skull" },
+          { label: s.online, value: sum.onlineKnown > 0 ? sum.online : "—", tone: sum.online > 0 ? "good" : undefined },
         ]}
       />
 
@@ -123,133 +128,148 @@ export default async function UnitProfilePage({ params, searchParams }: { params
       ]} />
 
       {tab === "members" ? (
-      <section className="scard" style={{ marginBlockStart: "0.75rem" }} aria-labelledby="members-h">
-        <h2 className="scard-h" id="members-h">
-          <span><Icon name="users" size={14} />{u.members}{buildFilter ? <span className="spill" data-tone="sec">{buildFilter === "war" ? m.builds.war : buildFilter === "eco" ? m.builds.eco : m.builds.hybrid}</span> : null}</span>
-          {buildFilter ? <Link href={`${base}?tab=members`}>{u.clearFilter}</Link> : <small>{sum.count}</small>}
-        </h2>
-        <Suspense fallback={skeleton("14rem")}><UnitMembersSection unit={unit} load={load} m={m} d={d} build={buildFilter} /></Suspense>
-      </section>
-
+        <section className="scard" aria-labelledby="members-h">
+          <h2 className="scard-h" id="members-h">
+            <span><Icon name="users" size={14} />{u.members}{buildFilter ? <span className="spill" data-tone="sec">{buildFilter === "war" ? m.builds.war : buildFilter === "eco" ? m.builds.eco : m.builds.hybrid}</span> : null}</span>
+            {buildFilter ? <Link href={`${base}?tab=members`}>{u.clearFilter}</Link> : <small>{sum.count}</small>}
+          </h2>
+          <Suspense fallback={skeleton("14rem")}><UnitMembersSection unit={unit} load={load} m={m} d={d} build={buildFilter} /></Suspense>
+        </section>
       ) : (
-      <>
-      <div className="scols" data-2>
-        <section className="scard">
-          <div className="spy-hero">
-            <div>
-              <div className="spy-bn-label">{u.weekly}</div>
-              <div className="spy-bn">{unit.stats?.weeklyDamage ? compact.format(Number(unit.stats.weeklyDamage)) : "—"}</div>
-              <div className="spy-bn-sub">
-                {unit.stats?.weeklyDamage ? <span><b>{nf.format(BigInt(unit.stats.weeklyDamage))}</b> {s.damage}</span> : null}
-                <span className="spill" data-tone="sec">{u.calc}</span>
-              </div>
+        <>
+          <div className="scols" data-2>
+            <div className="ucol">
+              {/* Potential damage -> our weekly damage, with its share of lifetime and the per-member average. */}
+              <section className="scard" aria-label={u.weekly}>
+                <h2 className="scard-h"><span>{u.weekly}</span>{weekPct !== null ? <small>{weekPct.toFixed(0)}% {u.lifetime}</small> : null}</h2>
+                <div className="spy-bn">{unit.stats?.weeklyDamage ? compact.format(Number(unit.stats.weeklyDamage)) : "—"}</div>
+                <p className="hint">{unit.stats?.weeklyDamage ? `${nf.format(BigInt(unit.stats.weeklyDamage))} ${s.damage}` : u.notProvided}</p>
+                {weekPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${weekPct}%` }} /></span> : null}
+                <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
+                  <div><dt>{s.avgPerMember}</dt><dd>{avgMember == null ? "—" : nf.format(avgMember)}</dd></div>
+                  <div><dt>{s.active}</dt><dd>{withDamage} / {sum.count}</dd></div>
+                  <div><dt>{u.lifetime}</dt><dd>{unit.stats?.totalDamage ? compact.format(Number(unit.stats.totalDamage)) : "—"}</dd></div>
+                </dl>
+              </section>
+
+              {/* Damage by day -> our weekly damage split across the top members. */}
+              <section className="scard" aria-label={u.topWeekly}>
+                <h2 className="scard-h"><span>{u.topWeekly}</span><small>{top.length} / {sum.count}</small></h2>
+                {top.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
+                  <ul className="barlist">
+                    {top.map((x) => (
+                      <li key={x.id}>
+                        <span className="bl-name">
+                          <RemoteImage src={x.avatar} size={22} round fallback={<span className="img-fallback" style={{ inlineSize: 22, blockSize: 22 }}>{x.name.slice(0, 2).toUpperCase()}</span>} />
+                          <Link href={`/players/${encodeURIComponent(x.id)}`} title={x.name} dir="auto">{x.name}</Link>
+                        </span>
+                        <span className="bl-bar" aria-hidden="true"><i style={{ inlineSize: `${pctOf(Number(x.weeklyDamage ?? 0), topMax)}%` }} /></span>
+                        <b className="bl-val">{x.weeklyDamage ? compact.format(Number(x.weeklyDamage)) : "—"}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="hint">{u.calc}</p>
+              </section>
+
+              {/* Combat readiness -> our build mix. */}
+              <section className="scard" aria-label={m.builds.title}>
+                <h2 className="scard-h"><span>{m.builds.title}</span></h2>
+                <Suspense fallback={<BuildMixSkeleton m={m.builds} nl={d.nl} />}><UnitBuilds unit={unit} load={load} m={m} d={d} /></Suspense>
+              </section>
             </div>
-            <div style={{ display: "grid", gap: "0.5rem" }}>
-              <dl className="kvg">
-                <div><dt>{s.avgPerMember}</dt><dd>{avgMember == null ? "—" : nf.format(avgMember)}</dd></div>
-                <div><dt>{s.active}</dt><dd>{withDamage} / {sum.count}</dd></div>
-                <div><dt>{u.lifetime}</dt><dd>{unit.stats?.totalDamage ? compact.format(Number(unit.stats.totalDamage)) : "—"}</dd></div>
-              </dl>
-              {avgMember != null && topMax ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${Math.min(100, (avgMember / topMax) * 100)}%` }} /></span> : null}
+
+            <div className="ucol">
+              {/* Damage tiles. */}
+              <section className="scard" aria-label={s.damage}>
+                <h2 className="scard-h"><span>{s.damage}</span></h2>
+                <div className="tilegrid">
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.weekly}</span><span className="kpi-val">{unit.stats?.weeklyDamage ? compact.format(Number(unit.stats.weeklyDamage)) : "—"}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.lifetime}</span><span className="kpi-val">{unit.stats?.totalDamage ? compact.format(Number(unit.stats.totalDamage)) : "—"}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{u.wins}</span><span className="kpi-val">{unit.stats?.tournamentWins ?? "—"}</span></span></div>
+                </div>
+              </section>
+
+              {/* Members tiles: presence and buff state. */}
+              <section className="scard" aria-label={u.members}>
+                <h2 className="scard-h"><span>{u.members}</span><small>{sum.count}{unit.capacity !== null ? ` / ${unit.capacity}` : ""}</small></h2>
+                <div className="tilegrid">
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.online}</span><span className="kpi-val">{sum.onlineKnown > 0 ? sum.online : "—"}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label"><Icon name="pill" size={11} /> {u.buffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : buffCount}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label"><Icon name="skull" size={11} /> {u.debuffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : debuffCount}</span></span></div>
+                </div>
+              </section>
+
+              {/* Today's targets -> members by country. */}
+              <section className="scard" aria-label={u.byCountry}>
+                <h2 className="scard-h"><span>{u.byCountry}</span><small>{byCountry.size}</small></h2>
+                {countries.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
+                  <ul className="barlist">
+                    {countries.map(([cid, n]) => (
+                      <li key={cid}>
+                        <span className="bl-name"><CountryBadge id={cid} d={d} /></span>
+                        <span className="bl-bar" aria-hidden="true"><i style={{ inlineSize: `${pctOf(n, sum.count)}%` }} /></span>
+                        <b className="bl-val">{n}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             </div>
           </div>
-        </section>
 
-        <section className="scard">
-          <h2 className="scard-h"><span><Icon name="trophy" size={14} />{u.topWeekly}</span><small>{top.length} / {sum.count}</small></h2>
-          {top.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
-            <div className="table-scroll">
-              <table className="dtable">
-                <thead><tr><th>#</th><th>{u.player}</th><th className="num">{s.weekly}</th><th className="num">{s.lifetime}</th></tr></thead>
-                <tbody>
-                  {top.map((x, i) => (
-                    <tr key={x.id}>
-                      <td className="rank">{i + 1}</td>
-                      <td>
-                        <span className="who">
-                          <RemoteImage src={x.avatar} size={26} round fallback={<span className="img-fallback">{x.name.slice(0, 2).toUpperCase()}</span>} />
-                          <Link href={`/players/${encodeURIComponent(x.id)}`} title={x.name}>{x.name}</Link>
-                          {x.countryId ? <Flag id={x.countryId} d={d} /> : null}
-                        </span>
-                      </td>
-                      <td className="num"><b>{x.weeklyDamage ? compact.format(Number(x.weeklyDamage)) : "—"}</b></td>
-                      <td className="num" style={{ color: "var(--dim)" }}>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</td>
-                    </tr>
+          <div className="scols" data-2 style={{ marginBlockStart: "1.1rem" }}>
+            {/* Pill activity -> headquarters and dormitories with their progress. */}
+            <section className="scard">
+              <h2 className="scard-h"><span><Icon name="shield" size={14} />{u.hq}</span><small>{u.level} {unit.hq.level ?? "—"}{unit.hq.max !== null ? ` / ${unit.hq.max}` : ""}</small></h2>
+              {hqPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${hqPct}%` }} /></span> : null}
+              <dl className="kvg" style={{ marginBlockStart: "0.6rem" }}>
+                {unit.hq.attackBonus !== null ? <div><dt>{u.attackBonus}</dt><dd>{unit.hq.attackBonus}</dd></div> : null}
+                {unit.hq.nextAttackBonus !== null ? <div><dt>{u.nextLevel}</dt><dd>{unit.hq.nextAttackBonus}</dd></div> : null}
+              </dl>
+              <h2 className="scard-h" style={{ marginBlockStart: "1rem" }}><span><Icon name="unit" size={14} />{u.dorm}</span><small>{u.level} {unit.dorm.level ?? "—"}{unit.dorm.max !== null ? ` / ${unit.dorm.max}` : ""}</small></h2>
+              {dormPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${dormPct}%` }} /></span> : null}
+              <dl className="kvg" style={{ marginBlockStart: "0.6rem" }}>
+                <div><dt>{u.capacity}</dt><dd>{unit.dorm.capacity ?? unit.capacity ?? "—"}</dd></div>
+                {unit.dorm.nextCapacity !== null ? <div><dt>{u.nextLevel}</dt><dd>{unit.dorm.nextCapacity}</dd></div> : null}
+              </dl>
+            </section>
+
+            {/* Mercenary contracts -> our tournaments. */}
+            <section className="scard">
+              <h2 className="scard-h"><span><Icon name="trophy" size={14} />{u.tournaments}</span><small>{unit.tournaments.length}</small></h2>
+              {unit.tournaments.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
+                <ul className="slist">
+                  {unit.tournaments.map((t) => (
+                    <li key={t.id}>
+                      <span dir="auto">{t.name ?? u.tournament}</span>
+                      <span style={{ display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
+                        {t.won ? <span className="spill" data-tone="good">{u.winner}</span> : t.runnerUp ? <span className="spill">{u.runnerUp}</span> : t.result ? <span className="spill">{t.result}</span> : null}
+                      </span>
+                    </li>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </div>
+                </ul>
+              )}
+            </section>
+          </div>
 
-      <div style={{ margin: "0.75rem 0" }}><Suspense fallback={<BuildMixSkeleton m={m.builds} nl={d.nl} />}><UnitBuilds unit={unit} load={load} m={m} d={d} /></Suspense></div>
-
-      <div className="scols" data-3>
-        <section className="scard">
-          <h2 className="scard-h"><span><Icon name="shield" size={14} />{u.hq}</span><small>{u.level} {unit.hq.level ?? "—"}{unit.hq.max !== null ? ` / ${unit.hq.max}` : ""}</small></h2>
-          <dl className="kvg">
-            {unit.hq.attackBonus !== null ? <div><dt>{u.attackBonus}</dt><dd>{unit.hq.attackBonus}</dd></div> : null}
-            {unit.hq.nextAttackBonus !== null ? <div><dt>{u.nextLevel}</dt><dd>{unit.hq.nextAttackBonus}</dd></div> : null}
-          </dl>
-        </section>
-        <section className="scard">
-          <h2 className="scard-h"><span><Icon name="unit" size={14} />{u.dorm}</span><small>{u.level} {unit.dorm.level ?? "—"}{unit.dorm.max !== null ? ` / ${unit.dorm.max}` : ""}</small></h2>
-          <dl className="kvg">
-            <div><dt>{u.capacity}</dt><dd>{unit.dorm.capacity ?? unit.capacity ?? "—"}</dd></div>
-            {unit.dorm.nextCapacity !== null ? <div><dt>{u.nextLevel}</dt><dd>{unit.dorm.nextCapacity}</dd></div> : null}
-          </dl>
-        </section>
-        <section className="scard">
-          <h2 className="scard-h"><span><Icon name="globe" size={14} />{u.byCountry}</span><small>{byCountry.size}</small></h2>
-          {countries.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
-            <ul className="slist">
-              {countries.map(([cid, n]) => (
-                <li key={cid}>
-                  <span><CountryBadge id={cid} d={d} /></span>
-                  <b>{n} <small style={{ color: "var(--dim-2)", fontWeight: 400 }}>/ {sum.count}</small></b>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-
-      </>
+          <section className="scard" style={{ marginBlockStart: "1.1rem" }}>
+            <h2 className="scard-h"><span><Icon name="contract" size={14} />{u.details}</span></h2>
+            <dl className="kvg">
+              {unit.createdAt ? <div><dt>{s.joined}</dt><dd>{new Date(unit.createdAt).toLocaleDateString(d.nl)}</dd></div> : null}
+              <div><dt>{u.hq}</dt><dd>{unit.hq.level ?? "—"}{unit.operations.hqStatus ? ` · ${humanizeCode(unit.operations.hqStatus)}` : ""}</dd></div>
+              <div><dt>{u.dorm}</dt><dd>{unit.dorm.level ?? "—"}</dd></div>
+              {unit.operations.applications !== null ? <div><dt>{u.applications}</dt><dd>{nf.format(unit.operations.applications)}</dd></div> : null}
+              {unit.operations.healthPerHelp !== null ? <div><dt>{u.healthPerHelp}</dt><dd>{nf.format(unit.operations.healthPerHelp)}</dd></div> : null}
+              {unit.operations.helpCooldownHours !== null ? <div><dt>{u.helpCooldown}</dt><dd>{u.hours.replace("{n}", nf.format(unit.operations.helpCooldownHours))}</dd></div> : null}
+              {unit.operations.moveCost !== null ? <div><dt>{u.moveCost}</dt><dd><Money value={unit.operations.moveCost} d={d} /></dd></div> : null}
+              {unit.operations.nationalityChangeAt ? <div><dt>{u.nationalityChange}</dt><dd>{new Date(unit.operations.nationalityChangeAt).toLocaleDateString(d.nl)}</dd></div> : null}
+              {unit.operations.refund ? <div><dt>{u.dissolution}</dt><dd>{unit.operations.refund.percent !== null ? `${nf.format(unit.operations.refund.percent)}%` : "—"}{unit.operations.refund.money !== null ? <> · <Money value={unit.operations.refund.money} d={d} /></> : null}</dd></div> : null}
+              {unit.description ? <div><dt>{u.overview}</dt><dd style={{ textAlign: "start", fontWeight: 400, color: "var(--dim)" }} dir="auto">{unit.description}</dd></div> : null}
+            </dl>
+          </section>
+        </>
       )}
-
-      <div className="scols" data-2 style={{ marginBlockStart: "0.75rem" }}>
-        <section className="scard">
-          <h2 className="scard-h"><span><Icon name="trophy" size={14} />{u.tournaments}</span><small>{unit.tournaments.length}</small></h2>
-          {unit.tournaments.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
-            <ul className="slist">
-              {unit.tournaments.map((t) => (
-                <li key={t.id}>
-                  <span dir="auto">{t.name ?? u.tournament}</span>
-                  <span style={{ display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
-                    {t.won ? <span className="spill" data-tone="good">{u.winner}</span> : t.runnerUp ? <span className="spill">{u.runnerUp}</span> : t.result ? <span className="spill">{t.result}</span> : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="scard">
-          <h2 className="scard-h"><span><Icon name="contract" size={14} />{u.details}</span></h2>
-          <dl className="kvg">
-            {unit.createdAt ? <div><dt>{s.joined}</dt><dd>{new Date(unit.createdAt).toLocaleDateString(d.nl)}</dd></div> : null}
-            <div><dt>{u.hq}</dt><dd>{unit.hq.level ?? "—"}{unit.operations.hqStatus ? ` · ${humanizeCode(unit.operations.hqStatus)}` : ""}</dd></div>
-            <div><dt>{u.dorm}</dt><dd>{unit.dorm.level ?? "—"}</dd></div>
-            {unit.operations.applications !== null ? <div><dt>{u.applications}</dt><dd>{nf.format(unit.operations.applications)}</dd></div> : null}
-            {unit.operations.healthPerHelp !== null ? <div><dt>{u.healthPerHelp}</dt><dd>{nf.format(unit.operations.healthPerHelp)}</dd></div> : null}
-            {unit.operations.helpCooldownHours !== null ? <div><dt>{u.helpCooldown}</dt><dd>{u.hours.replace("{n}", nf.format(unit.operations.helpCooldownHours))}</dd></div> : null}
-            {unit.operations.moveCost !== null ? <div><dt>{u.moveCost}</dt><dd><Money value={unit.operations.moveCost} d={d} /></dd></div> : null}
-            {unit.operations.nationalityChangeAt ? <div><dt>{u.nationalityChange}</dt><dd>{new Date(unit.operations.nationalityChangeAt).toLocaleDateString(d.nl)}</dd></div> : null}
-            {unit.operations.refund ? <div><dt>{u.dissolution}</dt><dd>{unit.operations.refund.percent !== null ? `${nf.format(unit.operations.refund.percent)}%` : "—"}{unit.operations.refund.money !== null ? <> · <Money value={unit.operations.refund.money} d={d} /></> : null}</dd></div> : null}
-            {unit.description ? <div><dt>{u.overview}</dt><dd style={{ textAlign: "start", fontWeight: 400, color: "var(--dim)" }} dir="auto">{unit.description}</dd></div> : null}
-          </dl>
-        </section>
-      </div>
 
       <Provenance meta={res.meta} m={m} />
     </div>
