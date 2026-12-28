@@ -930,6 +930,8 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .spy .phead-owner .nm-img { inline-size: 18px; block-size: 18px; border-radius: 50%; }
 .spy .phead-desc { font-size: 13.5px; color: var(--dim); line-height: 1.6; margin: 0.15rem 0 0; }
 .spy .phead-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; border-block-start: 0; padding-block-start: 0; }
+/* Small print under the figures: how many players a census actually classified. */
+.spy .phead-note { margin: 0.35rem 0 0; font-size: 11px; color: var(--dim-2); }
 /* Where a page numbers its figures into rows, the grouping is deliberate: on a wide screen the information column
    takes the width its rows need and each row holds one line, so the name column gets what is left. Single-row
    headers keep wrapping, and under 60rem the figures span the header anyway. */

@@ -22,7 +22,7 @@ export interface HeadMini { icon: IconName; value: ReactNode; title: string; /**
  */
 export function ProfileHeader({
   crumbs, kicker, countryId, meta, image, imageFlag, title, description, owner, badges, mini, actions,
-  infoLabel, stats, statsLabel, tabs, d, stack, wideInfo,
+  infoLabel, stats, statsNote, statsLabel, tabs, d, stack, wideInfo,
 }: {
   crumbs?: HeadCrumb[];
   kicker?: ReactNode;
@@ -42,6 +42,8 @@ export function ProfileHeader({
   mini?: HeadMini[];
   actions?: ReactNode;
   infoLabel?: ReactNode;
+  /** Small print under the figures, for a coverage note or the range a figure is measured over. */
+  statsNote?: ReactNode;
   stats?: ProfileStat[];
   statsLabel?: string;
   tabs?: ReactNode;
@@ -115,6 +117,7 @@ export function ProfileHeader({
               })}
             </div>
             ))}
+            {statsNote ? <p className="phead-note">{statsNote}</p> : null}
           </div>
         ) : null}
       </div>

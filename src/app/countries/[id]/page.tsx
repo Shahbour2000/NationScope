@@ -10,6 +10,8 @@ import { Tabs } from "@/components/Tabs";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { Suspense } from "react";
 import { BuildMixSkeleton, OrgBuildMix } from "@/features/builds/BuildMix";
+import { summarizeBuilds } from "@/features/builds/classify";
+import { getMixMembers } from "@/features/builds/members";
 import { leadershipHolders } from "@/features/government/roles";
 import { PinButton } from "@/features/pins/PinButton";
 import { flagSrc } from "@/lib/flags";
@@ -19,6 +21,7 @@ import { CountryBadge, Dt, Flag, ItemChip, Money, PlayerChip, RegionLink, Source
 import { countryName, regionName, term } from "@/features/entities/display";
 import { getBattleRules } from "@/lib/data/world";
 import { getDisplay } from "@/features/entities/display.server";
+import { loadBuilds } from "@/lib/data/players";
 import { getLocale, getMessages } from "@/i18n";
 import { getCountryCounts, getCountrySummary } from "@/lib/data/world";
 import { parseRows } from "@/lib/domain/parse";
@@ -50,6 +53,13 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const c = m.countryProfile;
   const nf = new Intl.NumberFormat(d.nl);
   const compact = new Intl.NumberFormat(d.nl, { notation: "compact", maximumFractionDigits: 1 });
+  // The header's build counts: the same census the build mix block uses, so the two can never disagree. A country's
+  // citizens are read through a capped census, so the coverage line under the figures says how many were classified.
+  const mix = await getMixMembers("country", id).catch(() => null);
+  const census = mix ? await loadBuilds(mix.ids, { maxFetch: 60, concurrency: 6 }).catch(() => null) : null;
+  const counts = mix && census ? summarizeBuilds(mix.ids, census.results) : null;
+  const classified = counts ? counts.classified : 0;
+  const mixTotal = counts ? counts.total : 0;
   const now = Date.now();
 
   const coreRegions = p.coreRegions ?? [];
@@ -112,8 +122,12 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         actions={<PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />}
         infoLabel={m.pagesUi.head.information}
         wideInfo
+        statsNote={counts && classified > 0 ? m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal)) : undefined}
         stats={[
           { label: c.citizens, value: total == null ? null : nf.format(total) },
+          { label: m.builds.eco, value: counts && classified > 0 ? nf.format(counts.eco) : null, icon: "eco", tone: "eco" },
+          { label: m.builds.war, value: counts && classified > 0 ? nf.format(counts.war) : null, icon: "war", tone: "war" },
+          { label: m.builds.hybrid, value: counts && classified > 0 ? nf.format(counts.hybrid) : null, icon: "hybrid", tone: "hybrid" },
         ]}
         tabs={<Tabs items={tabs} label={p.name} />}
       />
