@@ -1118,14 +1118,14 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 
 /* ---------- tables on a phone ----------
    A table stays a table on a narrow screen: the same columns, the same header row, one row per subject. It is fitted
-   by tightening the cell padding and dropping one type step, not by restacking cells into a list. A column that still
-   does not earn its width is dropped whole, marked data-drop in the markup, lowest priority number first. */
+   by tightening the cell padding and dropping one type step, not by restacking cells into a list. Measured at 390, that
+   alone fits every table on the site, so no column is dropped anywhere today; if a future table still does not fit,
+   mark the least useful column data-drop and it leaves at this width, whole, rather than reflowing the others. */
 @media (max-width: 40rem) {
   .spy .dtable { font-size: 12.5px; }
   .spy .dtable th { font-size: 9.5px; letter-spacing: 0.06em; padding: 0 0.3rem 0.4rem; }
   .spy .dtable td { padding: 0.38rem 0.3rem; }
   .spy .dtable td.num, .spy .dtable th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .spy .dtable [data-drop] { display: none; }
   /* One type step down for the header figures, so a phone row breathes instead of wrapping mid-figure. */
   .spy .phead-stat > b { font-size: 21px; line-height: 27px; }
   .spy .phead-stat > span { font-size: 13px; }
