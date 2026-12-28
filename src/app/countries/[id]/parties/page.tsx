@@ -21,7 +21,7 @@ export default async function PartiesPage({ params }: { params: Promise<{ id: st
   const t = m.partiesPage;
   const tabs = countryTabs(id, m, "parties");
   let res;
-  try { res = await getCountryParties(id); } catch (e) { return <><SubHead id={id} title={t.title} tabs={tabs} d={d} /><ApiErrorState error={e} retryLabel={m.common.retry} /></>; }
+  try { res = await getCountryParties(id); } catch (e) { return <><h1>{t.title}</h1><ApiErrorState error={e} retryLabel={m.common.retry} /></>; }
   const d = await getDisplay();
   const nf = new Intl.NumberFormat(d.nl);
   const parties = [...res.parties].sort((a, b) => Number(!!b.ruling) - Number(!!a.ruling) || (b.members ?? 0) - (a.members ?? 0));

@@ -21,7 +21,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ id: 
   const t = m.electionsPage;
   const tabs = countryTabs(id, m, "elections");
   let res;
-  try { res = await getCountryElections(id); } catch (e) { return <><SubHead id={id} title={t.title} tabs={tabs} d={d} /><ApiErrorState error={e} retryLabel={m.common.retry} /></>; }
+  try { res = await getCountryElections(id); } catch (e) { return <><h1>{t.title}</h1><ApiErrorState error={e} retryLabel={m.common.retry} /></>; }
   const d = await getDisplay();
   const nowMs = Date.now();
   const nf = new Intl.NumberFormat(d.nl);
