@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { ScrollNav } from "@/components/ScrollNav";
 import { ApiErrorState } from "@/components/ApiErrorState";
-import { Icon } from "@/components/Icon";
+import { Icon, type IconName } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
-import { Avatar, CountryBadge } from "@/features/entities/entities";
+import { Avatar, Flag } from "@/features/entities/entities";
+import { RemoteImage } from "@/features/entities/RemoteImage";
 import { getDisplay } from "@/features/entities/display.server";
 import { boardLabel } from "@/features/rankings/boardLabels";
 import { getLocale, getMessages } from "@/i18n";
+import { getUnits } from "@/lib/data/units";
 import { getGameLeaderboards, getRanking } from "@/lib/data/world";
+import type { RankingRow } from "@/lib/domain/world";
 
 export const dynamic = "force-dynamic";
 const PERIODS = ["all", "monthly", "weekly", "daily"] as const;
@@ -42,7 +45,29 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
   const share = (v: string): number | null => (leader > 0n && isNum(v) ? Number((BigInt(v) * 100n) / leader) : null);
 
   const rows = res.rows;
-  const hrefOf = (x: (typeof rows)[number]) => link(x.subjectType, x.subjectId);
+  const hrefOf = (x: RankingRow) => link(x.subjectType, x.subjectId);
+  const iconOf = (x: RankingRow): IconName => (x.subjectType === "mu" ? "unit" : x.subjectType === "alliance" ? "users" : "user");
+  /** A ranking row carries no image for a unit, so the unit list (one cached request, every unit) supplies the crest. */
+  const unitLogos = new Map<string, string>();
+  if (groupOf(board) === "mu") {
+    try { for (const un of (await getUnits()).units) if (un.logoSrc) unitLogos.set(un.id, un.logoSrc); } catch { /* the board still renders, without crests */ }
+  }
+  /**
+   * The subject's own image: a country is its flag, a player is their avatar, a unit is its crest. Players and units carry
+   * their country as a small flag on the corner of that image; countries need no second flag.
+   */
+  const SubjectMark = ({ x, size }: { x: RankingRow; size: number }) => {
+    if (x.subjectType === "country") return <span className="lb-av lb-av-flag"><Flag id={x.subjectId} d={d} /></span>;
+    const logo = x.avatarUrl ? null : (x.logoUrl ?? unitLogos.get(x.subjectId) ?? null);
+    const icon: IconName = iconOf(x);
+    const mark = x.avatarUrl
+      ? <Avatar path={x.avatarUrl} size={size} d={d} icon={icon} />
+      : logo
+        ? <RemoteImage src={logo} size={size} round fallback={<span className="img img-round img-fallback" style={{ inlineSize: size, blockSize: size }}><Icon name={icon} size={Math.round(size * 0.6)} /></span>} />
+        : <Avatar path={null} size={size} d={d} icon={icon} />;
+    return <span className="lb-av">{mark}{x.countryId ? <span className="lb-avflag"><Flag id={x.countryId} d={d} /></span> : null}</span>;
+  };
+
   return (
     <>
       <header className="lb-head">
@@ -78,14 +103,11 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
               const inner = (
                 <>
                   <span className="lb-top-head">
-                    <span className="lb-crown" data-rank={x.rank} aria-hidden="true"><Icon name={x.rank === 1 ? "crown" : x.rank === 2 ? "medal" : "award"} size={14} /></span>
-                    <Avatar path={x.avatarUrl} d={d} icon={x.subjectType === "user" ? "user" : "flag"} size={36} />
+                    <span className="lb-crown" data-rank={x.rank} aria-hidden="true"><Icon name={x.rank === 1 ? "crown" : x.rank === 2 ? "medal" : "award"} size={15} /></span>
+                    <SubjectMark x={x} size={44} />
                     <span className="lb-top-name" dir="auto" title={x.name}>{x.name}</span>
                   </span>
-                  <span className="lb-top-foot">
-                    {x.countryId ? <CountryBadge id={x.countryId} d={d} link={false} /> : <span />}
-                    <b className="lb-top-val">{num(x.value)}</b>
-                  </span>
+                  <span className="lb-top-foot"><b className="lb-top-val">{num(x.value)}</b></span>
                 </>
               );
               return href ? <Link key={`${x.subjectType}-${x.subjectId}`} className="lb-topcard" data-rank={x.rank} href={href}>{inner}</Link>
@@ -93,16 +115,15 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
             })}
           </div>
 
-          <div className="lb-cols" aria-hidden="true"><span>{r.rank}</span><span>{r.name}</span><span>{r.country}</span><span>{r.value}</span><span /></div>
+          <div className="lb-cols" aria-hidden="true"><span>{r.rank}</span><span>{r.name}</span><span>{r.value}</span><span /></div>
           <ol className="lb-list" aria-label={label}>
             {rows.map((x) => {
               const href = hrefOf(x), sh = share(x.value);
-              const id = <><Avatar path={x.avatarUrl} d={d} icon={x.subjectType === "user" ? "user" : "flag"} size={26} /><span className="lb-name" dir="auto">{x.name}</span></>;
+              const id = <><SubjectMark x={x} size={34} /><span className="lb-name" dir="auto">{x.name}</span></>;
               return (
                 <li key={`${x.subjectType}-${x.subjectId}`} data-rank={x.rank <= 3 ? x.rank : undefined}>
                   <span className="lb-rank">{x.rank}</span>
                   {href ? <Link className="lb-id" href={href} title={x.name}>{id}</Link> : <span className="lb-id" title={`${x.name} · ${u.unlinked}`}>{id}</span>}
-                  {x.countryId ? <CountryBadge id={x.countryId} d={d} link={false} /> : <span />}
                   <span className="lb-val">{num(x.value)}</span>
                   {sh !== null ? <span className="lb-share" role="img" aria-label={`${sh}% ${u.vsLeader}`}><span style={{ inlineSize: `${Math.max(1, sh)}%` }} /></span> : <span />}
                 </li>
