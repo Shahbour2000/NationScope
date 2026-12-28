@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Icon } from "@/components/Icon";
-import { PageBanner } from "@/components/PageBanner";
+import { ProfileHeader } from "@/components/ProfileHeader";
 import { Tabs } from "@/components/Tabs";
 import { Provenance } from "@/components/Provenance";
 import { StateMessage } from "@/components/StateMessage";
@@ -82,6 +82,9 @@ export default async function UnitProfilePage({ params, searchParams }: { params
   const kinds = unit.members.map((x) => census.results.get(x.id)?.kind ?? null);
   const warCount = kinds.filter((k) => k === "war").length;
   const ecoCount = kinds.filter((k) => k === "eco").length;
+  const hybridCount = kinds.filter((k) => k === "hybrid").length;
+  const roleOf = (r: string) => (r === "owner" ? u.role.owner : r === "commander" ? u.role.commander : u.role.member);
+  const JOIN: Record<string, string> = { open: u.join.open, application: u.join.application };
   const ranked = [...unit.members].filter((x) => x.weeklyDamage !== null).sort((a, b) => (BigInt(b.weeklyDamage!) > BigInt(a.weeklyDamage!) ? 1 : -1));
   const top = ranked.slice(0, 5);
   const topMax = Number(ranked[0]?.weeklyDamage ?? 0);
@@ -103,32 +106,39 @@ export default async function UnitProfilePage({ params, searchParams }: { params
 
   return (
     <div className="spy" data-sec="unit">
-      <PageBanner
+      <ProfileHeader
+        d={d}
         crumbs={[{ href: "/units", label: m.nav.units }, { href: base, label: unit.name }]}
-        badge={<RemoteImage src={unit.logoSrc} size={56} cls="" fallback={<span aria-hidden="true"><Icon name="unit" size={26} /></span>} />}
-        label={s.unit}
-        title={<>{unit.name}{unit.status ? <StatusBadge value={unit.status} d={d} /> : null}</>}
-        desc={<>
-          {unit.countryId ? <CountryBadge id={unit.countryId} d={d} /> : null}
+        kicker={s.unit}
+        countryId={unit.countryId}
+        meta={<>
           {unit.regionId ? <RegionLink id={unit.regionId} d={d} /> : null}
-          {owner ? <Link href={`/players/${encodeURIComponent(owner.id)}`} className="nm-link" title={owner.name}>{owner.avatar ? <RemoteImage src={owner.avatar} size={18} cls="nm-img" fallback={<Icon name="user" size={13} />} /> : <Icon name="user" size={13} />} {owner.name}</Link> : null}
-          {unit.joinPolicy ? <span className="spill">{(u.join as Record<string, string>)[unit.joinPolicy] ?? unit.joinPolicy}</span> : null}
+          {unit.status ? <StatusBadge value={unit.status} d={d} /> : null}
+          {unit.joinPolicy ? <span className="spill">{JOIN[unit.joinPolicy] ?? unit.joinPolicy}</span> : null}
         </>}
+        image={<RemoteImage src={unit.logoSrc} size={56} cls="" fallback={<span aria-hidden="true"><Icon name="unit" size={26} /></span>} />}
+        title={unit.name}
+        owner={owner ? <>{owner.avatar ? <RemoteImage src={owner.avatar} size={18} cls="nm-img" fallback={<Icon name="user" size={12} />} /> : <Icon name="user" size={12} />}<Link href={`/players/${encodeURIComponent(owner.id)}`} title={owner.name}>{owner.name}</Link><span>· {roleOf(owner.role)}</span></> : undefined}
+        mini={[
+          ...(unit.hq.level !== null ? [{ icon: "landmark" as const, value: unit.hq.level, title: u.hq }] : []),
+          ...(unit.dorm.level !== null ? [{ icon: "home" as const, value: unit.dorm.level, title: u.dorm }] : []),
+        ]}
         actions={<PinButton labels={m.pins} target={{ type: "unit", id: unit.id, name: unit.name, image: unit.logoSrc, href: base }} />}
-        inds={[
-          { label: u.members, value: <>{sum.count}{unit.capacity !== null ? <small style={{ color: "var(--dim-2)", fontWeight: 500 }}> / {unit.capacity}</small> : null}</>, tone: "sec" },
-          { label: m.builds.eco, value: ecoCount, icon: "coins", href: `${base}?tab=members&build=eco` },
-          { label: m.builds.war, value: warCount, icon: "battle", href: `${base}?tab=members&build=war` },
+        infoLabel={m.pagesUi.head.information}
+        stats={[
+          { label: u.members, value: <>{sum.count}{unit.capacity !== null ? <> / {unit.capacity}</> : null}</>, tone: "sec" },
+          { label: m.builds.eco, value: ecoCount, href: `${base}?tab=members&build=eco` },
+          { label: m.builds.war, value: warCount, href: `${base}?tab=members&build=war` },
+          { label: m.builds.hybrid, value: hybridCount, href: `${base}?tab=members&build=hybrid` },
           { label: u.buffs, value: buffKnown === 0 ? "—" : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill" },
           { label: u.debuffs, value: buffKnown === 0 ? "—" : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "skull" },
           { label: s.online, value: sum.onlineKnown > 0 ? sum.online : "—", tone: sum.online > 0 ? "good" : undefined },
         ]}
+        tabs={<Tabs label={u.overview} items={[
+          { href: base, label: u.overview, current: tab === "overview" },
+          { href: `${base}?tab=members`, label: u.members, count: sum.count, current: tab === "members" },
+        ]} />}
       />
-
-      <Tabs label={u.overview} items={[
-        { href: base, label: u.overview, current: tab === "overview" },
-        { href: `${base}?tab=members`, label: u.members, count: sum.count, current: tab === "members" },
-      ]} />
 
       {tab === "members" ? (
         <section className="scard" aria-labelledby="members-h">
