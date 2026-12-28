@@ -162,9 +162,10 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                         <span className="bl-name">
                           <RemoteImage src={x.avatar} size={22} round fallback={<span className="img-fallback" style={{ inlineSize: 22, blockSize: 22 }}>{x.name.slice(0, 2).toUpperCase()}</span>} />
                           <Link href={`/players/${encodeURIComponent(x.id)}`} title={x.name} dir="auto">{x.name}</Link>
+                          {x.countryId ? <Flag id={x.countryId} d={d} /> : null}
                         </span>
                         <span className="bl-bar" aria-hidden="true"><i style={{ inlineSize: `${pctOf(Number(x.weeklyDamage ?? 0), topMax)}%` }} /></span>
-                        <b className="bl-val">{x.weeklyDamage ? compact.format(Number(x.weeklyDamage)) : "—"}</b>
+                        <b className="bl-val">{x.weeklyDamage ? compact.format(Number(x.weeklyDamage)) : "—"}<small>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</small></b>
                       </li>
                     ))}
                   </ul>
@@ -209,7 +210,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                       <li key={cid}>
                         <span className="bl-name"><CountryBadge id={cid} d={d} /></span>
                         <span className="bl-bar" aria-hidden="true"><i style={{ inlineSize: `${pctOf(n, sum.count)}%` }} /></span>
-                        <b className="bl-val">{n}</b>
+                        <b className="bl-val">{n}<small>/ {sum.count}</small></b>
                       </li>
                     ))}
                   </ul>
