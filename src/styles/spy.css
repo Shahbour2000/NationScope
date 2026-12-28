@@ -1123,3 +1123,22 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .dtable .tbl-lifetime, .dtable .tbl-stats { display: none; }
   .dtable .tbl-under { display: block; margin-block-start: 0.1rem; font-size: 11.5px; font-weight: 400; color: var(--dim-2); letter-spacing: 0; text-transform: none; }
 }
+
+/* Banded bar strip: real counts in even columns, the bar rising from the baseline with a dim gradient fill. */
+.bandbars { display: flex; align-items: flex-end; gap: 6px; block-size: 92px; margin-block-start: 0.5rem; }
+.bandbars > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; block-size: 100%; min-inline-size: 0; }
+.bandbars > div > b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.bandbars > div > i { display: block; inline-size: 100%; max-block-size: 64px; border-radius: 3px 3px 0 0; background: linear-gradient(to top, rgba(255, 90, 110, 0.5) 0%, rgba(255, 90, 110, 0.1) 100%); }
+.bandbars-x { display: flex; gap: 6px; margin-block-start: 0.3rem; }
+.bandbars-x > span { flex: 1; min-inline-size: 0; text-align: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 10.5px; color: var(--dim-2); }
+
+/* Whatever follows a chart starts below its axis labels, never on the same line. */
+.chart + .hint, .chart + .sec-note { margin-block-start: 0.55rem; }
+
+/* A stat whose glyph is a direct child, like the online dot, takes the figure's tone too. */
+.spy .phead-stat[data-tone="good"] > .icon { color: var(--good); }
+/* A pinned Watch button is amber all the way through, glyph included. */
+.spy .phead-tools .pinbtn[data-pinned="true"] .icon { color: #f5c542; }
+/* The tab strip scrolls without a scrollbar or arrow buttons: light, smooth, nothing heavy taking space. */
+.spy .tabs { scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
+.spy .tabs::-webkit-scrollbar { display: none; block-size: 0; }
