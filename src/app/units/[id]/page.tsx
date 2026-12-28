@@ -166,7 +166,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                     today={damage.today}
                     week={damage.week}
                     month={damage.month}
-                    all={totalDamage}
+                    all={totalDamage !== null ? Number(totalDamage) : null}
                     days={damage.days}
                     format={(v) => compact.format(v)}
                     labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.noteUnit }}
