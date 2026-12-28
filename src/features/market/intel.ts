@@ -35,14 +35,17 @@ export function itemIntel(code: string, history: History | null): ItemIntel {
 
 export interface Mover { itemCode: string; changePct: number; price: bigint; volume: number | null }
 /** Biggest absolute 24-hour moves inside the supplied series. */
-export function movers24(list: readonly ItemIntel[], now: number): Mover[] {
-  const out: Mover[] = [];
+export function movers24(list: readonly ItemIntel[], now: number, minVolume = 5000): Mover[] {
+  const all: Mover[] = [];
   for (const it of list) {
     const w = windowStats(it.points, 24, now);
     if (w.n < 2 || w.changePct === null || w.avg === null) continue;
-    out.push({ itemCode: it.itemCode, changePct: w.changePct, price: w.avg, volume: w.volume });
+    all.push({ itemCode: it.itemCode, changePct: w.changePct, price: w.avg, volume: w.volume });
   }
-  return out.sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct)).slice(0, 5);
+  // A thin market moves on one trade, so the board only ranks goods that actually traded.
+  const liquid = all.filter((m) => (m.volume ?? 0) >= minVolume);
+  const pool = liquid.length > 0 ? liquid : all;
+  return pool.sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct)).slice(0, 5);
 }
 
 export interface Deposit { regionId: string; countryId: string | null; bonus: number }

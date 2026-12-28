@@ -6,9 +6,9 @@ import { describeError } from "@/lib/api/errors";
 import { Avatar, CountryBadge, Flag, RegionLink } from "@/features/entities/entities";
 import { countryName, type Display } from "@/features/entities/display";
 import type { Messages } from "@/i18n/messages";
-import { getCompanyStats } from "@/lib/data/economy";
+import { getCompanyStats, getTrades } from "@/lib/data/economy";
 import { getUnits } from "@/lib/data/units";
-import { getAlliances, getBattles, getCountries, getHistory, getRanking } from "@/lib/data/world";
+import { getAlliances, getBattleHistory, getBattles, getCountries, getHistory, getRanking } from "@/lib/data/world";
 import { formatDuration, humanizeCode } from "@/lib/format";
 import { newestFirst, ongoingBattles } from "@/features/wars/state";
 
@@ -33,11 +33,13 @@ export function Kpi({ icon, tone, value, label, href }: { icon: IconName; tone: 
 const Fail = ({ e, ctx }: { e: unknown; ctx: Ctx }) => <p className="banner" role="alert">{ctx.m.overview.unavailable}: {describeError(e).title}</p>;
 export const KpiSkeleton = () => <div className="kpi" aria-hidden="true"><span className="kpi-ico skeleton" /><span className="kpi-body"><span className="skeleton" style={{ inlineSize: "3rem", blockSize: "1.4rem" }} /><span className="skeleton" style={{ inlineSize: "5rem" }} /></span></div>;
 
-export async function HeroKpi({ kind, ctx }: { kind: "countries" | "alliances" | "citizens"; ctx: Ctx }) {
+export async function HeroKpi({ kind, ctx }: { kind: "countries" | "alliances" | "citizens" | "regions" | "battles"; ctx: Ctx }) {
   const t = ctx.m.overview.tiles, nf = new Intl.NumberFormat(ctx.d.nl);
   try {
     if (kind === "alliances") { const r = await getAlliances(); return <Kpi icon="shield" tone="green" href="/alliances" label={t.alliances} value={nf.format(r.rows.filter((a) => a.status === "active").length)} />; }
+    if (kind === "battles") { const r = await getBattles("active"); return <Kpi icon="battle" tone="red" href="/battles" label={t.activeBattles} value={nf.format(ongoingBattles(r.rows).length)} />; }
     const r = await getCountries();
+    if (kind === "regions") return <Kpi icon="map" tone="purple" href="/regions" label={t.regions} value={nf.format(r.countries.reduce((n, c) => n + (c.regions ?? 0), 0))} />;
     if (kind === "countries") return <Kpi icon="globe" tone="blue" href="/countries" label={t.countries} value={nf.format(r.countries.length)} />;
     return <Kpi icon="users" tone="gold" href="/countries" label={ctx.m.overview.activeCitizens} value={nf.format(r.countries.reduce((n, c) => n + (c.activeCitizens ?? 0), 0))} />;
   } catch (e) { return <Kpi icon="flag" tone="blue" href="/" label={ctx.m.overview.unavailable} value={describeError(e).title.slice(0, 12)} />; }
@@ -128,6 +130,67 @@ export async function ActiveBattles({ ctx }: { ctx: Ctx }) {
           </ul>
         )}
       </>
+    );
+  } catch (e) { return <Fail e={e} ctx={ctx} />; }
+}
+
+const dmgOf = (r: { round?: { attackerDamage?: unknown; defenderDamage?: unknown } | null }): number =>
+  Number(r.round?.attackerDamage ?? 0) + Number(r.round?.defenderDamage ?? 0);
+
+/** The largest finished battles the API still returns, ranked by the damage recorded on their last round. */
+export async function BiggestBattles({ ctx }: { ctx: Ctx }) {
+  const o = ctx.m.overview, nf = new Intl.NumberFormat(ctx.d.nl);
+  try {
+    const res = await getBattleHistory();
+    const top = res.rows
+      .map((r) => ({ r, dmg: dmgOf(r) }))
+      .filter((x) => x.dmg > 0)
+      .sort((a, b) => b.dmg - a.dmg)
+      .slice(0, 5);
+    if (top.length === 0) return <p className="empty-mini">{ctx.m.battlesPage.noBattles}</p>;
+    return (
+      <ul className="battle-live">
+        {top.map(({ r, dmg }) => (
+          <li key={r.id}>
+            <Link href={`/battles/${encodeURIComponent(r.id)}`} className="bl-row">
+              <span className="bl-sides"><CountryBadge id={r.attackerCountryId} d={ctx.d} link={false} /><b>{compact(ctx.d.nl, String(Math.round(dmg))).text}</b><CountryBadge id={r.defenderCountryId} d={ctx.d} link={false} /></span>
+              <span className="bl-meta"><Icon name="map" size={13} /> <RegionLink id={r.regionId} d={ctx.d} link={false} />{r.winner ? <small> · {r.winner}</small> : null}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
+  } catch (e) { return <Fail e={e} ctx={ctx} />; }
+}
+
+/** Price change per item inside the newest trade sample the API returns (one request, all items). */
+export async function MarketMoves({ ctx }: { ctx: Ctx }) {
+  const nf = new Intl.NumberFormat(ctx.d.nl);
+  try {
+    const { rows } = await getTrades(100);
+    const by = new Map<string, { first: bigint; last: bigint; n: number }>();
+    for (const t of [...rows].reverse()) {
+      const p = BigInt(t.price);
+      const cur = by.get(t.itemCode);
+      if (!cur) by.set(t.itemCode, { first: p, last: p, n: 1 });
+      else { cur.last = p; cur.n += 1; }
+    }
+    const moves = [...by].map(([itemCode, v]) => ({ itemCode, change: v.first > 0n ? Number(((v.last - v.first) * 10000n) / v.first) / 100 : 0, last: v.last, n: v.n }))
+      .filter((m) => m.n > 1)
+      .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
+      .slice(0, 5);
+    if (moves.length === 0) return <p className="empty-mini">{ctx.m.economyPage.noTrades}</p>;
+    return (
+      <ul className="movers">
+        {moves.map((m) => (
+          <li key={m.itemCode} className="mover">
+            <Link href={`/market/${encodeURIComponent(m.itemCode)}`} className="mover-name">{itemName(m.itemCode, ctx.d)}</Link>
+            <span className="mover-px">{new Intl.NumberFormat(ctx.d.nl, { maximumFractionDigits: 2 }).format(Number(m.last) / 10000)}</span>
+            <span className={`mover-chg ${m.change >= 0 ? "up" : "down"}`}>{new Intl.NumberFormat(ctx.d.nl, { maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(m.change)}%</span>
+            <span className="mover-vol">{nf.format(m.n)}</span>
+          </li>
+        ))}
+      </ul>
     );
   } catch (e) { return <Fail e={e} ctx={ctx} />; }
 }
