@@ -429,6 +429,7 @@ a.kpi:hover, a.stat2:hover { border-color: rgba(25, 200, 255, 0.45); text-decora
 .home-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
 .p-countries, .p-players { grid-column: span 6; }
 .p-events { grid-column: span 7; }
+.p-allbattles, .p-moves { grid-column: span 6; }
 .p-stats { grid-column: span 5; }
 
 .ranklist { list-style: none; margin: 0; padding: 0; display: grid; }

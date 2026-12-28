@@ -50,7 +50,7 @@ export async function TopCountries({ ctx }: { ctx: Ctx }) {
     const { rows } = await getRanking("countryDamage", { limit: 5 });
     return <RankList label={ctx.m.overview.topCountries} icon={<Icon name="flame" size={14} />}
       items={rows.slice(0, 5).map((r) => { const v = compact(ctx.d.nl, r.value); return { key: r.subjectId, rank: r.rank, href: `/countries/${encodeURIComponent(r.subjectId)}`, lead: <Flag id={r.subjectId} d={ctx.d} />, name: countryName(r.subjectId, ctx.d.dir) || r.name, value: v.text, valueTitle: v.full }; })} />;
-  } catch (e) { return <Fail e={e} ctx={ctx} />; }
+  } catch { return <p className="empty-mini">{ctx.m.overview.unavailable}</p>; }
 }
 
 export async function TopPlayers({ ctx }: { ctx: Ctx }) {
@@ -58,7 +58,7 @@ export async function TopPlayers({ ctx }: { ctx: Ctx }) {
     const { rows } = await getRanking("playerDamage", { limit: 5 });
     return <RankList label={ctx.m.overview.topPlayers} icon={<Icon name="flame" size={14} />}
       items={rows.slice(0, 5).map((r) => { const v = compact(ctx.d.nl, r.value); return { key: r.subjectId, rank: r.rank, href: `/players/${encodeURIComponent(r.subjectId)}`, lead: <Avatar path={r.avatarUrl} d={ctx.d} />, name: r.name, value: v.text, valueTitle: v.full, tail: r.countryId ? <span className="rk-flag"><Flag id={r.countryId} d={ctx.d} /></span> : null }; })} />;
-  } catch (e) { return <Fail e={e} ctx={ctx} />; }
+  } catch { return <p className="empty-mini">{ctx.m.overview.unavailable}</p>; }
 }
 
 const EVENT: Record<string, { icon: IconName; tone: Tone }> = {
@@ -88,7 +88,7 @@ export async function LatestEvents({ ctx }: { ctx: Ctx }) {
         })}
       </ul>
     );
-  } catch (e) { return <Fail e={e} ctx={ctx} />; }
+  } catch { return <p className="empty-mini">{ctx.m.overview.unavailable}</p>; }
 }
 
 export async function WorldStats({ ctx }: { ctx: Ctx }) {
@@ -131,7 +131,7 @@ export async function ActiveBattles({ ctx }: { ctx: Ctx }) {
         )}
       </>
     );
-  } catch (e) { return <Fail e={e} ctx={ctx} />; }
+  } catch { return <p className="empty-mini">{ctx.m.overview.unavailable}</p>; }
 }
 
 const dmgOf = (r: { round?: { attackerDamage?: unknown; defenderDamage?: unknown } | null }): number =>
@@ -141,7 +141,7 @@ const dmgOf = (r: { round?: { attackerDamage?: unknown; defenderDamage?: unknown
 export async function BiggestBattles({ ctx }: { ctx: Ctx }) {
   const o = ctx.m.overview, nf = new Intl.NumberFormat(ctx.d.nl);
   try {
-    const res = await getBattleHistory();
+    const res = await getBattleHistory(100);
     const top = res.rows
       .map((r) => ({ r, dmg: dmgOf(r) }))
       .filter((x) => x.dmg > 0)
@@ -160,7 +160,7 @@ export async function BiggestBattles({ ctx }: { ctx: Ctx }) {
         ))}
       </ul>
     );
-  } catch (e) { return <Fail e={e} ctx={ctx} />; }
+  } catch { return <p className="empty-mini">{ctx.m.overview.unavailable}</p>; }
 }
 
 /** Price change per item inside the newest trade sample the API returns (one request, all items). */
@@ -192,5 +192,5 @@ export async function MarketMoves({ ctx }: { ctx: Ctx }) {
         ))}
       </ul>
     );
-  } catch (e) { return <Fail e={e} ctx={ctx} />; }
+  } catch { return <p className="empty-mini">{ctx.m.overview.unavailable}</p>; }
 }

@@ -152,14 +152,14 @@ export interface BattleHistory {
  * Finished battles, newest first. Asks for a large page first and falls back to the documented maximum (100) if the
  * API rejects it. The API exposes no offset/cursor/date filter for battles, so one page is all that can be fetched.
  */
-export async function getBattleHistory(): Promise<BattleHistory> {
-  for (const limit of [500, 100]) {
+export async function getBattleHistory(firstLimit = 500): Promise<BattleHistory> {
+  for (const limit of firstLimit === 500 ? [500, 100] : [firstLimit]) {
     try {
       const { data, meta } = await get(endpoints.battles({ status: "finished", limit }));
       const rows = parseRows(listKey(data, "battles"), battleSchema).rows;
       return { rows, limit, exhausted: rows.length < limit, meta };
     } catch (e) {
-      if (limit === 100) throw e;
+      if (limit === (firstLimit === 500 ? 100 : firstLimit)) throw e;
     }
   }
   throw new Error("unreachable");
