@@ -14,7 +14,7 @@ import { PinButton } from "@/features/pins/PinButton";
 import { flagSrc } from "@/lib/flags";
 import { countryTabs } from "@/features/countries/tabs";
 import { warDurationMs } from "@/features/economy/analytics";
-import { CountryBadge, Dt, ItemChip, Money, PlayerChip, RegionLink, Source, StatusBadge } from "@/features/entities/entities";
+import { CountryBadge, Dt, Flag, ItemChip, Money, PlayerChip, RegionLink, Source, StatusBadge } from "@/features/entities/entities";
 import { countryName, term } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
 import { getLocale, getMessages } from "@/i18n";
@@ -121,25 +121,34 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
       <section className="scard" aria-label={c.liveBattles}>
         <h2 className="scard-h"><span><Icon name="battle" size={14} />{c.liveBattles}</span><small>{liveBattles} / {battles.length}</small></h2>
         {live.length === 0 ? <p className="empty-mini">{c.noLiveBattles}</p> : (
-          <div className="table-scroll">
-            <table className="dtable battles">
-              <thead><tr><th>{s.match}</th><th>{c.regions}</th><th className="num">{m.battlePage.round}</th><th className="num">{s.score}</th><th className="num">{m.battlePage.nextTick}</th></tr></thead>
-              <tbody>
-                {live.map((b) => (
-                  <tr key={b.id}>
-                    <td>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", flexWrap: "wrap" }}>
-                        <CountryBadge id={b.attackerCountryId} d={d} /><span style={{ color: "var(--dim-2)", fontSize: 11 }}>{m.warsPage.versus}</span><CountryBadge id={b.defenderCountryId} d={d} />
-                      </span>
-                    </td>
-                    <td>{b.regionId ? <RegionLink id={b.regionId} d={d} /> : "—"}</td>
-                    <td className="num">{b.round?.number ?? b.currentRound ?? "—"}</td>
-                    <td className="num">{b.round?.attackerPoints != null ? `${b.round.attackerPoints} - ${b.round.defenderPoints ?? 0}` : "—"}</td>
-                    <td className="num">{b.round?.nextTickAt ? <Dt iso={b.round.nextTickAt} d={d} /> : "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="battlecards">
+            {live.map((b) => {
+              const score = b.round?.attackerPoints != null ? `${b.round.attackerPoints} - ${b.round.defenderPoints ?? 0}` : null;
+              return (
+                <Link className="battlecard" key={b.id} href={`/battles/${encodeURIComponent(b.id)}`}>
+                  <div className="bc-sides">
+                    <span className="bc-side">
+                      {b.attackerCountryId ? <Flag id={b.attackerCountryId} d={d} /> : null}
+                      <span className="bc-name" dir="auto">{b.attackerCountryId ? countryName(b.attackerCountryId, d.dir) : "—"}</span>
+                      {b.round?.attackerPoints != null ? <b className="bc-pts">{b.round.attackerPoints}</b> : null}
+                    </span>
+                    <span className="bc-vs">{m.warsPage.versus}</span>
+                    <span className="bc-side">
+                      {b.defenderCountryId ? <Flag id={b.defenderCountryId} d={d} /> : null}
+                      <span className="bc-name" dir="auto">{b.defenderCountryId ? countryName(b.defenderCountryId, d.dir) : "—"}</span>
+                      {b.round?.defenderPoints != null ? <b className="bc-pts">{b.round.defenderPoints}</b> : null}
+                    </span>
+                  </div>
+                  <div className="bc-meta">
+                    <span className="spill" data-tone="bad">{s.live}</span>
+                    {b.regionId ? <RegionLink id={b.regionId} d={d} /> : null}
+                    <span>{m.battlePage.round} {b.round?.number ?? b.currentRound ?? "—"}</span>
+                    {score ? <span className="bc-score">{s.score} <b>{score}</b></span> : null}
+                    {b.round?.nextTickAt ? <span>{m.battlePage.nextTick} <Dt iso={b.round.nextTickAt} d={d} /></span> : null}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>

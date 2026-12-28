@@ -932,8 +932,8 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .spy .phead-stat[data-tone="good"] > span .icon { color: var(--good); }
 .spy .phead-stat[data-tone="bad"] > span .icon { color: var(--bad); }
 .spy .phead-tabs { display: flex; margin-block-start: 0.55rem; }
-.spy .phead-tabs .tabs { margin: 0; inline-size: 100%; flex-wrap: wrap; overflow: visible; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07); }
-.spy .phead-tabs .tab { font-size: 15px; }
+.spy .phead-tabs .tabs { margin: 0; inline-size: 100%; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07); }
+.spy .phead-tabs .tab { font-size: 13.5px; padding: 0.5rem 0.65rem; }
 @media (max-width: 60rem) {
   .spy .phead-main { grid-template-columns: auto minmax(0, 1fr); gap: 0.55rem 1rem; }
   .spy .phead-info { grid-column: 1 / -1; }
@@ -956,3 +956,22 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 /* A deliberate placeholder for an entity the API gives no image for: a tinted tile with the section's icon. */
 .spy .phead-placeholder { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: var(--sec); }
 @media (max-width: 40rem) { .spy .phead-placeholder { inline-size: 64px; block-size: 64px; border-radius: 10px; } }
+
+/* The Discord button keeps white type in every state; the brand blue is the surface, never the text. */
+.spy .btn-discord, .spy a.btn-discord, .spy .phead .btn-discord { color: #fff; }
+.spy .btn-discord:hover, .spy a.btn-discord:hover { color: #fff; background: #4752c4; }
+
+/* Live battle cards: two sides with their flags and points, then the state, region, round, score and next tick. */
+.battlecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 0.75rem; }
+.battlecard { display: grid; gap: 0.55rem; padding: 0.7rem 0.8rem; background: rgba(255, 255, 255, 0.022); color: inherit; text-decoration: none; }
+.battlecard:hover { background: rgba(255, 255, 255, 0.04); text-decoration: none; }
+.bc-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.5rem; }
+.bc-side { display: inline-flex; align-items: center; gap: 0.45rem; min-inline-size: 0; }
+.bc-side:last-child { justify-content: flex-end; text-align: end; }
+.bc-side .cflag, .bc-side .cflag-img { inline-size: 1.5rem; block-size: 1.1rem; border-radius: 2px; flex: none; }
+.bc-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-pts { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; color: #fff; }
+.bc-vs { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim-2); }
+.bc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; font-size: 12px; color: var(--dim); }
+.bc-meta .spill { margin: 0; }
+.bc-score b { color: var(--ink-2); font-family: var(--font-num); }
