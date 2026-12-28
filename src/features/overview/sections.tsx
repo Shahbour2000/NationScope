@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { RankList } from "@/components/RankList";
 import { describeError } from "@/lib/api/errors";
 import { Avatar, CountryBadge, Flag, RegionLink } from "@/features/entities/entities";
-import { countryName, type Display } from "@/features/entities/display";
+import { countryName, itemName, type Display } from "@/features/entities/display";
 import type { Messages } from "@/i18n/messages";
 import { getCompanyStats, getTrades } from "@/lib/data/economy";
 import { getUnits } from "@/lib/data/units";
