@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Provenance } from "@/components/Provenance";
 import { getDisplay } from "@/features/entities/display.server";
@@ -55,7 +56,7 @@ export default async function TournamentsPage() {
               {res.prizes.participant && <div className={s.prize}><span>{t.participant}</span><b><Money value={res.prizes.participant} d={d} /></b></div>}
             </div>
           )}
-          {safe(cur.id) && <Link className={s.cta} href={`/tournaments/${encodeURIComponent(cur.id)}`}>{t.viewDetails} →</Link>}
+          {safe(cur.id) && <Link className={s.cta} href={`/tournaments/${encodeURIComponent(cur.id)}`}>{t.viewDetails} <Icon name="arrowright" size={13} /></Link>}
         </section>
       ) : <p className={s.empty}>{t.noCurrent}</p>}
       {cur && state !== "finished" && cur.entrants.length > 0 && (

@@ -702,11 +702,12 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .nm-with-avatar { display: inline-flex; align-items: center; gap: 0.3rem; min-inline-size: 0; }
 
 /* Members table: one glyph for the build, one capsule for the buff, as the reference site does. */
-.bemoji { font-size: 14px; line-height: 1; }
+.bico { display: inline-flex; color: var(--dim); }
 .pillcell { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pillcell[data-kind="buff"] { color: #4ade80; }
 .pillcell[data-kind="debuff"] { color: #ef4444; }
 .pillcell b { font-weight: 700; }
+.pillcell .icon { color: inherit; }
 /* Tab counters are plain text, not bordered pills. */
 .spy .tab-count { border: 0; padding: 0; margin-inline-start: 0.35rem; font-size: 10.5px; color: var(--dim-2); }
 .spy .tab[aria-current="page"] .tab-count { border: 0; color: var(--sec); }
@@ -730,11 +731,16 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .lb-topcard { display: grid; gap: 0.45rem; padding: 0.7rem 0.85rem; border-block-start: 1px solid var(--edge); color: inherit; text-decoration: none; min-inline-size: 0; }
 a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-30); }
 .lb-top-head { display: flex; align-items: center; gap: 0.55rem; min-inline-size: 0; }
-.lb-crown { font-size: 12px; font-weight: 800; color: var(--dim-2); flex: none; min-inline-size: 1.4rem; }
+.lb-crown { display: inline-flex; align-items: center; justify-content: center; color: var(--dim-2); flex: none; min-inline-size: 1.4rem; }
+.lb-crown[data-rank="1"] { color: #f5c542; }
+.lb-crown[data-rank="2"] { color: #cfd8ea; }
+.lb-crown[data-rank="3"] { color: #cd7f32; }
 .lb-top-name { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-inline-size: 0; }
 .lb-top-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-inline-size: 0; }
 .lb-top-val { font-size: 19px; font-weight: 900; color: var(--sec); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lb-topcard[data-rank="1"] .lb-top-val { color: #f5c542; }
+.lb-cols { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto auto minmax(4rem, 8rem); gap: 0.7rem; padding: 0 0.15rem 0.35rem; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim-2); }
+.lb-cols span:nth-child(4) { text-align: end; }
 .lb-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .lb-list li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto auto minmax(4rem, 8rem); align-items: center; gap: 0.7rem; padding: 0.5rem 0.15rem; border-block-end: 1px solid rgba(255, 255, 255, 0.05); min-inline-size: 0; }
 .lb-list li[data-rank="1"] .lb-rank { color: #f5c542; }
@@ -747,6 +753,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .lb-share { display: block; block-size: 3px; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; }
 .lb-share > span { display: block; block-size: 100%; background: var(--sec-45); }
 @media (max-width: 40rem) {
+  .lb-cols { display: none; }
   .lb-list li { grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: 0.5rem; }
   .lb-list li > :nth-child(3), .lb-list li > :nth-child(5) { display: none; }
   .lb-groups a { padding-inline: 0.6rem; font-size: 12.5px; }

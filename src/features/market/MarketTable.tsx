@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -41,7 +42,7 @@ export function MarketTable({ rows, d, m }: { rows: MarketRow[]; d: Display; m: 
 
   const th = (key: Key, label: string, numeric = false) => (
     <th scope="col" className={numeric ? "num" : undefined} aria-sort={sort.key === key ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
-      <button type="button" className="sortbtn" onClick={() => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : 1 }))}>{label}{sort.key === key ? (sort.dir === 1 ? " ▲" : " ▼") : ""}</button>
+      <button type="button" className="sortbtn" onClick={() => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : 1 }))}>{label}{sort.key === key ? <Icon name={sort.dir === 1 ? "chevronup" : "chevrondown"} size={12} /> : null}</button>
     </th>
   );
 

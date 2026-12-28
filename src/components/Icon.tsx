@@ -1,10 +1,11 @@
-import { Flame, ChevronRight, Pin, PinOff, Bug, ChartColumn, ChevronLeft, Clock, Coins, Crosshair, Factory, FileText, Flag, Globe, House, Landmark, Map, Menu, Newspaper, Package, Scale, Search, Shield, Swords, Trophy, User, Users, Wrench, X, TrendingUp, Briefcase, Crown, Medal, type LucideIcon } from "lucide-react";
+import { Flame, ChevronRight, ChevronUp, ChevronDown, ChevronsUpDown, ArrowLeft, ArrowRight, Pill, Shuffle, Award, Pin, PinOff, Bug, ChartColumn, ChevronLeft, Clock, Coins, Crosshair, Factory, FileText, Flag, Globe, House, Landmark, Map, Menu, Newspaper, Package, Scale, Search, Shield, Swords, Trophy, User, Users, Wrench, X, TrendingUp, Briefcase, Crown, Medal, type LucideIcon } from "lucide-react";
 
 const ICONS = {
   home: House, flag: Flag, shield: Shield, map: Map, unit: Swords, battle: Crosshair, war: Swords, chart: ChartColumn, box: Package,
   briefcase: Briefcase, trophy: Trophy, clock: Clock, news: Newspaper, contract: FileText, tool: Wrench, bug: Bug, search: Search,
   menu: Menu, close: X, chevron: ChevronLeft, coins: Coins, user: User, users: Users, landmark: Landmark, factory: Factory,
-  flame: Flame, chevronr: ChevronRight, trend: TrendingUp, globe: Globe, scale: Scale, pin: Pin, pinoff: PinOff, crown: Crown, medal: Medal,
+  flame: Flame, chevronr: ChevronRight, chevronup: ChevronUp, chevrondown: ChevronDown, updown: ChevronsUpDown, arrowleft: ArrowLeft, arrowright: ArrowRight,
+  trend: TrendingUp, globe: Globe, scale: Scale, pin: Pin, pinoff: PinOff, crown: Crown, medal: Medal, award: Award, pill: Pill, shuffle: Shuffle,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

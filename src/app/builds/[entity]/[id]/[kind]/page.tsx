@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { notFound } from "next/navigation";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { classifyKinds } from "@/features/builds/list";
@@ -39,7 +40,7 @@ export default async function BuildMembersPage({ params }: { params: Promise<{ e
   if (members.truncated) notes.push(b.truncatedNote);
   return (
     <>
-      <nav className={s.back}><Link href={entityHref(e, id)}>← {b.backTo.replace("{name}", name)}</Link></nav>
+      <nav className={s.back}><Link href={entityHref(e, id)}><Icon name="arrowleft" size={14} /> {b.backTo.replace("{name}", name)}</Link></nav>
       <div className="page-head"><h1><span className={s.kind} data-k={k}>{b.membersTitle.replace("{kind}", label)}</span> <small dir="auto">{b.membersOf.replace("{name}", name)}</small></h1></div>
       <nav className={s.switch} aria-label={b.title}>
         {KINDS.map((x) => <Link key={x} href={mixHref(e, id, x)} aria-current={x === k ? "page" : undefined} data-k={x}>{b[x]}<b>{nf.format(counts[x])}</b></Link>)}

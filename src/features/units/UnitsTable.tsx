@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -60,7 +61,7 @@ export function UnitsTable({ rows, m, noneLabel, allLabel, numberLocale, d }: Pr
               {COLS.map((c) => (
                 <th key={c.key} scope="col" aria-sort={sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} className={c.numeric ? "num" : undefined}>
                   <button type="button" className="sortbtn" onClick={() => setSort((s) => ({ key: c.key, dir: s.key === c.key && s.dir === "desc" ? "asc" : "desc" }))}>
-                    {m.columns[c.label]}{sort.key === c.key ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}
+                    {m.columns[c.label]}{sort.key === c.key ? <Icon name={sort.dir === "asc" ? "chevronup" : "chevrondown"} size={12} /> : null}
                   </button>
                 </th>
               ))}

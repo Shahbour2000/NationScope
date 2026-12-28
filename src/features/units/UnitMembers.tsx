@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { MobileSort } from "@/components/MobileSort";
 import { CountryBadge } from "@/features/entities/entities";
 import type { Display } from "@/features/entities/display";
@@ -60,12 +61,12 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                       </div>
                     </div>
                   </td>
-                  <td data-label={b.column}>{r.build ? <span className="bemoji" role="img" aria-label={buildLabel(r.build)} title={buildLabel(r.build)}>{r.build === "war" ? "⚔️" : r.build === "eco" ? "💰" : "🔀"}</span> : <span className="muted">—</span>}</td>
+                  <td data-label={b.column}>{r.build ? <span className="bico" role="img" aria-label={buildLabel(r.build)} title={buildLabel(r.build)}><Icon name={r.build === "war" ? "battle" : r.build === "eco" ? "coins" : "shuffle"} size={15} /></span> : <span className="muted">—</span>}</td>
                   <td data-label={m.buffCol}>
                     {!r.buffKnown
                       ? <span className="muted" title={m.buffPending}>—</span>
                       : r.buff
-                        ? <span className="pillcell" data-kind={r.buff.kind} title={r.buff.label}><span aria-hidden="true">💊</span><b dir="ltr">{r.buff.text}</b></span>
+                        ? <span className="pillcell" data-kind={r.buff.kind} title={r.buff.label}><Icon name="pill" size={13} /><b dir="ltr">{r.buff.text}</b></span>
                         : <span className="muted" title={m.buffNone}>—</span>}
                   </td>
                   <td data-label={m.country}>{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>

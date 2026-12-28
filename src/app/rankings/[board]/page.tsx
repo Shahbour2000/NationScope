@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ScrollNav } from "@/components/ScrollNav";
 import { ApiErrorState } from "@/components/ApiErrorState";
+import { Icon } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
 import { Avatar, CountryBadge } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
@@ -77,7 +78,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
               const inner = (
                 <>
                   <span className="lb-top-head">
-                    <span className="lb-crown" aria-hidden="true">{x.rank === 1 ? "👑" : `#${x.rank}`}</span>
+                    <span className="lb-crown" data-rank={x.rank} aria-hidden="true"><Icon name={x.rank === 1 ? "crown" : x.rank === 2 ? "medal" : "award"} size={14} /></span>
                     <Avatar path={x.avatarUrl} d={d} icon={x.subjectType === "user" ? "user" : "flag"} size={36} />
                     <span className="lb-top-name" dir="auto" title={x.name}>{x.name}</span>
                   </span>
@@ -92,6 +93,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
             })}
           </div>
 
+          <div className="lb-cols" aria-hidden="true"><span>{r.rank}</span><span>{r.name}</span><span>{r.country}</span><span>{r.value}</span><span /></div>
           <ol className="lb-list" aria-label={label}>
             {rows.map((x) => {
               const href = hrefOf(x), sh = share(x.value);

@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/Icon";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -40,7 +41,7 @@ export function GenericTable({ rows, columns, section, labels, d }: Props) {
               {columns.map((c) => (
                 <th key={c} scope="col" aria-sort={sort?.key === c ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
                   <button type="button" className="sortbtn" onClick={() => setSort((s) => ({ key: c, dir: s?.key === c && s.dir === "asc" ? "desc" : "asc" }))}>
-                    {c}{sort?.key === c ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}
+                    {c}{sort?.key === c ? <Icon name={sort.dir === "asc" ? "chevronup" : "chevrondown"} size={12} /> : null}
                   </button>
                 </th>
               ))}
