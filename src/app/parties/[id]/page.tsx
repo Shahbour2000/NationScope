@@ -1,8 +1,9 @@
+import { LazyAvatar } from "@/features/entities/LazyAvatar";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Icon } from "@/components/Icon";
-import { PageBanner } from "@/components/PageBanner";
+import { ProfileHeader } from "@/components/ProfileHeader";
 import { Provenance } from "@/components/Provenance";
 import { BuildMix, BuildMixSkeleton } from "@/features/builds/BuildMix";
 import { countryName } from "@/features/entities/display";
@@ -49,24 +50,27 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="spy" data-sec="party">
-      <PageBanner
+      <ProfileHeader
+        d={d}
         crumbs={[{ href: "/parties", label: t.title }, { href: base, label: p.name }]}
-        badge={<RemoteImage src={logo} size={56} round fallback={<span aria-hidden="true">{p.name.slice(0, 1).toUpperCase()}</span>} />}
-        label={sp.party}
-        title={<>{p.name}{p.ruling ? <span className="spill" data-tone="sec">{t.ruling}</span> : null}</>}
-        desc={<>
-          {p.countryId && safe(p.countryId) ? <Link href={`/countries/${encodeURIComponent(p.countryId)}`}><Flag id={p.countryId} d={d} />{countryName(p.countryId, d.dir)}</Link> : null}
-          {p.leaderName ? <span>{t.leader}: {p.leaderId && safe(p.leaderId) ? <Link href={`/players/${encodeURIComponent(p.leaderId)}`}>{p.leaderName}</Link> : p.leaderName}</span> : null}
-          {p.createdAt ? <span>{t.founded} {formatDate(p.createdAt, d.nl)}</span> : null}
+        kicker={sp.party}
+        countryId={p.countryId && safe(p.countryId) ? p.countryId : null}
+        meta={<>
+          {p.ruling ? <span className="spill" data-tone="sec">{t.ruling}</span> : null}
           {x.status && x.status !== "active" ? <span className="spill">{humanizeCode(x.status)}</span> : null}
+          {p.createdAt ? <span className="spill">{t.founded} {formatDate(p.createdAt, d.nl)}</span> : null}
         </>}
+        image={<RemoteImage src={logo} size={56} round fallback={<span aria-hidden="true">{p.name.slice(0, 1).toUpperCase()}</span>} />}
+        title={p.name}
+        owner={p.leaderName ? <span className="nm-with-avatar">{t.leader}: <LazyAvatar playerId={p.leaderId} size={18} />{p.leaderId && safe(p.leaderId) ? <Link href={`/players/${encodeURIComponent(p.leaderId)}`}>{p.leaderName}</Link> : p.leaderName}</span> : undefined}
         actions={<PinButton labels={m.pins} target={{ type: "party", id, name: p.name, image: logo, href: base }} />}
-        inds={[
+        infoLabel={m.pagesUi.head.information}
+        stats={[
           { label: t.members, value: nf.format(memberCount), tone: "sec" },
-          { label: sp.council, value: x.councilSeats != null ? nf.format(x.councilSeats) : "—" },
-          { label: sp.treasury, value: <Money value={x.treasury} d={d} /> },
+          { label: sp.council, value: x.councilSeats != null ? nf.format(x.councilSeats) : null },
+          { label: sp.treasury, value: x.treasury ? <Money value={x.treasury} d={d} /> : null },
           { label: sp.ethics, value: choices.length || (p.ethics?.length ?? 0) },
-          { label: t.motionHours, value: x.councilMotionHours != null ? `${nf.format(x.councilMotionHours)}${t.hours}` : "—" },
+          { label: t.motionHours, value: x.councilMotionHours != null ? `${nf.format(x.councilMotionHours)}${t.hours}` : null },
         ]}
       />
 

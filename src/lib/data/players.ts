@@ -3,7 +3,7 @@ import { classifyBuild, type BuildResult } from "@/features/builds/classify";
 import { getApiClient } from "@/lib/api/instance";
 import { endpoints } from "@/lib/api/endpoints";
 import { getConfig } from "@/lib/config/env";
-import { parsePlayer } from "@/lib/domain/player";
+import { parsePlayer, type PlayerStimulant } from "@/lib/domain/player";
 import { ApiError } from "@/lib/api/errors";
 import { getCitizens } from "@/lib/data/world";
 
@@ -19,7 +19,7 @@ export async function getPlayerProfile(id: string) {
  */
 const OK_TTL = 10 * 60_000, FAIL_TTL = 60_000;
 /** Light player info kept next to the classification so member lists can render without a second profile request. */
-export interface BuildPlayerInfo { id: string; name: string; avatar: string | null; level: number | null; countryId: string | null }
+export interface BuildPlayerInfo { id: string; name: string; avatar: string | null; level: number | null; countryId: string | null; /** Active buff/debuff as the profile reports it (null when the player has none). */ stimulant: PlayerStimulant | null }
 const cache = new Map<string, { at: number; result: BuildResult | null; info?: BuildPlayerInfo }>();
 
 export interface BuildLoad {
@@ -62,7 +62,7 @@ export async function loadBuilds(ids: readonly string[], opts: { maxFetch?: numb
       try {
         const { player } = await fetchPlayer(id);
         const r = player && player.hasSkills ? classifyBuild(player.skills) : null;
-        const pi: BuildPlayerInfo | undefined = player ? { id, name: player.name, avatar: player.avatar, level: player.level, countryId: player.countryId } : undefined;
+        const pi: BuildPlayerInfo | undefined = player ? { id, name: player.name, avatar: player.avatar, level: player.level, countryId: player.countryId, stimulant: player.stimulant } : undefined;
         cache.set(id, { at: Date.now(), result: r, ...(pi ? { info: pi } : {}) });
         if (pi) info.set(id, pi);
         results.set(id, r); if (!r) failed++;

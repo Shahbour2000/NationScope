@@ -7,6 +7,10 @@ import { z } from "zod";
 const damageValue = z.union([z.string().regex(/^\d+$/), z.number().int().nonnegative()]).transform((v) => String(v));
 const skill = z.object({ code: z.string(), level: z.number(), maxLevel: z.number() }).passthrough();
 const ref = z.object({ id: z.string().nullish(), name: z.string().nullish(), role: z.string().nullish() }).passthrough();
+const badgeEntry = z.object({ code: z.string().min(1), label: z.string().nullish(), count: z.number().finite().nullish(), firstAt: z.string().nullish(), lastAt: z.string().nullish() }).passthrough();
+const activityEntry = z.object({ id: z.string().min(1), kind: z.string().nullish(), summary: z.string().nullish(), createdAt: z.string().nullish() }).passthrough();
+const stimulantEntry = z.object({ percent: z.number().finite(), endsAt: z.string().nullish() }).passthrough();
+const rankNextEntry = z.object({ code: z.string().nullish(), minDamage: z.number().finite().nullish(), attackBonusPercent: z.number().finite().nullish() }).passthrough();
 const equipmentEntry = z.object({
   slot: z.string(), itemCode: z.string(), rarity: z.string().nullish(),
   stats: z.record(z.number().finite()).nullish(), durability: z.number().finite().nullish(),
@@ -23,7 +27,12 @@ const schema = z.object({
   damage: z.object({ total: damageValue.nullish(), day: damageValue.nullish(), week: damageValue.nullish(), month: damageValue.nullish() }).passthrough().nullish(),
   skills: z.array(z.unknown()).nullish(),
   presence: z.object({ online: z.boolean().nullish(), lastActiveAt: z.string().nullish() }).passthrough().nullish(),
-  unit: ref.nullish(), party: ref.nullish(), rank: z.object({ code: z.string().nullish(), attackBonusPercent: z.number().finite().nullish(), minDamage: z.number().finite().nullish() }).passthrough().nullish(),
+  unit: ref.nullish(), party: ref.nullish(), rank: z.object({ code: z.string().nullish(), attackBonusPercent: z.number().finite().nullish(), minDamage: z.number().finite().nullish(), next: rankNextEntry.nullish() }).passthrough().nullish(),
+  bio: z.string().nullish(), bannerUrl: z.string().nullish(), premium: z.boolean().nullish(), referrals: z.number().finite().nullish(),
+  xp: z.number().finite().nullish(), xpLevelStart: z.number().finite().nullish(), xpNextLevel: z.number().finite().nullish(),
+  homeRegionId: z.string().nullish(), regionId: z.string().nullish(), stimulant: stimulantEntry.nullish(),
+  badges: z.array(z.unknown()).nullish(), history: z.array(z.unknown()).nullish(),
+  roles: z.object({ offices: z.array(z.string()).nullish() }).passthrough().nullish(),
   prestige: z.number().int().nonnegative().nullish(), economy: economy.nullish(),
   /** Kept as unknown: a malformed equipment block must not make the whole profile unreadable; rows are validated one by one in parsePlayer. */
   equipment: z.unknown().nullish(), joinedAt: z.string().nullish(),
@@ -40,6 +49,12 @@ export interface PlayerEconomyPeriod {
   wagesEarned: string | number | null; marketBuys: PlayerMarketActivity | null; marketSells: PlayerMarketActivity | null;
 }
 export interface PlayerEconomy { lifetime: PlayerEconomyPeriod | null; recent: PlayerEconomyPeriod | null; companies: number | null }
+/** One badge the player has earned (the API reports how often and when it was first/last earned). */
+export interface PlayerBadge { code: string; label: string; count: number; firstAt: string | null; lastAt: string | null }
+/** One row of the public activity feed attached to the profile. */
+export interface PlayerActivity { id: string; kind: string | null; summary: string; at: string | null }
+/** Active stimulant: a positive percent is a buff, a negative one a debuff; both end at endsAt. */
+export interface PlayerStimulant { percent: number; endsAt: string | null }
 export interface PlayerProfile {
   id: string; name: string; avatar: string | null; countryId: string | null; level: number | null;
   damage: { total: string | null; day: string | null; week: string | null; month: string | null };
@@ -47,6 +62,13 @@ export interface PlayerProfile {
   skills: PlayerSkill[]; hasSkills: boolean;
   online: boolean | null; lastActiveAt: string | null; unit: { id: string; name: string; role: string | null } | null; party: { id: string; name: string; role: string | null } | null;
   rankCode: string | null; rankAttackBonusPercent: number | null; rankMinDamage: number | null;
+  /** The next rank as the API reports it, for the progress bar (null at the top rank). */
+  rankNext: { code: string | null; minDamage: number | null; attackBonusPercent: number | null } | null;
+  bio: string | null; premium: boolean; referrals: number | null;
+  /** XP progress inside the current level: current XP, the level's floor and the next level's floor. */
+  levelProgress: { xp: number; levelStart: number; next: number } | null;
+  homeRegionId: string | null; regionId: string | null; stimulant: PlayerStimulant | null;
+  badges: PlayerBadge[]; activity: PlayerActivity[]; offices: string[];
   prestige: number | null; economy: PlayerEconomy | null; /** Snapshot attached to the profile; not an owned-inventory listing. */ equipment: PlayerEquipmentEntry[] | null;
   /** Rows of the equipment block that failed validation (null when no equipment block was present). */
   equipmentIssues: PlayerEquipmentIssue[] | null;
@@ -87,6 +109,18 @@ export function parsePlayer(raw: unknown, origin: string): PlayerProfile | null 
   const skills: PlayerSkill[] = [];
   for (const s of v.skills ?? []) { const p = skill.safeParse(s); if (p.success) skills.push({ code: p.data.code, level: p.data.level, maxLevel: p.data.maxLevel }); }
   const { equipment, equipmentIssues } = parseEquipment(v.equipment);
+  const badges: PlayerBadge[] = [];
+  for (const b of v.badges ?? []) {
+    const p = badgeEntry.safeParse(b);
+    if (p.success) badges.push({ code: p.data.code, label: p.data.label?.trim() || p.data.code, count: p.data.count ?? 1, firstAt: p.data.firstAt ?? null, lastAt: p.data.lastAt ?? null });
+  }
+  badges.sort((a, b) => b.count - a.count);
+  const feed: PlayerActivity[] = [];
+  for (const a of v.history ?? []) {
+    const p = activityEntry.safeParse(a);
+    if (p.success && p.data.summary?.trim()) feed.push({ id: p.data.id, kind: p.data.kind ?? null, summary: p.data.summary.trim(), at: p.data.createdAt ?? null });
+  }
+  feed.sort((a, b) => Date.parse(b.at ?? "") - Date.parse(a.at ?? ""));
   const activity = (p: z.infer<typeof economyPeriod> | null | undefined): PlayerEconomyPeriod | null => p ? ({
     from: p.from ?? null, to: p.to ?? null, shiftsWorked: p.shiftsWorked ?? null, employeeShifts: p.employeeShifts ?? null,
     unitsProduced: p.unitsProduced ?? null, wagesEarned: p.wagesEarned ?? null,
@@ -99,6 +133,13 @@ export function parsePlayer(raw: unknown, origin: string): PlayerProfile | null 
     damage: { total: v.damage?.total ?? null, day: v.damage?.day ?? null, week: v.damage?.week ?? null, month: v.damage?.month ?? null },
     skills, hasSkills: skills.length > 0, online: v.presence?.online ?? null, lastActiveAt: v.presence?.lastActiveAt ?? null,
     unit: link(v.unit), party: link(v.party), rankCode: v.rank?.code ?? null,
+    rankNext: v.rank?.next ? { code: v.rank.next.code ?? null, minDamage: v.rank.next.minDamage ?? null, attackBonusPercent: v.rank.next.attackBonusPercent ?? null } : null,
+    bio: v.bio?.trim() || null, premium: v.premium === true, referrals: v.referrals ?? null,
+    levelProgress: v.xp != null && v.xpNextLevel != null && v.xpNextLevel > (v.xpLevelStart ?? 0)
+      ? { xp: v.xp, levelStart: v.xpLevelStart ?? 0, next: v.xpNextLevel } : null,
+    homeRegionId: idOk(v.homeRegionId) ? v.homeRegionId : null, regionId: idOk(v.regionId) ? v.regionId : null,
+    stimulant: v.stimulant && Number.isFinite(v.stimulant.percent) ? { percent: v.stimulant.percent, endsAt: v.stimulant.endsAt ?? null } : null,
+    badges, activity: feed, offices: (v.roles?.offices ?? []).filter((o) => typeof o === "string" && o.length > 0),
     rankAttackBonusPercent: v.rank?.attackBonusPercent ?? null, rankMinDamage: v.rank?.minDamage ?? null,
     prestige: v.prestige ?? null,
     economy: v.economy ? { lifetime: activity(v.economy.lifetime), recent: activity(v.economy.recent), companies: v.economy.companies ?? null } : null,

@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { MobileSort } from "@/components/MobileSort";
 import { CountryBadge } from "@/features/entities/entities";
 import type { Display } from "@/features/entities/display";
 import { RemoteImage } from "@/features/entities/RemoteImage";
 import type { Messages } from "@/i18n/messages";
-import { BuildBadge } from "@/features/builds/BuildBadge";
+import { BuildMark } from "@/features/builds/BuildMark";
 import type { BuildKind } from "@/features/builds/classify";
 import type { UnitMember } from "@/lib/domain/unit-detail";
 import { barPercent, maxWeekly, sortMembers, type MemberSortKey } from "./profile";
 
-export interface MemberRow extends UnitMember { agoText: string | null; build: BuildKind | null }
+export interface MemberBuff { kind: "buff" | "debuff"; /** Time left, already formatted for display (e.g. "11h 33m"). */ text: string; /** Full wording for the tooltip: buff/debuff and the signed percentage. */ label: string }
+export interface MemberRow extends UnitMember { agoText: string | null; build: BuildKind | null; buff: MemberBuff | null; /** False while the member's profile has not been loaded, so "no buff" is never shown as a fact. */ buffKnown: boolean }
 
 const COLS: { key: MemberSortKey; label: keyof Messages["unitPage"] }[] = [
   { key: "name", label: "player" }, { key: "country", label: "country" }, { key: "weekly", label: "weekly" },
@@ -25,6 +27,8 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
   const nf = useMemo(() => new Intl.NumberFormat(d.nl), [d.nl]);
   const sorted = useMemo(() => sortMembers(rows, sort.key, sort.dir) as MemberRow[], [rows, sort]);
   const max = useMemo(() => maxWeekly(rows), [rows]);
+  /** Message label for a build kind; the messages object holds nested objects too, so the value is read as unknown first. */
+  const buildLabel = (k: BuildKind) => { const v = (b as Record<string, unknown>)[k]; return typeof v === "string" ? v : k; };
   const fmt = (v: string | null) => (v === null ? <span className="muted" title={m.notProvided}>—</span> : nf.format(BigInt(v)));
   const head = (k: MemberSortKey, label: string, cls?: string) => (
     <th scope="col" className={cls} aria-sort={sort.key === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
@@ -40,7 +44,7 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
         <table className="table members-table">
           <thead>
             <tr>
-              {head("name", m.player)}<th scope="col">{b.column}</th>{head("country", m.country)}{head("weekly", m.weekly, "num")}{head("lifetime", m.lifetime, "num")}{head("active", m.lastActive)}
+              {head("name", m.player)}<th scope="col">{b.column}</th><th scope="col">{m.buffCol}</th>{head("country", m.country)}{head("weekly", m.weekly, "num")}{head("lifetime", m.lifetime, "num")}{head("active", m.lastActive)}
             </tr>
           </thead>
           <tbody>
@@ -58,7 +62,14 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                       </div>
                     </div>
                   </td>
-                  <td data-label={b.column}><BuildBadge kind={r.build} m={b} /></td>
+                  <td data-label={b.column}>{r.build ? <BuildMark kind={r.build} size={17} label={buildLabel(r.build)} /> : <span className="muted">—</span>}</td>
+                  <td data-label={m.buffCol}>
+                    {!r.buffKnown
+                      ? <span className="muted" title={m.buffPending}>—</span>
+                      : r.buff
+                        ? <span className="pillcell" data-kind={r.buff.kind} title={r.buff.label}><Icon name="pill" size={16} /><b dir="ltr">{r.buff.text}</b></span>
+                        : <span className="muted" title={m.buffNone}>—</span>}
+                  </td>
                   <td data-label={m.country}>{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>
                   <td data-label={m.weekly} className="num">
                     <div className="dmgcell">

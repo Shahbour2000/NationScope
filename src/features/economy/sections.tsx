@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { BarList, Sparkline } from "@/features/charts/charts";
 import { jobsSummary, marketView, tradesByItem, floorMatrix, statsWithShare } from "@/features/economy/analytics";
-import { CountryBadge, ItemChip, Metric, Money, Source } from "@/features/entities/entities";
+import { CountryBadge, ItemChip, ItemIcon, Metric, Money, Source, StatusBadge } from "@/features/entities/entities";
 import { itemName, term, type Display } from "@/features/entities/display";
 import { describeError } from "@/lib/api/errors";
-import { getCompanyStats, getEquipmentFloor, getJobs, getMarket, getTrades } from "@/lib/data/economy";
+import { getCompanyStats, getEquipmentFloor, getEquipmentOffers, getJobs, getMarket, getTrades } from "@/lib/data/economy";
 import { formatMoney } from "@/lib/format";
 import type { Messages } from "@/i18n/messages";
 
@@ -98,20 +98,47 @@ export async function FloorSection({ d, m }: P) {
   try {
     const { rows } = await getEquipmentFloor();
     const mx = floorMatrix(rows);
+    // The floor endpoint carries no item code, so one cheap page of real offers supplies the image and the tier frame.
+    const offers = await getEquipmentOffers({ sort: "priceAsc", limit: 60 }).then((r) => r.rows).catch(() => []);
+    const cheapest = new Map<string, (typeof offers)[number]>();
+    for (const o of offers) { if (!o.slot || !o.rarity) continue; const k = `${o.slot}|${o.rarity}`; if (!cheapest.has(k)) cheapest.set(k, o); }
+    const cells = mx.slots
+      .flatMap((slot) => mx.rarities.map((rarity) => ({ slot, rarity, cell: mx.cell.get(`${slot}|${rarity}`) ?? null })))
+      .filter((x) => x.cell !== null)
+      .map((x) => ({ slot: x.slot, rarity: x.rarity, cell: x.cell! }));
+    const nf = new Intl.NumberFormat(d.nl);
     return (
       <section className="panel">
         <header><h2><Icon name="box" size={18} />{t.floorTitle}</h2><Source kind="api" d={d} /></header>
-        <div className="heatwrap">
-          <table className="heat">
-            <thead><tr><th scope="col">{t.slot}</th>{mx.rarities.map((r) => <th key={r} scope="col">{term("rarity", r, d)}</th>)}</tr></thead>
-            <tbody>
-              {mx.slots.map((s) => (
-                <tr key={s}><th scope="row">{term("slot", s, d)}</th>{mx.rarities.map((r) => { const c = mx.cell.get(`${s}|${r}`); return <td key={r} data-empty={c ? "false" : "true"}>{c ? <><Money value={c.low} d={d} /><small>{c.offers} {t.offersCount}</small></> : "—"}</td>; })}</tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="hint"><Link href="/equipment">{t.equipmentLink}</Link></p>
+        {cells.length === 0 ? <p className="empty-mini">{t.floorNoOffers}</p> : (
+          <div className="tablewrap">
+            <table className="table">
+              <thead><tr><th scope="col">{t.slot}</th><th scope="col">{t.rarity}</th><th scope="col">{t.item}</th><th scope="col" className="num">{t.price}</th><th scope="col" className="num">{t.offersCount}</th></tr></thead>
+              <tbody>
+                {cells.map(({ slot, rarity, cell }) => {
+                  const o = cheapest.get(`${slot}|${rarity}`);
+                  return (
+                    <tr key={`${slot}|${rarity}`}>
+                      <td data-label={t.slot}>{term("slot", slot, d)}</td>
+                      <td data-label={t.rarity}><StatusBadge value={rarity} group="rarity" d={d} /></td>
+                      <td data-label={t.item}>
+                        {o ? (
+                          <Link className="ichip" href={`/equipment?slot=${encodeURIComponent(slot)}&rarity=${encodeURIComponent(rarity)}`}>
+                            <ItemIcon code={o.itemCode} rarity={rarity} />
+                            <span>{itemName(o.itemCode, d)}</span>
+                          </Link>
+                        ) : <span className="muted">—</span>}
+                      </td>
+                      <td className="num" data-label={t.price}><Money value={cell.low} d={d} /></td>
+                      <td className="num" data-label={t.offersCount}>{nf.format(cell.offers)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="hint"><Link href="/equipment-floor">{t.floorTitle}</Link> · <Link href="/equipment">{t.equipmentLink}</Link></p>
       </section>
     );
   } catch (e) { return <Fail e={e} d={d} />; }

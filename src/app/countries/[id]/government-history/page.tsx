@@ -1,3 +1,4 @@
+import { LazyAvatar } from "@/features/entities/LazyAvatar";
 import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Provenance } from "@/components/Provenance";
@@ -45,7 +46,7 @@ export default async function GovernmentHistoryPage({ params, searchParams }: { 
             const live = !r.endedAt;
             return (
               <div key={r.id} className={s.hrow}>
-                <span className={s.av}>{initials(r.username)}</span>
+                <span className={s.av}><LazyAvatar playerId={r.userId} size={34} /></span>
                 <div className={s.grow}>
                   <div className={s.title}>
                     {r.userId && safe(r.userId) ? <Link href={`/players/${encodeURIComponent(r.userId)}`} style={{ color: "#fff", fontWeight: 650, textDecoration: "none" }}>{r.username ?? r.userId}</Link> : <b>{r.username ?? "—"}</b>}

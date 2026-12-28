@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
+import { LazyAvatar } from "@/features/entities/LazyAvatar";
 import { RemoteImage } from "@/features/entities/RemoteImage";
 import type { Messages } from "@/i18n/messages";
 import { groupPins } from "./store";
@@ -55,7 +56,9 @@ export function PinMenu({ labels }: { labels: Messages["pins"] }) {
                     {g.pins.map((p) => (
                       <li key={p.id}>
                         <Link href={p.href} className="pin-link">
-                          <RemoteImage src={p.image} size={28} round={p.type !== "country"} cls={p.type === "country" ? "cflag-img" : "img img-round"} fallback={<span className="img img-round img-fallback" style={{ inlineSize: 28, blockSize: 28 }}><Icon name={TYPE_ICON[p.type] ?? "pin"} size={16} /></span>} />
+                          {p.type === "player" && !p.image
+                            ? <LazyAvatar playerId={p.id} size={28} />
+                            : <RemoteImage src={p.image} size={28} round={p.type !== "country"} cls={p.type === "country" ? "cflag-img" : "img img-round"} fallback={<span className="img img-round img-fallback" style={{ inlineSize: 28, blockSize: 28 }}><Icon name={TYPE_ICON[p.type] ?? "pin"} size={16} /></span>} />}
                           <span className="pin-name" dir="auto">{p.name}</span>
                         </Link>
                         <button type="button" className="icon-btn" aria-label={`${labels.unpin}: ${p.name}`} onClick={() => remove(p.type, p.id)}><Icon name="close" size={16} /></button>

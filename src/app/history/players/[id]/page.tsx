@@ -39,9 +39,9 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         image={<RemoteImage src={p.avatar} size={88} cls="phead-logo" fallback={<span className="phead-fallback" aria-hidden="true"><Icon name="user" size={36} /></span>} />}
         kicker={<>{p.countryId ? <CountryBadge id={p.countryId} d={d} /> : null}{p.unit ? <Link href={`/units/${encodeURIComponent(p.unit.id)}`} title={p.unit.name} className="nm-link"><Icon name="unit" size={14} /> {p.unit.name}</Link> : null}{p.party ? <Link href={`/parties/${encodeURIComponent(p.party.id)}`} title={p.party.name} className="nm-link"><Icon name="landmark" size={14} /> {p.party.name}</Link> : null}</>}
         title={p.name}
-        badges={<>{build ? <BuildBadge kind={build.kind} m={b} /> : null}{p.online !== null ? <span className="badge" data-tone={p.online ? "ok" : "neutral"}>{p.online ? u.onlineNow : u.offline}</span> : null}{p.rankCode ? <span className="badge" data-tone="neutral">{humanizeCode(p.rankCode)}</span> : null}</>}
+        meta={<>{build ? <BuildBadge kind={build.kind} m={b} /> : null}{p.online !== null ? <span className="badge" data-tone={p.online ? "ok" : "neutral"}>{p.online ? u.onlineNow : u.offline}</span> : null}{p.rankCode ? <span className="badge" data-tone="neutral">{humanizeCode(p.rankCode)}</span> : null}</>}
         actions={<PinButton labels={m.pins} target={{ type: "player", id: p.id, name: p.name, image: p.avatar, href: `/players/${encodeURIComponent(p.id)}` }} />}
-        statsLabel={p.name}
+        d={d} infoLabel={p.name}
         stats={[
           ...(p.level !== null ? [{ label: u.level, value: p.level }] : []),
           ...(p.damage.day !== null ? [{ label: m.playerPage.daily, value: big(p.damage.day) }] : []),

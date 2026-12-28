@@ -47,7 +47,7 @@ export const citizenSchema = z.object({
 export type Citizen = z.infer<typeof citizenSchema>;
 
 export const rankingRowSchema = z.object({
-  rank: n, subjectType: s, subjectId: s, name: s, countryId: s.nullish(), avatarUrl: s.nullish(), value: s,
+  rank: n, subjectType: s, subjectId: s, name: s, countryId: s.nullish(), avatarUrl: s.nullish(), logoUrl: s.nullish(), value: s,
 }).passthrough();
 export type RankingRow = z.infer<typeof rankingRowSchema>;
 

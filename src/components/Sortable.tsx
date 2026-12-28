@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { useMemo, useState, type ReactNode } from "react";
 import { sortRows } from "@/features/explorer/sort";
 
@@ -23,7 +24,7 @@ export function SortTh({ k, sort, onSort, defaultDir = "asc", align, children }:
   return (
     <th scope="col" aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} style={align === "end" ? { textAlign: "end" } : undefined}>
       <button type="button" className="sortbtn" data-active={active || undefined} onClick={() => onSort(k, defaultDir)}>
-        {children}<span className="sort-ind" aria-hidden="true">{active ? (sort.dir === "asc" ? "▲" : "▼") : "↕"}</span>
+        {children}<span className="sort-ind" aria-hidden="true"><Icon name={active ? (sort.dir === "asc" ? "chevronup" : "chevrondown") : "updown"} size={12} /></span>
       </button>
     </th>
   );
