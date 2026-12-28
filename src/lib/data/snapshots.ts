@@ -110,3 +110,37 @@ export async function getMarketSnapshot(): Promise<MarketSnapshot | null> {
     return null;
   }
 }
+
+export interface SnapEmployee { userId: string; username: string; wagePerPoint: number | null; workCount: number | null; hiredAt: string | null }
+export interface SnapCompany {
+  id: string; name: string | null; itemCode: string | null; countryId: string | null; regionId: string | null;
+  ownerId: string | null; ownerName: string | null; workers: number | null; level: number | null;
+  value: string | null; invested: string | null; createdAt: string | null;
+  employees: SnapEmployee[]; agents: { skill: string | null; wagePerHour: number | null; pointsPerHour: number | null; hoursWorked: number | null }[];
+}
+
+export interface CompaniesSnapshot { generatedAt: string; source: string; total: number; companies: SnapCompany[] }
+
+export interface CitizensSnapshot {
+  generatedAt: string; source: string; total: number;
+  byUser: Record<string, string>;
+  countries: Record<string, { id: string; username: string; countryId: string; active: boolean; level: number | null; lastActiveAt: string | null; regionId: string | null }[]>;
+}
+
+export async function getCompaniesSnapshot(): Promise<CompaniesSnapshot | null> {
+  try {
+    const res = await fetch(`${REMOTE}/companies.json`, { next: { revalidate: 3600 } });
+    if (!res.ok) return null;
+    const data = (await res.json()) as CompaniesSnapshot;
+    return data && Array.isArray(data.companies) ? data : null;
+  } catch { return null; }
+}
+
+export async function getCitizensSnapshot(): Promise<CitizensSnapshot | null> {
+  try {
+    const res = await fetch(`${REMOTE}/citizens.json`, { next: { revalidate: 3600 } });
+    if (!res.ok) return null;
+    const data = (await res.json()) as CitizensSnapshot;
+    return data && data.byUser ? data : null;
+  } catch { return null; }
+}
