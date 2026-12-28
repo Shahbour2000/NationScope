@@ -4,6 +4,10 @@ name: snapshots
 # The results land on the `data` branch (never on main), so the site reads a static
 # file instead of calling the game API per visitor: no request cost, no rate-limit risk.
 on:
+  push:
+    paths:
+      - "scripts/snapshot.mjs"
+      - ".github/workflows/snapshots.yml"
   schedule:
     - cron: "17 1 * * *"   # daily, after the game's UTC day boundary
   workflow_dispatch:
