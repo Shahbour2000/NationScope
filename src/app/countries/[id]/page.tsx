@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { DiscordButton } from "@/components/DiscordButton";
 import { Icon } from "@/components/Icon";
-import { PageBanner } from "@/components/PageBanner";
+import { ProfileHeader } from "@/components/ProfileHeader";
 import { Provenance } from "@/components/Provenance";
 import { Tabs } from "@/components/Tabs";
 import { ApiError, isApiError } from "@/lib/api/errors";
@@ -15,7 +15,7 @@ import { flagSrc } from "@/lib/flags";
 import { countryTabs } from "@/features/countries/tabs";
 import { warDurationMs } from "@/features/economy/analytics";
 import { CountryBadge, Dt, ItemChip, Money, PlayerChip, RegionLink, Source, StatusBadge } from "@/features/entities/entities";
-import { term } from "@/features/entities/display";
+import { countryName, term } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
 import { getLocale, getMessages } from "@/i18n";
 import { getCountryCounts, getCountrySummary } from "@/lib/data/world";
@@ -85,23 +85,27 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
   return (
     <div className="spy" data-sec="country">
-      <PageBanner
+      <ProfileHeader
+        d={d}
         crumbs={[{ href: "/countries", label: m.nav.countries }, { href: base, label: p.name }]}
-        flag
-        badge={flagSrc(p.id) ? <img src={flagSrc(p.id) as string} alt="" width={72} height={54} /> : <Icon name="flag" size={26} />}
-        label={s.country}
-        title={<>{p.name}{p.alliance ? <Link className="spill" data-tone="sec" href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link> : null}</>}
-        desc={<>
+        kicker={s.country}
+        meta={<>
+          {p.alliance ? <Link className="spill" data-tone="sec" href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link> : null}
+          {p.enemy ? <span className="spill" data-tone="bad">{c.enemyCountry}: {countryName(p.enemy.countryId, d.dir)}</span> : null}
+          {p.discordUrl && /^https:\/\/discord\.(gg|com)\//.test(p.discordUrl) ? <DiscordButton href={p.discordUrl} label={c.discord} /> : null}
+        </>}
+        image={flagSrc(p.id) ? <img src={flagSrc(p.id) as string} alt="" width={72} height={54} /> : <Icon name="flag" size={26} />}
+        imageFlag
+        title={p.name}
+        owner={<>
           <span>{c.regions}: <b>{nf.format(controlled.length)}</b></span>
           <span>{c.coreHeld}: <b>{coreHeld}/{coreRegions.length}</b></span>
-          {p.enemy ? <span>{c.enemyCountry}: <CountryBadge id={p.enemy.countryId} d={d} /></span> : null}
           {p.specializedItem ? <span>{s.specialized}: <b>{humanizeCode(p.specializedItem)}</b></span> : null}
+          {p.capitalRegionId ? <RegionLink id={p.capitalRegionId} d={d} /> : null}
         </>}
-        actions={<>
-          <PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />
-          {p.discordUrl && /^https:\/\/discord\.(gg|com)\//.test(p.discordUrl) && <DiscordButton href={p.discordUrl} label={c.discord} />}
-        </>}
-        inds={[
+        actions={<PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />}
+        infoLabel={m.pagesUi.head.information}
+        stats={[
           { label: c.development, value: devFmt(devNow), tone: "sec" },
           { label: c.citizens, value: total == null ? "—" : nf.format(total) },
           { label: c.treasury, value: <Money value={p.treasury?.money} d={d} /> },
@@ -109,8 +113,8 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
           { label: c.wars, value: activeWars, tone: activeWars > 0 ? "bad" : undefined },
           { label: c.battles, value: battles.length },
         ]}
+        tabs={<Tabs items={tabs} label={p.name} />}
       />
-      <Tabs items={tabs} label={p.name} />
 
       {/* Development hero: the number, the range it is measured over, the day strip. */}
       <div className="scols" data-2>

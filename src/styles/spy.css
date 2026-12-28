@@ -921,3 +921,5 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .dtable .rank[data-rank="1"], .dtable .rank[data-rank="2"], .dtable .rank[data-rank="3"] { font-weight: 700; }
 .dtable .who .cflag-img, .dtable .who .cflag { inline-size: 1.15rem; block-size: 0.86rem; border-radius: 2px; }
 .lb-crown { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: end; align-items: baseline; }
+.phead-img[data-flag="true"] img, .phead-img[data-flag="true"] .cflag, .phead-img[data-flag="true"] .cflag-img { inline-size: 72px; block-size: 54px; border-radius: 6px; object-fit: fill; }
+@media (max-width: 40rem) { .phead-img[data-flag="true"] img, .phead-img[data-flag="true"] .cflag, .phead-img[data-flag="true"] .cflag-img { inline-size: 54px; block-size: 40px; } }
