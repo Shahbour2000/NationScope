@@ -1157,3 +1157,32 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 /* The tab strip scrolls without a scrollbar or arrow buttons: light, smooth, nothing heavy taking space. */
 .spy .tabs { scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
 .spy .tabs::-webkit-scrollbar { display: none; block-size: 0; }
+
+/* ---------- the members table stays a table on a phone ----------
+   globals.css turns any .table into a stacked list of labelled cells below 48rem. On this surface that reads as a list
+   of people rather than a table of members, so here the table stays a table: the same header row, the same columns,
+   fitted by one type step and tighter padding. The two least useful columns leave at this width (buff state, country,
+   both still counted in the tiles above), and the figures abbreviate with the exact value on tap. */
+.spy .table .abbr { display: none; }
+@media (max-width: 48rem) {
+  .spy .tablewrap { overflow-x: auto; }
+  .spy .tablewrap .table { min-inline-size: 0; }
+  .spy .table { display: table; font-size: 12.5px; }
+  .spy .table thead { display: table-header-group; position: static; inline-size: auto; block-size: auto; overflow: visible; clip: auto; }
+  .spy .table tbody { display: table-row-group; }
+  .spy .table tr { display: table-row; margin: 0; background: transparent; border: 0; border-radius: 0; padding: 0; }
+  .spy .table th { display: table-cell; padding: 0 0.3rem 0.4rem; font-size: 9.5px; letter-spacing: 0.06em; }
+  .spy .table td { display: table-cell; padding: 0.38rem 0.3rem; text-align: start; border: 0; vertical-align: middle; }
+  .spy .table td.num { text-align: end; }
+  .spy .table td::before { content: none; display: none; }
+  .spy .table [data-drop] { display: none; }
+  .spy .table .full { display: none; }
+  .spy .table .abbr { display: inline; }
+  .spy .table .idcell { gap: 0.35rem; }
+  .spy .table .idcell > .img, .spy .table .idcell > img { inline-size: 26px; block-size: 26px; }
+  .spy .table .nm { font-size: 13px; }
+  .spy .table .sub { font-size: 10.5px; }
+}
+
+/* A chip whose range the data cannot fill looks inert, and says why on hover. */
+.chipx:disabled { opacity: 0.45; cursor: not-allowed; }

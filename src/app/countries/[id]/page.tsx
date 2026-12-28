@@ -274,7 +274,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
               </div>
             </div>
             <div style={{ display: "grid", gap: "0.5rem" }}>
-              <RangeSwitch base={base} current={range} ranges={RANGES} dShort={m.spy.dShort} />
+              <RangeSwitch base={base} current={range} ranges={RANGES} dShort={m.spy.dShort} available={full.length} note={m.sectionNotes.rangeHistory} />
               <BarHistogram
                 points={strip.map((h) => h.value)}
                 labels={strip.map((h) => h.label)}
