@@ -57,6 +57,27 @@ export const statsEn = {
     snapshot: "Snapshot collected", loading: "The market snapshot has not been published yet.",
     search: "Search items",
   },
+  citizensPage: {
+    title: "Citizens and their companies",
+    intro: "Pick a country and see who its citizens are as business owners: how many own companies, how many of those companies sit inside the country and how many abroad, and where the rest are.",
+    pick: "Country", show: "Show",
+    citizens: "Citizens", withCompanies: "Citizens who own a company", companies: "Companies they own", inside: "Inside the country", abroad: "Abroad",
+    distribution: "Where their companies are", company: "Company", product: "Product", country: "Country", region: "Region", workers: "Workers",
+    level: "Level", value: "Value", created: "Founded", owner: "Owner", none: "Nothing to show.",
+    insideTable: "Companies inside the country", insideTableNote: "Every company in this country, whoever owns it.",
+    note: "A company's country is the country that controls its region, not the owner's choice: a factory in Khartoum owned by an Egyptian sits in Sudan.",
+    snapshot: "Snapshot collected", loading: "The company snapshot has not been published yet.",
+    search: "Search companies",
+  },
+  employmentPage: {
+    title: "Employment",
+    intro: "Who works where: every player with a job in a company, the wage they earn per production point, and whether the owner shares their nationality.",
+    workers: "Players with a job", hiring: "Companies with workers", countryWorkers: "Workers of this country", sameNationality: "Of the same nationality",
+    worker: "Worker", employer: "Owner", company: "Company", place: "Where", wage: "Wage / point", shifts: "Shifts", hired: "Hired",
+    all: "All countries", onlySame: "Same nationality only", pickWorker: "Worker country", pickOwner: "Owner country",
+    none: "Nothing matches these filters.", note: "A job in this game is a production slot in a factory: there are no job titles. The one direction the API gives is company to workers; a player's profile does not say where they work.",
+    snapshot: "Snapshot collected", loading: "The company snapshot has not been published yet.",
+  },
 };
 
 export const statsAr: typeof statsEn = {
@@ -110,6 +131,27 @@ export const statsAr: typeof statsEn = {
     note: "الأسعار بالذهب للوحدة، من السوق العالمي. الفرق هو المسافة بين أرخص عرض بيع وأعلى عرض شراء؛ الفرق السالب معناه إن مفيش حد بيشتري فوق أرخص بائع.",
     snapshot: "السنابشوت متجمّع", loading: "سنابشوت السوق لسه ما اتنشرش.",
     search: "ابحث عن مادة",
+  },
+  citizensPage: {
+    title: "المواطنون وشركاتهم",
+    intro: "اختار دولة وشوف مواطنيها كأصحاب شركات: كام واحد منهم عنده شركة، وكام شركة منهم جوه البلد وكام بره، والباقي فين.",
+    pick: "الدولة", show: "اعرض",
+    citizens: "المواطنون", withCompanies: "مواطنون عندهم شركة", companies: "شركاتهم", inside: "جوه البلد", abroad: "بره البلد",
+    distribution: "شركاتهم فين", company: "الشركة", product: "المنتج", country: "الدولة", region: "الإقليم", workers: "العمال",
+    level: "المستوى", value: "القيمة", created: "التأسيس", owner: "المالك", none: "مفيش حاجة تتعرض.",
+    insideTable: "شركات جوه البلد", insideTableNote: "كل الشركات اللي في البلد دي، مهما كان مالكها.",
+    note: "دولة الشركة هي الدولة اللي بتسيطر على إقليمها، مش اختيار المالك: مصنع في الخرطوم لمالك مصري بيتحسب في السودان.",
+    snapshot: "السنابشوت متجمّع", loading: "سنابشوت الشركات لسه ما اتنشرش.",
+    search: "ابحث عن شركة",
+  },
+  employmentPage: {
+    title: "الوظائف",
+    intro: "مين شغال فين: كل لاعب عنده شغل في شركة، والأجر لكل نقطة إنتاج، وهل صاحب العمل من نفس جنسيته.",
+    workers: "لاعبون عندهم شغل", hiring: "شركات بتشغّل", countryWorkers: "عمال الدولة دي", sameNationality: "من نفس الجنسية",
+    worker: "العامل", employer: "صاحب العمل", company: "الشركة", place: "المكان", wage: "أجر / نقطة", shifts: "ورديات", hired: "التعيين",
+    all: "كل الدول", onlySame: "نفس الجنسية بس", pickWorker: "دولة العامل", pickOwner: "دولة صاحب العمل",
+    none: "مفيش حاجة تطابق التصفية دي.", note: "الشغل في اللعبة دي خانة إنتاج في مصنع: مفيش مسميات وظيفية. الاتجاه الوحيد اللي الـAPI بيديه هو شركة ← عمال؛ بروفايل اللاعب مش بيقول شغال فين.",
+    snapshot: "السنابشوت متجمّع", loading: "سنابشوت الشركات لسه ما اتنشرش.",
   },
 };
 
