@@ -134,7 +134,7 @@ export const en = {
   },
   countryProfile: {
     overview: "Overview", development: "Development", worldShare: "of world development", citizens: "Citizens", activeOf: "active of", regions: "Regions controlled",
-    coreHeld: "Core regions held", treasury: "Treasury", revenueToday: "Tax revenue today", revenueYesterday: "Tax revenue yesterday", developmentHistory: "Development history",
+    coreHeld: "Core regions held", treasury: "Treasury", revenueToday: "Tax revenue today", taxToday: "Tax today", revenueYesterday: "Tax revenue yesterday", developmentHistory: "Development history",
     historyNote: "Daily observations provided by the API.", government: "Government", rulingParty: "Ruling party", policies: "Party policies", effects: "Party effects", resources: "Treasury resources",
     taxes: "Taxes", taxIncome: "Income", taxMarket: "Market", taxSelfWork: "Self work", taxProduction: "Production", taxMax: "Maximum", wars: "Wars", battles: "Battles",
     allianceAndPacts: "Alliance and pacts", pacts: "Defensive pacts", embassies: "Embassies", abroad: "Embassies abroad", hosted: "Embassies hosted", mutual: "Mutual", elections: "Recent elections",
@@ -352,7 +352,7 @@ export const en = {
   alliancesPage: {
     title: "Alliances", intro: "Alliances, their member countries and the development-based bonus they receive.", members: "Members", leader: "Leader", development: "Development", share: "World share",
     damageBonus: "Damage bonus", created: "Created", disbanded: "Disbanded", memberCountries: "Member countries", aggregate: "Combined member statistics", calculatedNote: "Combined totals are calculated by adding the member countries' own figures.",
-    activeWars: "Active wars involving members", noWars: "No active wars involving members.", notFound: "This alliance was not found.", citizens: "Citizens", regions: "Regions", back: "All alliances", laws: "Alliance laws",
+    activeWars: "Active wars involving members", activeWarsHead: "Active wars", noWars: "No active wars involving members.", notFound: "This alliance was not found.", citizens: "Citizens", regions: "Regions", back: "All alliances", laws: "Alliance laws",
     unresolved: "Members not found in the country list", sumNote: "Totals are calculated from the rows shown.", noAlliances: "No alliances returned.",
   },
   pagesUi: {
@@ -669,7 +669,7 @@ export const ar: Messages = {
   },
   countryProfile: {
     overview: "نظرة عامة", development: "التطور", worldShare: "من تطور العالم", citizens: "المواطنون", activeOf: "نشط من", regions: "المناطق تحت السيطرة",
-    coreHeld: "المناطق الأساسية المسيطر عليها", treasury: "الخزينة", revenueToday: "إيراد الضرائب اليوم", revenueYesterday: "إيراد الضرائب أمس", developmentHistory: "سجل التطور",
+    coreHeld: "المناطق الأساسية المسيطر عليها", treasury: "الخزينة", revenueToday: "إيراد الضرائب اليوم", taxToday: "ضرائب اليوم", revenueYesterday: "إيراد الضرائب أمس", developmentHistory: "سجل التطور",
     historyNote: "ملاحظات يومية تقدمها الواجهة.", government: "الحكومة", rulingParty: "الحزب الحاكم", policies: "سياسات الحزب", effects: "تأثيرات الحزب", resources: "موارد الخزينة",
     taxes: "الضرائب", taxIncome: "الدخل", taxMarket: "السوق", taxSelfWork: "العمل الذاتي", taxProduction: "الإنتاج", taxMax: "الحد الأقصى", wars: "الحروب", battles: "المعارك",
     allianceAndPacts: "التحالف والمعاهدات", pacts: "معاهدات الدفاع", embassies: "السفارات", abroad: "سفارات في الخارج", hosted: "سفارات مستضافة", mutual: "متبادلة", elections: "الانتخابات الأخيرة",
@@ -887,7 +887,7 @@ export const ar: Messages = {
   alliancesPage: {
     title: "التحالفات", intro: "التحالفات ودولها الأعضاء ومكافأة الضرر المبنية على التطور.", members: "الأعضاء", leader: "القائد", development: "التطور", share: "حصة العالم",
     damageBonus: "مكافأة الضرر", created: "تأسس", disbanded: "حُلّ", memberCountries: "الدول الأعضاء", aggregate: "إحصاءات الأعضاء مجتمعة", calculatedNote: "المجاميع محسوبة بجمع أرقام الدول الأعضاء.",
-    activeWars: "حروب نشطة تشمل الأعضاء", noWars: "لا توجد حروب نشطة تشمل الأعضاء.", notFound: "لم يُعثر على هذا التحالف.", citizens: "المواطنون", regions: "المناطق", back: "كل التحالفات", laws: "قوانين التحالف",
+    activeWars: "حروب نشطة تشمل الأعضاء", activeWarsHead: "حروب نشطة", noWars: "لا توجد حروب نشطة تشمل الأعضاء.", notFound: "لم يُعثر على هذا التحالف.", citizens: "المواطنون", regions: "المناطق", back: "كل التحالفات", laws: "قوانين التحالف",
     unresolved: "أعضاء غير موجودين في قائمة الدول", sumNote: "المجاميع محسوبة من الصفوف المعروضة.", noAlliances: "لم تُرجع الواجهة أي تحالفات.",
   },
   pagesUi: {

@@ -119,7 +119,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
           { label: m.builds.eco, value: ecoCount, href: `${base}?tab=members&build=eco`, icon: "coins", tone: "eco" },
           { label: m.builds.war, value: warCount, href: `${base}?tab=members&build=war`, icon: "war", tone: "war" },
           { label: m.builds.hybrid, value: hybridCount, href: `${base}?tab=members&build=hybrid`, icon: "shuffle", tone: "hybrid" },
-          { label: u.buffs, value: buffKnown === 0 ? null : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill" },
+          { label: u.buffs, value: buffKnown === 0 ? null : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill", row: 2 },
           { label: u.debuffs, value: buffKnown === 0 ? null : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "pill", row: 2 },
           { label: s.online, value: sum.onlineKnown > 0 ? sum.online : null, tone: sum.online > 0 ? "good" : undefined, row: 2 },
         ]}

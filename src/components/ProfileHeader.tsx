@@ -51,6 +51,8 @@ export function ProfileHeader({
   stack?: boolean;
 }) {
   const shown = (stats ?? []).filter((x) => x.value !== null && x.value !== undefined && x.value !== "");
+  /** The figure rows, in the order the page numbered them: more than one row means the grouping is deliberate. */
+  const rows = [...new Set(shown.map((x) => x.row ?? 1))].sort((a, b) => a - b);
   const hasContext = Boolean((countryId && d) || meta);
   return (
     <header className="phead" data-stack={stack ? "true" : undefined}>
@@ -92,9 +94,9 @@ export function ProfileHeader({
         </div>
 
         {shown.length > 0 ? (
-          <div className="phead-info">
+          <div className="phead-info" data-rows={rows.length > 1 ? "true" : undefined}>
             {infoLabel ? <span className="phead-kicker">{infoLabel}</span> : null}
-            {[...new Set(shown.map((x) => x.row ?? 1))].sort((a, b) => a - b).map((row) => (
+            {rows.map((row) => (
             <div className="phead-stats" aria-label={row === 1 ? statsLabel : undefined} key={`row-${row}`}>
               {shown.filter((x) => (x.row ?? 1) === row).map((x) => {
                 const body = (

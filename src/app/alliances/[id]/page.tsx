@@ -50,10 +50,10 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
           { label: a.development, value: alliance.development == null ? null : nf.format(alliance.development), tone: "sec" },
           { label: a.share, value: alliance.sharePercent == null ? null : `${nf.format(alliance.sharePercent)}%` },
           { label: a.damageBonus, value: alliance.damageBonusPercent == null ? null : `+${nf.format(alliance.damageBonusPercent)}%` },
-          { label: a.memberCountries, value: nf.format(members.length) },
-          { label: m.countriesPage.citizens, value: nf.format(agg.citizens) },
-          { label: a.regions, value: nf.format(agg.regions) },
-          { label: a.activeWars, value: nf.format(agg.activeWars.length), tone: agg.activeWars.length > 0 ? "bad" : undefined },
+          { label: a.members, value: nf.format(members.length) },
+          { label: m.countriesPage.citizens, value: nf.format(agg.citizens), row: 2 },
+          { label: a.regions, value: nf.format(agg.regions), row: 2 },
+          { label: a.activeWarsHead, value: nf.format(agg.activeWars.length), tone: agg.activeWars.length > 0 ? "bad" : undefined, row: 2 },
         ]}
         tabs={<Tabs items={tabs} label={alliance.name} />}
       />
