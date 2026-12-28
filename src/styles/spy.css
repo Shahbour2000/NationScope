@@ -1160,9 +1160,12 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 
 /* ---------- the members table stays a table on a phone ----------
    globals.css turns any .table into a stacked list of labelled cells below 48rem. On this surface that reads as a list
-   of people rather than a table of members, so here the table stays a table: the same header row, the same columns,
-   fitted by one type step and tighter padding. The two least useful columns leave at this width (buff state, country,
-   both still counted in the tiles above), and the figures abbreviate with the exact value on tap. */
+   of people rather than a table of members, so here the table stays a table: the same header row, aligned columns, one
+   row per member, fitted by one type step, tighter padding and abbreviated figures with the exact value on tap.
+   Columns leave whole at this width, lowest priority first, and the order is stated here so it is not a guess:
+   player, weekly damage, build, lifetime damage, last active, buff state, country. Measured at 390, player + build +
+   weekly damage fit exactly in the container; lifetime needs another 60px, so it leaves with the rest. Everything
+   dropped is still on the page (unit totals in the tiles) or one tap away on the player's own page. */
 .spy .table .abbr { display: none; }
 @media (max-width: 48rem) {
   .spy .tablewrap { overflow-x: auto; }
@@ -1171,7 +1174,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .spy .table thead { display: table-header-group; position: static; inline-size: auto; block-size: auto; overflow: visible; clip: auto; }
   .spy .table tbody { display: table-row-group; }
   .spy .table tr { display: table-row; margin: 0; background: transparent; border: 0; border-radius: 0; padding: 0; }
-  .spy .table th { display: table-cell; padding: 0 0.3rem 0.4rem; font-size: 9.5px; letter-spacing: 0.06em; }
+  .spy .table th { display: table-cell; padding: 0 0.3rem 0.4rem; font-size: 9.5px; letter-spacing: 0.06em; white-space: nowrap; }
   .spy .table td { display: table-cell; padding: 0.38rem 0.3rem; text-align: start; border: 0; vertical-align: middle; }
   .spy .table td.num { text-align: end; }
   .spy .table td::before { content: none; display: none; }

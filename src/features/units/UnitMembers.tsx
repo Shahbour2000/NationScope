@@ -81,8 +81,8 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                       {pct !== null ? <span className="dmgbar" aria-hidden="true"><span style={{ inlineSize: `${pct}%` }} /></span> : null}
                     </div>
                   </td>
-                  <td data-label={m.lifetime} className="num">{fmt(r.totalDamage)}</td>
-                  <td data-label={m.lastActive}>
+                  <td data-label={m.lifetime} className="num" data-drop="3">{fmt(r.totalDamage)}</td>
+                  <td data-label={m.lastActive} data-drop="2">
                     <span className="presence">
                       <span className="pdot" data-online={r.online === null ? "unknown" : String(r.online)} aria-hidden="true" />
                       <span className="sr-only">{r.online === null ? m.unknownPresence : r.online ? m.onlineNow : m.offline}</span>
