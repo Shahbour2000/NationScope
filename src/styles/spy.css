@@ -1114,3 +1114,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .lb-topcard[data-rank="1"] .lb-top-val { text-shadow: 0 0 14px rgba(245, 197, 66, 0.7); }
 .lb-topcard[data-rank="2"] .lb-top-val { text-shadow: 0 0 14px rgba(207, 216, 234, 0.6); }
 .lb-topcard[data-rank="3"] .lb-top-val { text-shadow: 0 0 14px rgba(205, 127, 50, 0.6); }
+
+/* One continuous glow around the whole wordmark. A text shadow is cut where the gradient half paints its own box,
+   which left a hard edge beside the first letter; a filter follows the rendered glyphs instead. */
+.spy .hero-title { text-shadow: none; filter: drop-shadow(0 0 22px var(--sec-30)); }
