@@ -68,19 +68,7 @@ export function ProfileHeader({
           {actions}
           {mini && mini.length > 0 ? (
             <span className="phead-minis">
-              {mini.map((b) => b.facts && b.facts.length > 0 ? (
-                <details className="pmini" key={b.title}>
-                  <summary title={b.title}><Icon name={b.icon} size={13} /><b>{b.value}</b></summary>
-                  <div className="pmini-pop">
-                    <span className="pmini-title">{b.title}</span>
-                    <dl>
-                      {b.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
-                    </dl>
-                  </div>
-                </details>
-              ) : (
-                <span className="pmini" key={b.title} title={b.title}><Icon name={b.icon} size={13} /><b>{b.value}</b></span>
-              ))}
+              {mini.map((b) => <span className="pmini" key={b.title} title={b.title}><Icon name={b.icon} size={14} /><b>{b.value}</b></span>)}
             </span>
           ) : null}
         </div>
