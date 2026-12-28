@@ -141,7 +141,8 @@ export const en = {
     coreRegionsTitle: "Core regions", controlledRegions: "Regions under control", occupied: "Occupied", controlledBy: "Controlled by", capitalRegion: "Capital", declaredBy: "Declared by", since: "Since",
     enemyCountry: "Declared enemy", discord: "Discord", openLaws: "Open law proposals", noItems: "Nothing to show.", moreTabs: "More details", noWars: "No wars.", noBattles: "No battles.", winners: "Winners", seats: "seats",
     joined: "Joined", members: "Members", level: "Level", viewAll: "View all", citizensTab: "Citizens",
-    liveBattles: "Live battles", statistics: "Statistics", companies: "Companies", units: "Military units", activeCitizens: "Active citizens",
+    wallOfFame: "Wall of Fame", liveBattles: "Live battles", statistics: "Statistics",
+    records: "Records", bestDay: "Best day", peakCitizens: "Peak active citizens", peakRegions: "Peak regions", topBattles: "Top battles by damage", topUnits: "Top units by damage", noRecords: "The API has not returned enough history for this country yet.", companies: "Companies", units: "Military units", activeCitizens: "Active citizens",
     noLiveBattles: "No battle is live for this country right now.", lastActive: "Last active", homeRegion: "Home region", location: "Location", player: "Player",
   },
   spy: {
@@ -675,7 +676,8 @@ export const ar: Messages = {
     coreRegionsTitle: "المناطق الأساسية", controlledRegions: "المناطق تحت السيطرة", occupied: "محتلة", controlledBy: "تحت سيطرة", capitalRegion: "العاصمة", declaredBy: "أعلنها", since: "منذ",
     enemyCountry: "العدو المعلن", discord: "ديسكورد", openLaws: "مقترحات قوانين مفتوحة", noItems: "لا شيء للعرض.", moreTabs: "مزيد من التفاصيل", noWars: "لا توجد حروب.", noBattles: "لا توجد معارك.", winners: "الفائزون", seats: "مقاعد",
     joined: "انضمت", members: "الأعضاء", level: "المستوى", viewAll: "عرض الكل", citizensTab: "المواطنون",
-    liveBattles: "المعارك الجارية", statistics: "الإحصاءات", companies: "الشركات", units: "الوحدات العسكرية", activeCitizens: "المواطنون النشطون",
+    wallOfFame: "لوحة المشاهير", liveBattles: "المعارك الجارية", statistics: "الإحصاءات",
+    records: "الأرقام القياسية", bestDay: "أفضل يوم", peakCitizens: "أعلى عدد مواطنين نشطين", peakRegions: "أعلى عدد مناطق", topBattles: "أقوى المعارك بالضرر", topUnits: "أقوى الوحدات بالضرر", noRecords: "لم تُرجع الواجهة تاريخًا كافيًا لهذه الدولة بعد.", companies: "الشركات", units: "الوحدات العسكرية", activeCitizens: "المواطنون النشطون",
     noLiveBattles: "لا توجد معركة جارية لهذه الدولة الآن.", lastActive: "آخر نشاط", homeRegion: "المنطقة الأصلية", location: "الموقع", player: "اللاعب",
   },
   spy: {

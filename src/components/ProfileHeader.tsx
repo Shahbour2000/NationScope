@@ -34,8 +34,8 @@ export function ProfileHeader({ crumbs, kicker, countryId, meta, image, imageFla
   owner?: ReactNode;
   mini?: HeadMini[];
   actions?: ReactNode;
-  infoLabel: string;
-  stats: HeadStat[];
+  infoLabel?: string;
+  stats?: HeadStat[];
   tabs?: ReactNode;
   d: Display;
 }) {
@@ -77,8 +77,8 @@ export function ProfileHeader({ crumbs, kicker, countryId, meta, image, imageFla
           {owner ? <div className="phead-owner">{owner}</div> : null}
         </div>
 
-        <div className="phead-info">
-          <span className="phead-kicker">{infoLabel}</span>
+        {stats && stats.length > 0 ? <div className="phead-info">
+          {infoLabel ? <span className="phead-kicker">{infoLabel}</span> : null}
           <div className="phead-stats">
             {stats.map((x) => {
               const body = <><b>{x.value}</b><span>{x.icon ? <Icon name={x.icon} size={11} /> : null}{x.label}</span></>;
@@ -87,7 +87,7 @@ export function ProfileHeader({ crumbs, kicker, countryId, meta, image, imageFla
                 : <span className="phead-stat" key={x.label} data-tone={x.tone}>{body}</span>;
             })}
           </div>
-        </div>
+        </div> : null}
       </div>
 
       {tabs ? <div className="phead-tabs">{tabs}</div> : null}
