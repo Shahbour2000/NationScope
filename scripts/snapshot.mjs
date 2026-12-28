@@ -325,13 +325,14 @@ async function partMarket() {
 
 async function partCompanies() {
   console.log("companies: every company and who works in it");
-  const first = await api("/companies?limit=100&page=1", "companies_1");
-  const total = num(first?.total) ?? num(first?.count) ?? null;
+  const first = await api("/companies?limit=100&offset=0", "companies_1");
+  const total = num(first?.total) ?? null;
   const pages = total ? Math.ceil(total / 100) : 22;
   const companies = [...list(first, "companies")];
   for (let page = 2; page <= pages; page++) {
     if (overBudget()) { console.log(`  stopped at page ${page - 1}/${pages}. Run the same command again.`); return false; }
-    companies.push(...list(await api(`/companies?limit=100&page=${page}`, `companies_${page}`), "companies"));
+    const offset = (page - 1) * 100;
+    companies.push(...list(await api(`/companies?limit=100&offset=${offset}`, `companies_${page}`), "companies"));
   }
   const details = {};
   const missing = [];
