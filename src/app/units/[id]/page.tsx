@@ -57,7 +57,7 @@ export default async function UnitProfilePage({ params }: { params: Promise<{ id
   const load = loadBuilds(unit.members.map((x) => x.id), { maxFetch: 30 });
   const ranked = [...unit.members].filter((x) => x.weeklyDamage !== null).sort((a, b) => (BigInt(b.weeklyDamage!) > BigInt(a.weeklyDamage!) ? 1 : -1));
   const top = ranked.slice(0, 5);
-  const topMax = ranked.length ? Number(ranked[0].weeklyDamage) : 0;
+  const topMax = Number(ranked[0]?.weeklyDamage ?? 0);
   const weekTotal = ranked.reduce((a, x) => a + Number(x.weeklyDamage), 0);
   const avgMember = ranked.length ? Math.round(weekTotal / ranked.length) : null;
   const withDamage = ranked.filter((x) => Number(x.weeklyDamage) > 0).length;

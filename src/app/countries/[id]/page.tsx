@@ -57,8 +57,8 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const battles = parseRows(summary.battles, battleSchema).rows;
   const full = (p.developmentHistory ?? []).map((h) => ({ label: h.dayKey, value: h.development, citizens: h.activeCitizens ?? null, regions: h.regionCount ?? null }));
   const hist = full.slice(-range);
-  const devNow = p.development ?? (full.length ? full[full.length - 1].value : null);
-  const devStart = hist.length ? hist[0].value : null;
+  const devNow = p.development ?? (full.at(-1)?.value ?? null);
+  const devStart = hist[0]?.value ?? null;
   const devDelta = devNow != null && devStart != null ? devNow - devStart : null;
   const devPct = devDelta != null && devStart ? (devDelta / devStart) * 100 : null;
   const devPeak = hist.length ? Math.max(...hist.map((h) => h.value)) : null;
@@ -71,7 +71,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const regionDev = controlled.filter((r) => r.development != null);
   const avgRegionDev = regionDev.length ? Math.round(regionDev.reduce((a, r) => a + (r.development ?? 0), 0) / regionDev.length) : null;
   const resources = Object.entries(p.treasury?.resources ?? {}).sort((a, b) => b[1] - a[1]);
-  const resourceMax = resources.length ? resources[0][1] : 0;
+  const resourceMax = resources[0]?.[1] ?? 0;
   const activeWars = (p.wars ?? []).filter((w) => warDurationMs({ declaredAt: w.declaredAt, endedAt: null }, now) !== null).length;
   const wonBattles = battles.filter((b) => b.winner === p.id).length;
   const lostBattles = battles.filter((b) => b.winner && b.winner !== p.id).length;
