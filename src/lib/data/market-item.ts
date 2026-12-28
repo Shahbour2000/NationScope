@@ -24,6 +24,7 @@ export async function getItemTrades(item: string, limit = 50) {
  * revalidate so a cold miss costs one request per item per few hours rather than one per visit.
  */
 export async function getItemHistoryLong(item: string, hours = 720) {
-  const { data, meta } = await getApiClient().get(endpoints.marketHistory(item, { hours }), { schema: anyJson, query: endpoints.marketHistory(item, { hours }).query, ttlMs: 6 * 60 * 60 * 1000 });
+  const e = endpoints.marketHistory(item, { hours });
+  const { data, meta } = await getApiClient().get(e.path, { schema: anyJson, query: e.query, ttlMs: 6 * 60 * 60 * 1000 });
   return { history: readHistory(data), meta };
 }
