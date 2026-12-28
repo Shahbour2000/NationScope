@@ -28,10 +28,12 @@ const tournamentSchema = z.object({
   winnerId: z.string().nullish(), runnerUpId: z.string().nullish(), seed: num, result: z.string().nullish(),
 }).passthrough();
 
+const downgradeSchema = z.object({ level: num, steelRefund: num, blocked: z.string().nullish() }).passthrough();
 const upgradeSchema = z.object({
-  level: num, maxLevel: num,
+  level: num, maxLevel: num, maintenanceCost: intStr.nullish(),
   stats: z.object({ attackBonus: num, members: num }).passthrough().nullish(),
   next: z.object({ level: num, steelCost: num, stats: z.object({ attackBonus: num, members: num }).passthrough().nullish() }).passthrough().nullish(),
+  downgrade: downgradeSchema.nullish(),
 }).passthrough();
 
 const detailSchema = z.object({
@@ -62,6 +64,13 @@ export interface UnitProfile {
   hq: { level: number | null; max: number | null; attackBonus: number | null; nextAttackBonus: number | null };
   dorm: { level: number | null; max: number | null; capacity: number | null; nextCapacity: number | null };
   stats: { totalDamage: string | null; weeklyDamage: string | null; tournamentWins: number | null } | null;
+  /** Upgrade economics: what each building costs to maintain and what a downgrade returns. */
+  upgrades: {
+    hqMaintenance: string | null; dormMaintenance: string | null;
+    hqDowngrade: { level: number | null; steelRefund: number | null; blocked: string | null } | null;
+    dormDowngrade: { level: number | null; steelRefund: number | null; blocked: string | null } | null;
+  };
+  currency: string | null; revision: number | null;
   /** Operational facts the API reports alongside the roster. */
   operations: {
     applications: number | null; healthPerHelp: number | null; helpCooldownHours: number | null;
@@ -102,6 +111,12 @@ export function parseUnitDetail(raw: unknown, origin: string): UnitProfile | nul
     hq: { level: v.hqLevel ?? hq?.level ?? null, max: hq?.maxLevel ?? null, attackBonus: v.hqAttackBonus ?? hq?.stats?.attackBonus ?? null, nextAttackBonus: hq?.next?.stats?.attackBonus ?? null },
     dorm: { level: v.dormLevel ?? dorm?.level ?? null, max: dorm?.maxLevel ?? null, capacity: v.capacity ?? dorm?.stats?.members ?? null, nextCapacity: dorm?.next?.stats?.members ?? null },
     stats: v.stats ? { totalDamage: v.stats.totalDamage ?? null, weeklyDamage: v.stats.weeklyDamage ?? null, tournamentWins: v.stats.tournamentWins ?? null } : null,
+    upgrades: {
+      hqMaintenance: hq?.maintenanceCost ?? null, dormMaintenance: dorm?.maintenanceCost ?? null,
+      hqDowngrade: hq?.downgrade ? { level: hq.downgrade.level ?? null, steelRefund: hq.downgrade.steelRefund ?? null, blocked: hq.downgrade.blocked ?? null } : null,
+      dormDowngrade: dorm?.downgrade ? { level: dorm.downgrade.level ?? null, steelRefund: dorm.downgrade.steelRefund ?? null, blocked: dorm.downgrade.blocked ?? null } : null,
+    },
+    currency: v.currency ?? null, revision: v.revision ?? null,
     operations: {
       applications: Array.isArray(v.applications) ? v.applications.length : null,
       healthPerHelp: v.healthPerHelp ?? null, helpCooldownHours: v.helpCooldownHours ?? null,

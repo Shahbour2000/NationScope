@@ -103,7 +103,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
               const inner = (
                 <>
                   <span className="lb-top-head">
-                    <span className="lb-crown" data-rank={x.rank} aria-hidden="true"><Icon name={x.rank === 1 ? "crown" : x.rank === 2 ? "medal" : "award"} size={15} /></span>
+                    <span className="lb-crown" data-rank={x.rank}>{x.rank}</span>
                     <SubjectMark x={x} size={44} />
                     <span className="lb-top-name" dir="auto" title={x.name}>{x.name}</span>
                   </span>

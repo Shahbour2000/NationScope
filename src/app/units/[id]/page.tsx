@@ -162,26 +162,35 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                   <div><dt>{s.avgPerMember}</dt><dd>{avgMember == null ? "—" : nf.format(avgMember)}</dd></div>
                   <div><dt>{s.active}</dt><dd>{withDamage} / {sum.count}</dd></div>
                   <div><dt>{u.lifetime}</dt><dd>{totalDamage !== null ? compact.format(Number(totalDamage)) : "—"}</dd></div>
+                  <div><dt>{u.tournaments}</dt><dd>{unit.tournaments.length}{tournamentWins !== null ? <> · {tournamentWins} {u.wins}</> : null}</dd></div>
                 </dl>
               </section>
 
-              {/* Damage by day -> our weekly damage split across the top members. */}
+              {/* Damage by day -> weekly damage per member, as a table. */}
               <section className="scard" aria-label={u.topWeekly}>
                 <h2 className="scard-h"><span>{u.topWeekly}</span><small>{top.length} / {sum.count}</small></h2>
                 {top.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
-                  <ul className="barlist">
-                    {top.map((x) => (
-                      <li key={x.id}>
-                        <span className="bl-name">
-                          <RemoteImage src={x.avatar} size={22} round fallback={<span className="img-fallback" style={{ inlineSize: 22, blockSize: 22 }}>{x.name.slice(0, 2).toUpperCase()}</span>} />
-                          <Link href={`/players/${encodeURIComponent(x.id)}`} title={x.name} dir="auto">{x.name}</Link>
-                          {x.countryId ? <Flag id={x.countryId} d={d} /> : null}
-                        </span>
-                        <span className="bl-bar" aria-hidden="true"><i style={{ inlineSize: `${pctOf(Number(x.weeklyDamage ?? 0), topMax)}%` }} /></span>
-                        <b className="bl-val">{x.weeklyDamage ? compact.format(Number(x.weeklyDamage)) : "—"}<small>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</small></b>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="table-scroll">
+                    <table className="dtable">
+                      <thead><tr><th>{u.rank}</th><th>{u.player}</th><th className="num">{s.weekly}</th><th className="num">{s.lifetime}</th></tr></thead>
+                      <tbody>
+                        {top.map((x, i) => (
+                          <tr key={x.id}>
+                            <td className="rank" data-rank={i + 1}>{i + 1}</td>
+                            <td>
+                              <span className="who">
+                                <RemoteImage src={x.avatar} size={26} round fallback={<span className="img-fallback">{x.name.slice(0, 2).toUpperCase()}</span>} />
+                                <Link href={`/players/${encodeURIComponent(x.id)}`} title={x.name} dir="auto">{x.name}</Link>
+                                {x.countryId ? <Flag id={x.countryId} d={d} /> : null}
+                              </span>
+                            </td>
+                            <td className="num"><b>{x.weeklyDamage ? compact.format(Number(x.weeklyDamage)) : "—"}</b></td>
+                            <td className="num" style={{ color: "var(--dim)" }}>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
                 <p className="hint">{u.calc}</p>
               </section>
@@ -214,71 +223,87 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                 </div>
               </section>
 
-              {/* Today's targets -> members by country. */}
+              {/* Today's targets -> members by country, as a table. */}
               <section className="scard" aria-label={u.byCountry}>
                 <h2 className="scard-h"><span>{u.byCountry}</span><small>{byCountry.size}</small></h2>
                 {countries.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
-                  <ul className="barlist">
-                    {countries.map(([cid, n]) => (
-                      <li key={cid}>
-                        <span className="bl-name"><CountryBadge id={cid} d={d} /></span>
-                        <span className="bl-bar" aria-hidden="true"><i style={{ inlineSize: `${pctOf(n, sum.count)}%` }} /></span>
-                        <b className="bl-val">{n}<small>/ {sum.count}</small></b>
-                      </li>
-                    ))}
-                  </ul>
+                  <table className="dtable">
+                    <thead><tr><th>{u.rank}</th><th>{u.country}</th><th className="num">{u.members}</th><th className="num">{u.share}</th></tr></thead>
+                    <tbody>
+                      {countries.map(([cid, n], i) => (
+                        <tr key={cid}>
+                          <td className="rank" data-rank={i + 1}>{i + 1}</td>
+                          <td><CountryBadge id={cid} d={d} /></td>
+                          <td className="num"><b>{n}</b></td>
+                          <td className="num">{Math.round((n / Math.max(1, sum.count)) * 100)}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 )}
               </section>
             </div>
           </div>
 
           <div className="scols" data-2 style={{ marginBlockStart: "1.1rem" }}>
-            {/* Pill activity -> headquarters and dormitories with their progress. */}
+            {/* Pill activity -> headquarters and dormitories with their progress and their economics. */}
             <section className="scard">
-              <h2 className="scard-h"><span><Icon name="shield" size={14} />{u.hq}</span><small>{u.level} {unit.hq.level ?? "—"}{unit.hq.max !== null ? ` / ${unit.hq.max}` : ""}</small></h2>
+              <h2 className="scard-h"><span><Icon name="landmark" size={14} />{u.hq}</span><small>{u.level} {unit.hq.level ?? "—"}{unit.hq.max !== null ? ` / ${unit.hq.max}` : ""}</small></h2>
               {hqPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${hqPct}%` }} /></span> : null}
               <dl className="kvg" style={{ marginBlockStart: "0.6rem" }}>
                 {unit.hq.attackBonus !== null ? <div><dt>{u.attackBonus}</dt><dd>{unit.hq.attackBonus}</dd></div> : null}
                 {unit.hq.nextAttackBonus !== null ? <div><dt>{u.nextLevel}</dt><dd>{unit.hq.nextAttackBonus}</dd></div> : null}
+                {unit.upgrades.hqMaintenance !== null ? <div><dt>{u.maintenance}</dt><dd><Money value={unit.upgrades.hqMaintenance} d={d} /></dd></div> : null}
+                {unit.upgrades.hqDowngrade ? <div><dt>{u.downgrade}</dt><dd>{u.level} {unit.upgrades.hqDowngrade.level ?? "—"}{unit.upgrades.hqDowngrade.steelRefund !== null ? <> · {nf.format(unit.upgrades.hqDowngrade.steelRefund)} {u.steel}</> : null}{unit.upgrades.hqDowngrade.blocked ? <> · {u.blocked}: {humanizeCode(unit.upgrades.hqDowngrade.blocked)}</> : null}</dd></div> : null}
+                {unit.operations.hqStatus ? <div><dt>{s.status}</dt><dd>{humanizeCode(unit.operations.hqStatus)}</dd></div> : null}
               </dl>
-              <h2 className="scard-h" style={{ marginBlockStart: "1rem" }}><span><Icon name="unit" size={14} />{u.dorm}</span><small>{u.level} {unit.dorm.level ?? "—"}{unit.dorm.max !== null ? ` / ${unit.dorm.max}` : ""}</small></h2>
+              <h2 className="scard-h" style={{ marginBlockStart: "1rem" }}><span><Icon name="home" size={14} />{u.dorm}</span><small>{u.level} {unit.dorm.level ?? "—"}{unit.dorm.max !== null ? ` / ${unit.dorm.max}` : ""}</small></h2>
               {dormPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${dormPct}%` }} /></span> : null}
               <dl className="kvg" style={{ marginBlockStart: "0.6rem" }}>
                 <div><dt>{u.capacity}</dt><dd>{unit.dorm.capacity ?? unit.capacity ?? "—"}</dd></div>
                 {unit.dorm.nextCapacity !== null ? <div><dt>{u.nextLevel}</dt><dd>{unit.dorm.nextCapacity}</dd></div> : null}
+                {unit.upgrades.dormMaintenance !== null ? <div><dt>{u.maintenance}</dt><dd><Money value={unit.upgrades.dormMaintenance} d={d} /></dd></div> : null}
+                {unit.upgrades.dormDowngrade ? <div><dt>{u.downgrade}</dt><dd>{u.level} {unit.upgrades.dormDowngrade.level ?? "—"}{unit.upgrades.dormDowngrade.steelRefund !== null ? <> · {nf.format(unit.upgrades.dormDowngrade.steelRefund)} {u.steel}</> : null}{unit.upgrades.dormDowngrade.blocked ? <> · {u.blocked}: {humanizeCode(unit.upgrades.dormDowngrade.blocked)}</> : null}</dd></div> : null}
               </dl>
             </section>
 
-            {/* Mercenary contracts -> our tournaments. */}
+            {/* Mercenary contracts -> our tournaments, as a table. */}
             <section className="scard">
               <h2 className="scard-h"><span><Icon name="trophy" size={14} />{u.tournaments}</span><small>{unit.tournaments.length}</small></h2>
               {unit.tournaments.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
-                <ul className="slist">
-                  {unit.tournaments.map((t) => (
-                    <li key={t.id}>
-                      <span dir="auto">{t.name ?? u.tournament}</span>
-                      <span style={{ display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
-                        {t.won ? <span className="spill" data-tone="good">{u.winner}</span> : t.runnerUp ? <span className="spill">{u.runnerUp}</span> : t.result ? <span className="spill">{t.result}</span> : null}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="table-scroll">
+                  <table className="dtable">
+                    <thead><tr><th>{u.tournament}</th><th>{u.starts}</th><th className="num">{u.result}</th></tr></thead>
+                    <tbody>
+                      {unit.tournaments.map((t) => (
+                        <tr key={t.id}>
+                          <td dir="auto">{t.name ?? u.tournament}{t.seed !== null ? <span className="hint" style={{ marginInlineStart: "0.4rem" }}>#{t.seed}</span> : null}</td>
+                          <td>{t.startsAt ? new Date(t.startsAt).toLocaleDateString(d.nl) : "—"}</td>
+                          <td className="num">{t.won ? <b style={{ color: "var(--good)" }}>{u.winner}</b> : t.runnerUp ? <b>{u.runnerUp}</b> : t.result ? humanizeCode(t.result) : "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </section>
           </div>
 
           <section className="scard" style={{ marginBlockStart: "1.1rem" }}>
-            <h2 className="scard-h"><span><Icon name="contract" size={14} />{u.details}</span></h2>
+            <h2 className="scard-h"><span><Icon name="contract" size={14} />{u.details}</span><small>{unit.members.length}</small></h2>
             <dl className="kvg">
               {unit.createdAt ? <div><dt>{s.joined}</dt><dd>{new Date(unit.createdAt).toLocaleDateString(d.nl)}</dd></div> : null}
-              <div><dt>{u.hq}</dt><dd>{unit.hq.level ?? "—"}{unit.operations.hqStatus ? ` · ${humanizeCode(unit.operations.hqStatus)}` : ""}</dd></div>
-              <div><dt>{u.dorm}</dt><dd>{unit.dorm.level ?? "—"}</dd></div>
+              <div><dt>{u.hq}</dt><dd>{unit.hq.level ?? "—"}{unit.hq.max !== null ? ` / ${unit.hq.max}` : ""}{unit.operations.hqStatus ? ` · ${humanizeCode(unit.operations.hqStatus)}` : ""}</dd></div>
+              <div><dt>{u.dorm}</dt><dd>{unit.dorm.level ?? "—"}{unit.dorm.max !== null ? ` / ${unit.dorm.max}` : ""}</dd></div>
               {unit.operations.applications !== null ? <div><dt>{u.applications}</dt><dd>{nf.format(unit.operations.applications)}</dd></div> : null}
               {unit.operations.healthPerHelp !== null ? <div><dt>{u.healthPerHelp}</dt><dd>{nf.format(unit.operations.healthPerHelp)}</dd></div> : null}
               {unit.operations.helpCooldownHours !== null ? <div><dt>{u.helpCooldown}</dt><dd>{u.hours.replace("{n}", nf.format(unit.operations.helpCooldownHours))}</dd></div> : null}
               {unit.operations.moveCost !== null ? <div><dt>{u.moveCost}</dt><dd><Money value={unit.operations.moveCost} d={d} /></dd></div> : null}
               {unit.operations.nationalityChangeAt ? <div><dt>{u.nationalityChange}</dt><dd>{new Date(unit.operations.nationalityChangeAt).toLocaleDateString(d.nl)}</dd></div> : null}
-              {unit.operations.refund ? <div><dt>{u.dissolution}</dt><dd>{unit.operations.refund.percent !== null ? `${nf.format(unit.operations.refund.percent)}%` : "—"}{unit.operations.refund.money !== null ? <> · <Money value={unit.operations.refund.money} d={d} /></> : null}</dd></div> : null}
+              {unit.operations.refund ? <div><dt>{u.dissolution}</dt><dd>{unit.operations.refund.percent !== null ? `${nf.format(unit.operations.refund.percent)}%` : "—"}{unit.operations.refund.money !== null ? <> · <Money value={unit.operations.refund.money} d={d} /></> : null}{unit.operations.refund.steel !== null ? <> · {nf.format(unit.operations.refund.steel)} {u.steel}</> : null}</dd></div> : null}
+              {unit.currency ? <div><dt>{u.currency}</dt><dd>{humanizeCode(unit.currency)}</dd></div> : null}
+              {unit.revision !== null ? <div><dt>{u.revision}</dt><dd>{nf.format(unit.revision)}</dd></div> : null}
+              {unit.skippedMembers > 0 ? <div><dt>{u.members}</dt><dd>{nf.format(unit.skippedMembers)} {u.notProvided}</dd></div> : null}
               {unit.description ? <div><dt>{u.overview}</dt><dd style={{ textAlign: "start", fontWeight: 400, color: "var(--dim)" }} dir="auto">{unit.description}</dd></div> : null}
             </dl>
           </section>
