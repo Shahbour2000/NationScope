@@ -993,20 +993,62 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .spy .btn-discord, .spy a.btn-discord, .spy .phead .btn-discord { color: #fff; }
 .spy .btn-discord:hover, .spy a.btn-discord:hover { color: #fff; background: #4752c4; }
 
-/* Live battle cards: two sides with their flags and points, then the state, region, round, score and next tick. */
-.battlecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 0.75rem; }
-.battlecard { display: grid; gap: 0.55rem; padding: 0.7rem 0.8rem; background: rgba(255, 255, 255, 0.022); color: inherit; text-decoration: none; }
-.battlecard:hover { background: rgba(255, 255, 255, 0.04); text-decoration: none; }
-.bc-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.5rem; }
-.bc-side { display: inline-flex; align-items: center; gap: 0.45rem; min-inline-size: 0; }
-.bc-side:last-child { justify-content: flex-end; text-align: end; }
-.bc-side .cflag, .bc-side .cflag-img { inline-size: 1.5rem; block-size: 1.1rem; border-radius: 2px; flex: none; }
-.bc-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bc-pts { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; color: #fff; }
-.bc-vs { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim-2); }
-.bc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; font-size: 12px; color: var(--dim); }
-.bc-meta .spill { margin: 0; }
-.bc-score b { color: var(--ink-2); font-family: var(--font-num); }
+/* A live battle card: the attacker on the left, the score and the round in the middle, the defender on the right,
+   and a quiet strip under it carrying the ground and the next update. One card per battle, nothing overlapping. */
+/* One quiet line under a section heading: what the block shows, in a sentence. */
+.sec-note { margin: -0.15rem 0 0.7rem; font-size: 12.5px; line-height: 1.5; color: var(--dim); max-inline-size: 62rem; }
+.battlecards { display: grid; gap: 0.7rem; }
+.battlecard { display: block; background: rgba(255, 255, 255, 0.02); color: inherit; text-decoration: none; }
+.battlecard:hover { background: rgba(255, 255, 255, 0.035); text-decoration: none; }
+.bc-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; padding: 0.85rem 0.9rem 0.75rem; }
+.bc-side { display: grid; gap: 0.25rem; min-inline-size: 0; }
+.bc-side-r { justify-items: end; text-align: end; }
+.bc-top { display: inline-flex; align-items: center; gap: 0.5rem; min-inline-size: 0; }
+.bc-side-r .bc-top { flex-direction: row-reverse; }
+.bc-top .cflag, .bc-top .cflag-img { inline-size: 1.6rem; block-size: 1.15rem; border-radius: 2px; flex: none; }
+.bc-country { font-size: 17px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-sub { display: inline-flex; align-items: baseline; gap: 0.45rem; font-size: 12px; color: var(--dim); }
+.bc-role { color: var(--dim-2); }
+.bc-dmg b { color: var(--ink-2); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.bc-centre { display: grid; justify-items: center; gap: 0.1rem; text-align: center; min-inline-size: 6.5rem; }
+.bc-state { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim-2); }
+.bc-state[data-live="true"] { color: var(--good); }
+.bc-dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; }
+.bc-score { display: inline-flex; align-items: center; gap: 0.45rem; }
+.bc-score b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 23px; font-weight: 600; line-height: 1.2; color: #fff; }
+.bc-score .icon { color: var(--dim-2); }
+.bc-line { font-size: 12px; color: var(--dim); }
+.bc-place { font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-inline-size: 100%; }
+.bc-more { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--dim-2); }
+.bc-more-t { writing-mode: vertical-rl; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
+.bc-head { display: inline-flex; align-items: baseline; gap: 0.5rem; }
+.bc-dash { color: var(--dim-2); }
+/* The strip under a card is the round's progress: each side advances from its own end toward the middle, up to the
+   round's cap. The side that reaches the cap first takes the round. */
+.bc-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.9rem; padding: 0.5rem 0.9rem; font-size: 12px; color: var(--dim); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.bc-progress { display: inline-flex; align-items: center; gap: 0.45rem; min-inline-size: 0; flex: 1; }
+.bc-track { display: flex; flex: 1; min-inline-size: 4rem; max-inline-size: 22rem; block-size: 6px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.bc-half { display: flex; inline-size: 50%; block-size: 100%; }
+.bc-half[data-side="attacker"] { justify-content: flex-start; background: rgba(255, 90, 110, 0.1); }
+.bc-half[data-side="defender"] { justify-content: flex-end; background: rgba(25, 200, 255, 0.1); }
+.bc-half > i { display: block; block-size: 100%; }
+.bc-half[data-side="attacker"] > i { background: var(--build-war); }
+.bc-half[data-side="defender"] > i { background: var(--sec); }
+.bc-fillnum { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; }
+.bc-fillnum[data-side="attacker"] { color: var(--build-war); }
+.bc-fillnum[data-side="defender"] { color: var(--sec); }
+.bc-cap { font-size: 11px; color: var(--dim-2); }
+.bc-nocap { font-size: 12px; color: var(--dim-2); }
+.bc-tick { color: var(--dim); }
+@media (max-width: 40rem) {
+  .bc-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.55rem 0.75rem; }
+  .bc-side { grid-column: 1; grid-row: 1; }
+  .bc-side-r { grid-column: 2; grid-row: 1; }
+  .bc-centre { grid-column: 1 / -1; grid-row: 2; justify-items: start; text-align: start; min-inline-size: 0; }
+  .bc-more { display: none; }
+  .bc-foot { display: grid; gap: 0.35rem; }
+  .bc-track { max-inline-size: none; }
+}
 
 /* Stacked variant: the reference player profile keeps everything in one column - image, name, then the figures
    listed under each other with the value first and its label beside it. */

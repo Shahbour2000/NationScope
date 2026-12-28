@@ -15,7 +15,8 @@ import { flagSrc } from "@/lib/flags";
 import { countryTabs } from "@/features/countries/tabs";
 import { warDurationMs } from "@/features/economy/analytics";
 import { CountryBadge, Dt, Flag, ItemChip, Money, PlayerChip, RegionLink, Source, StatusBadge } from "@/features/entities/entities";
-import { countryName, term } from "@/features/entities/display";
+import { countryName, regionName, term } from "@/features/entities/display";
+import { getBattleRules } from "@/lib/data/world";
 import { getDisplay } from "@/features/entities/display.server";
 import { getLocale, getMessages } from "@/i18n";
 import { getCountryCounts, getCountrySummary } from "@/lib/data/world";
@@ -47,6 +48,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const d = await getDisplay({ regionNames });
   const c = m.countryProfile;
   const nf = new Intl.NumberFormat(d.nl);
+  const compact = new Intl.NumberFormat(d.nl, { notation: "compact", maximumFractionDigits: 1 });
   const now = Date.now();
 
   const coreRegions = p.coreRegions ?? [];
@@ -77,6 +79,8 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const lostBattles = battles.filter((b) => b.winner && b.winner !== p.id).length;
   const liveBattles = battles.filter((b) => b.status === "active").length;
   const live = battles.filter((b) => b.status === "active");
+  // The round's cap: the game rule the battle page already prints. Read once, and never invented when it is missing.
+  const rules = live.length > 0 ? await getBattleRules().catch(() => ({ roundsToWin: null, pointsToWinRound: null })) : { roundsToWin: null, pointsToWinRound: null };
 
   const base = `/countries/${encodeURIComponent(id)}`;
   const counts = await getCountryCounts(id);
@@ -118,34 +122,87 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         tabs={<Tabs items={tabs} label={p.name} />}
       />
 
-      {/* Live battles: what this country is fighting right now. */}
+      {/* Live battles: what this country is fighting right now, one card per battle. */}
       <section className="scard" aria-label={c.liveBattles}>
         <h2 className="scard-h"><span><Icon name="battle" size={14} />{c.liveBattles}</span><small>{liveBattles} / {battles.length}</small></h2>
+        <p className="sec-note">{c.battlesNote}</p>
         {live.length === 0 ? <p className="empty-mini">{c.noLiveBattles}</p> : (
           <div className="battlecards">
             {live.map((b) => {
-              const score = b.round?.attackerPoints != null ? `${b.round.attackerPoints} - ${b.round.defenderPoints ?? 0}` : null;
+              const aDmg = b.round?.attackerDamage ?? null;
+              const dDmg = b.round?.defenderDamage ?? null;
+              const aPts = b.round?.attackerPoints ?? null;
+              const dPts = b.round?.defenderPoints ?? null;
+              // The round's progress belongs to whoever is ahead; the cap is the game rule, never a guess.
+              // Both sides advance from their own end of the strip toward the middle, up to the round's cap; whoever
+              // reaches it first takes the round.
+              const cap = rules.pointsToWinRound;
+              const share = (pts: number | null) => (cap !== null && cap > 0 && pts !== null ? Math.min(100, Math.round((pts / cap) * 100)) : 0);
+              const aPct = share(aPts);
+              const dPct = share(dPts);
               return (
                 <Link className="battlecard" key={b.id} href={`/battles/${encodeURIComponent(b.id)}`}>
-                  <div className="bc-sides">
-                    <span className="bc-side">
-                      {b.attackerCountryId ? <Flag id={b.attackerCountryId} d={d} /> : null}
-                      <span className="bc-name" dir="auto">{b.attackerCountryId ? countryName(b.attackerCountryId, d.dir) : "—"}</span>
-                      {b.round?.attackerPoints != null ? <b className="bc-pts">{b.round.attackerPoints}</b> : null}
-                    </span>
-                    <span className="bc-vs">{m.warsPage.versus}</span>
-                    <span className="bc-side">
-                      {b.defenderCountryId ? <Flag id={b.defenderCountryId} d={d} /> : null}
-                      <span className="bc-name" dir="auto">{b.defenderCountryId ? countryName(b.defenderCountryId, d.dir) : "—"}</span>
-                      {b.round?.defenderPoints != null ? <b className="bc-pts">{b.round.defenderPoints}</b> : null}
+                  <div className="bc-main">
+                    <div className="bc-side">
+                      <span className="bc-top">
+                        {b.attackerCountryId ? <Flag id={b.attackerCountryId} d={d} /> : null}
+                        <b className="bc-country" dir="auto">{b.attackerCountryId ? countryName(b.attackerCountryId, d.dir) : "—"}</b>
+                      </span>
+                      <span className="bc-sub">
+                        <span className="bc-role">{m.battlePage.attacker}</span>
+                        {aDmg ? <span className="bc-dmg"><b>{compact.format(Number(aDmg))}</b> {c.dmg}</span> : null}
+                      </span>
+                    </div>
+
+                    <div className="bc-centre">
+                      <span className="bc-head">
+                        <span className="bc-state" data-live={b.status === "active" ? "true" : undefined}>
+                          {b.status === "active" ? <i className="bc-dot" aria-hidden="true" /> : null}{s.live}
+                        </span>
+                        <span className="bc-line">{m.battlePage.round} {b.round?.number ?? b.currentRound ?? "—"}</span>
+                      </span>
+                      <span className="bc-score">
+                        <Icon name="war" size={14} />
+                        <b>{aPts ?? "—"}</b>
+                        <span className="bc-dash" aria-hidden="true">·</span>
+                        <b>{dPts ?? "—"}</b>
+                        <Icon name="shield" size={14} />
+                      </span>
+                      {b.regionId ? <span className="bc-place">{regionName(b.regionId, d.dir)}</span> : null}
+                    </div>
+
+                    <div className="bc-side bc-side-r">
+                      <span className="bc-top">
+                        {b.defenderCountryId ? <Flag id={b.defenderCountryId} d={d} /> : null}
+                        <b className="bc-country" dir="auto">{b.defenderCountryId ? countryName(b.defenderCountryId, d.dir) : "—"}</b>
+                      </span>
+                      <span className="bc-sub">
+                        <span className="bc-role">{m.battlePage.defender}</span>
+                        {dDmg ? <span className="bc-dmg"><b>{compact.format(Number(dDmg))}</b> {c.dmg}</span> : null}
+                      </span>
+                    </div>
+
+                    <span className="bc-more" aria-hidden="true">
+                      <Icon name="chevronr" size={16} />
+                      <span className="bc-more-t">{m.ui.details}</span>
                     </span>
                   </div>
-                  <div className="bc-meta">
-                    <span className="spill" data-tone="bad">{s.live}</span>
-                    {b.regionId ? <RegionLink id={b.regionId} d={d} /> : null}
-                    <span>{m.battlePage.round} {b.round?.number ?? b.currentRound ?? "—"}</span>
-                    {score ? <span className="bc-score">{s.score} <b>{score}</b></span> : null}
-                    {b.round?.nextTickAt ? <span>{m.battlePage.nextTick} <Dt iso={b.round.nextTickAt} d={d} /></span> : null}
+
+                  <div className="bc-foot">
+                    {cap !== null && (aPts !== null || dPts !== null) ? (
+                      <span className="bc-progress">
+                        <b className="bc-fillnum" data-side="attacker">{aPts ?? "—"}</b>
+                        <span className="bc-track" aria-hidden="true">
+                          <span className="bc-half" data-side="attacker"><i style={{ inlineSize: `${aPct}%` }} /></span>
+                          <span className="bc-half" data-side="defender"><i style={{ inlineSize: `${dPct}%` }} /></span>
+                        </span>
+                        <b className="bc-fillnum" data-side="defender">{dPts ?? "—"}</b>
+                        <small className="bc-cap">/ {cap}</small>
+                      </span>
+                    ) : (
+                      <span className="bc-progress"><span className="bc-nocap">{m.battlePage.points}</span></span>
+                    )}
+                    {b.round?.nextTickAt ? <span className="bc-tick">{m.battlePage.nextTick} <Dt iso={b.round.nextTickAt} d={d} /></span> : null}
                   </div>
                 </Link>
               );
