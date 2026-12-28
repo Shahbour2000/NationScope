@@ -198,18 +198,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
                 </>
               ) : null}
             </section>
-            <div className="actioncards">
-              <Link className="actioncard" href="/rankings/playerDamage?period=daily">
-                <span className="ac-icon"><Icon name="trend" size={22} /></span>
-                <span className="ac-body"><b>{pp.dailyStats}</b><span>{pp.dailyStatsDesc}</span></span>
-                <Icon name="chevronr" size={16} />
-              </Link>
-              <Link className="actioncard" href="/rankings">
-                <span className="ac-icon"><Icon name="chart" size={22} /></span>
-                <span className="ac-body"><b>{pp.hof}</b><span>{pp.hofDesc}</span></span>
-                <Icon name="chevronr" size={16} />
-              </Link>
-            </div>
         </div>
       </div>
 

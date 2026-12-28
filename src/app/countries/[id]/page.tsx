@@ -134,9 +134,9 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         statsNote={buildCounts && classified > 0 && classified < mixTotal ? m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal)) : undefined}
         stats={[
           { label: c.citizens, value: total == null ? null : nf.format(total) },
-          { label: m.builds.eco, value: buildCounts && classified > 0 ? nf.format(buildCounts.eco) : null, icon: "eco", tone: "eco" },
-          { label: m.builds.war, value: buildCounts && classified > 0 ? nf.format(buildCounts.war) : null, icon: "war", tone: "war" },
-          { label: m.builds.hybrid, value: buildCounts && classified > 0 ? nf.format(buildCounts.hybrid) : null, icon: "hybrid", tone: "hybrid" },
+          { label: m.builds.eco, value: buildCounts && classified > 0 ? nf.format(buildCounts.eco) : null, icon: "eco", tone: "eco", href: `/builds/country/${encodeURIComponent(p.id)}/eco` },
+          { label: m.builds.war, value: buildCounts && classified > 0 ? nf.format(buildCounts.war) : null, icon: "war", tone: "war", href: `/builds/country/${encodeURIComponent(p.id)}/war` },
+          { label: m.builds.hybrid, value: buildCounts && classified > 0 ? nf.format(buildCounts.hybrid) : null, icon: "hybrid", tone: "hybrid", href: `/builds/country/${encodeURIComponent(p.id)}/hybrid` },
         ]}
         tabs={<Tabs items={tabs} label={p.name} />}
       />
