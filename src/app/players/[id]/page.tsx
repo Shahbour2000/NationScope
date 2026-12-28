@@ -43,6 +43,8 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const build = p.hasSkills ? classifyBuild(p.skills) : null;
   const groups = groupSkills(p.skills);
   const names = b.skills as Record<string, string>;
+  /** Message label for a build kind (the messages block nests objects, so the value is read as unknown first). */
+  const buildName = (k: string) => { const v = (b as Record<string, unknown>)[k]; return typeof v === "string" ? v : k; };
   const groupTitle: Record<SkillGroup["key"], string> = { war: pp.combatSkills, eco: pp.ecoSkills, shared: pp.neutralSkills, other: pp.otherSkills };
   const companies = await getPlayerCompanies(p.id, { limit: 6 }).catch(() => null);
   const history = p.countryId ? await getGovernmentHistory(p.countryId).catch(() => null) : null;
@@ -99,7 +101,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         crumbs={[{ href: "/players", label: m.nav.players }, { href: base, label: p.name }]}
         badge={<RemoteImage src={p.avatar} size={56} round fallback={<span aria-hidden="true"><Icon name="user" size={26} /></span>} />}
         label={s.player}
-        title={<>{p.name}{build?.kind ? <Link href={`/builds/player/${encodeURIComponent(p.id)}/${build.kind}`} title={b.openList.replace("{kind}", (b as Record<string, string>)[build.kind] ?? build.kind)}><BuildBadge kind={build.kind} m={b} /></Link> : null}{p.online !== null ? <span className="spill" data-tone={p.online ? "good" : undefined}>{p.online ? u.onlineNow : u.offline}</span> : null}{p.premium ? <span className="spill" data-tone="good">{pp.premium}</span> : null}</>}
+        title={<>{p.name}{build?.kind ? <Link href={`/builds/player/${encodeURIComponent(p.id)}/${build.kind}`} title={b.openList.replace("{kind}", buildName(build.kind))}><BuildBadge kind={build.kind} m={b} /></Link> : null}{p.online !== null ? <span className="spill" data-tone={p.online ? "good" : undefined}>{p.online ? u.onlineNow : u.offline}</span> : null}{p.premium ? <span className="spill" data-tone="good">{pp.premium}</span> : null}</>}
         desc={<>
           {p.countryId ? <CountryBadge id={p.countryId} d={d} /> : null}
           {p.unit ? (
