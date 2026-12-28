@@ -878,7 +878,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .spy .phead-crumbs span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .spy .phead-crumbs a { color: var(--dim-2); }
 .spy .phead-crumbs a:hover { color: var(--ink-2); text-decoration: none; }
-.spy .phead-main { display: grid; grid-template-columns: auto minmax(23rem, 1fr) minmax(0, auto); align-items: start; gap: 0.6rem 1.25rem; }
+.spy .phead-main { display: grid; grid-template-columns: auto minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 0.6rem 1.25rem; }
 .spy .phead-tools { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .spy .phead-minis { display: inline-flex; align-items: center; gap: 0.4rem; }
 .spy .pmini { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.45rem; border-radius: 5px; background: rgba(255, 255, 255, 0.05); color: var(--ink-2); font-size: 12px; position: relative; }
