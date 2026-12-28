@@ -933,3 +933,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 /* The match column carries two flags and two country names, so it takes the width it needs. */
 .dtable.battles th:first-child, .dtable.battles td:first-child { inline-size: 46%; }
 .dtable.battles th:not(:first-child) { white-space: nowrap; }
+
+/* A deliberate placeholder for an entity the API gives no image for: a tinted tile with the section's icon. */
+.spy .phead-placeholder { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: var(--sec); }
+@media (max-width: 40rem) { .spy .phead-placeholder { inline-size: 64px; block-size: 64px; border-radius: 10px; } }
