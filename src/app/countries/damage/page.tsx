@@ -87,7 +87,7 @@ export default async function DamageRankPage({ searchParams }: { searchParams: P
                   <tr key={c.id}>
                     <td className="num" data-label={m.rank}>{i + 1}</td>
                     <td data-label={m.country}><CountryBadge id={c.id} d={d} /></td>
-                    <td className="num" data-label={m.citizens}>{nf.format(c.activeCitizens ?? 0)} <span className="muted">/ {nf.format(c.citizens ?? 0)}</span></td>
+                    <td className="num" data-label={m.citizens}><span dir="ltr">{nf.format(c.activeCitizens ?? 0)} / {nf.format(c.citizens ?? 0)}</span></td>
                     <td className="num" data-label={m.total}>{nf.format(damageOf(c))}</td>
                     <td className="num" data-label={m.perCitizen}><b>{nf.format(Math.round(perCitizen(c)))}</b></td>
                   </tr>
