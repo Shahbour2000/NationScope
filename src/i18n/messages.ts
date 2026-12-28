@@ -70,8 +70,10 @@ export const en = {
     leaderboard: "Player damage ranking",
     welcome: "Welcome to", tagline: "Real data, deep insights. Track nations, wars, economies and alliances in Age of Nations.", topCountries: "Top countries by damage", worldStats: "World at a glance", activeCitizens: "Active citizens", allTime: "All time",
     developmentLeaders: "Most developed countries",
+    biggestBattles: "Biggest battles ever", biggestBattlesNote: "Ranked by the damage recorded on each battle's last round, among the finished battles the API still returns.",
     topPlayers: "Top players by damage",
     viewAll: "View all",
+    marketMoves: "Biggest market moves", marketMovesNote: "Price change per item inside the newest trade sample, with the number of trades behind it.",
     tiles: {
       companies: "Companies", citizens: "Citizens",
       countries: "Countries", alliances: "Alliances", regions: "Regions", activeWars: "Active wars", activeBattles: "Active battles",
@@ -585,8 +587,10 @@ export const ar: Messages = {
     leaderboard: "تصنيف ضرر اللاعبين",
     welcome: "مرحبًا بك في", tagline: "بيانات حقيقية ورؤى عميقة. تابع الدول والحروب والاقتصاد والتحالفات في Age of Nations.", topCountries: "أعلى الدول ضررًا", worldStats: "العالم في لمحة", activeCitizens: "المواطنون النشطون", allTime: "كل الوقت",
     developmentLeaders: "أكثر الدول تطورًا",
+    biggestBattles: "أكبر معارك في تاريخ اللعبة", biggestBattlesNote: "مرتبة بالضرر المسجّل في آخر جولة لكل معركة، من المعارك المنتهية اللي لسه الـ API بيرجّعها.",
     topPlayers: "أفضل اللاعبين ضررًا",
     viewAll: "عرض الكل",
+    marketMoves: "أكبر تحركات السوق", marketMovesNote: "تغير السعر لكل مادة داخل أحدث عيّنة صفقات، ومعاه عدد الصفقات اللي بُني عليها.",
     tiles: {
       companies: "الشركات", citizens: "المواطنون",
       countries: "الدول", alliances: "التحالفات", regions: "المناطق", activeWars: "الحروب النشطة", activeBattles: "المعارك النشطة",
