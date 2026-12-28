@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
-import { Icon } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
 import { countryName, schemeColor } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
@@ -8,6 +7,7 @@ import { Flag } from "@/features/entities/entities";
 import { getLocale, getMessages } from "@/i18n";
 import { getAlliances } from "@/lib/data/world";
 import s from "./alliances.module.css";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 const FLAGS = 10;
@@ -22,8 +22,11 @@ export default async function AlliancesPage() {
   const rows = [...res.rows].sort((x, y) => (y.sharePercent ?? 0) - (x.sharePercent ?? 0));
   return (
     <>
-      <div className="page-head"><h1><Icon name="shield" size={26} />{a.title}</h1></div>
-      <p style={{ color: "#8b97b3", margin: "-0.3rem 0 1rem", maxInlineSize: "62rem" }}>{a.intro}</p>
+      <PageBanner badge={<BannerIcon name="shield" />}
+        label={m.nav.alliances}
+        title={a.title}
+        desc={a.intro}
+      />
       {rows.length === 0 ? <p className={s.empty}>{a.noAlliances}</p> : (
         <div className={s.grid}>
           {rows.map((x) => {

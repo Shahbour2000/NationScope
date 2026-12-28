@@ -1,10 +1,10 @@
 import { ApiErrorState } from "@/components/ApiErrorState";
-import { Icon } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
 import { getDisplay } from "@/features/entities/display.server";
 import { WarsBoard } from "@/features/wars/WarsBoard";
 import { getLocale, getMessages } from "@/i18n";
 import { getWars } from "@/lib/data/world";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +15,11 @@ export default async function WarsPage() {
   const d = await getDisplay();
   return (
     <>
-      <div className="page-head"><h1><Icon name="war" size={26} />{m.warsPage.title}</h1></div>
-      <p style={{ color: "#8b97b3", margin: "-0.3rem 0 1.4rem", maxInlineSize: "62rem" }}>{m.warsPage.intro}</p>
+      <PageBanner badge={<BannerIcon name="war" />}
+        label={m.nav.wars}
+        title={m.warsPage.title}
+        desc={m.warsPage.intro}
+      />
       <WarsBoard rows={res.rows} d={d} m={m.warsPage} nowMs={Date.now()} />
       {res.skipped > 0 && <p className="banner" role="status">{res.skipped} {m.units.skipped}</p>}
       <Provenance meta={res.meta} m={m} />

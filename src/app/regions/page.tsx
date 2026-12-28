@@ -12,6 +12,7 @@ import { getLocale, getMessages } from "@/i18n";
 import { getRegionsMap } from "@/lib/data/world";
 import { formatDuration } from "@/lib/format";
 import s from "./regions.module.css";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 const LIMIT = 8;
@@ -80,8 +81,11 @@ export default async function RegionsPage({ searchParams }: { searchParams: Prom
   ));
   return (
     <>
-      <div className="page-head"><h1><Icon name="map" size={26} />{t.title}</h1></div>
-      <p style={{ color: "#8b97b3", margin: "-0.3rem 0 1.2rem", maxInlineSize: "62rem" }}>{t.intro}</p>
+      <PageBanner badge={<BannerIcon name="map" />}
+        label={m.nav.regions}
+        title={t.title}
+        desc={t.intro}
+      />
       <div className={s.kpis}>
         <div><b>{nf.format(res.regions.length)}</b><span>{t.regions}</span></div>
         <div><b>{nf.format(sum.occupied.length)}</b><span>{t.occupied}</span></div>

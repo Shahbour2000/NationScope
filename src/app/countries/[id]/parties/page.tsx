@@ -1,18 +1,16 @@
 import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Provenance } from "@/components/Provenance";
-import { Tabs } from "@/components/Tabs";
 import { countryTabs } from "@/features/countries/tabs";
-import { countryName } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
 import { RemoteImage } from "@/features/entities/RemoteImage";
-import { Flag } from "@/features/entities/entities";
 import { ethicLabel } from "@/features/politics/ethics";
 import { getLocale, getMessages } from "@/i18n";
 import { getCountryParties } from "@/lib/data/world";
 import { formatDate, humanizeCode } from "@/lib/format";
 import { mediaSrc } from "@/lib/media";
 import s from "./parties.module.css";
+import { SubHead } from "@/features/countries/SubHead";
 
 export const dynamic = "force-dynamic";
 const safe = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
@@ -23,7 +21,7 @@ export default async function PartiesPage({ params }: { params: Promise<{ id: st
   const t = m.partiesPage;
   const tabs = countryTabs(id, m, "parties");
   let res;
-  try { res = await getCountryParties(id); } catch (e) { return <><h1>{t.title}</h1><Tabs items={tabs} label={t.title} /><ApiErrorState error={e} retryLabel={m.common.retry} /></>; }
+  try { res = await getCountryParties(id); } catch (e) { return <><SubHead id={id} title={t.title} tabs={tabs} d={d} /><ApiErrorState error={e} retryLabel={m.common.retry} /></>; }
   const d = await getDisplay();
   const nf = new Intl.NumberFormat(d.nl);
   const parties = [...res.parties].sort((a, b) => Number(!!b.ruling) - Number(!!a.ruling) || (b.members ?? 0) - (a.members ?? 0));
@@ -31,8 +29,7 @@ export default async function PartiesPage({ params }: { params: Promise<{ id: st
   const cost = res.createCost && /^\d+$/.test(res.createCost) ? nf.format(Number(res.createCost)) : null;
   return (
     <>
-      <div className={s.head}><Flag id={id} d={d} /><h1>{countryName(id, d.dir)} · {t.title}</h1></div>
-      <Tabs items={tabs} label={t.title} />
+      <SubHead id={id} title={t.title} tabs={tabs} d={d} />
       {parties.length === 0 ? <p className={s.empty}>{t.empty}</p> : (
         <div className={s.list}>
           {parties.map((p) => {

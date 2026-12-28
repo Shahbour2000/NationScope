@@ -1,4 +1,4 @@
-.hero { padding: 1.5rem 1.6rem; border-radius: 18px; background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), #0d1529 55%), #0d1529; border: 1px solid rgba(167, 139, 250, 0.3); display: grid; gap: 1.2rem; }
+.hero { padding: 1.5rem 1.6rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); display: grid; gap: 1.2rem; }
 .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
 .kind { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a78bfa; }
 .hero h2 { margin: 0.2rem 0 0; font-size: 1.6rem; }
@@ -41,7 +41,7 @@
 .histlink span { color: #8b97b3; font-size: 0.82rem; }
 .cta { display: inline-flex; margin-block-start: 0.2rem; font-size: 0.85rem; }
 .podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.8rem; }
-.pod { padding: 0.9rem 1.1rem; border-radius: 14px; background: #0d1529; border: 1px solid rgba(148, 163, 184, 0.16); display: grid; gap: 0.2rem; }
+.pod { padding: 0.9rem 1.1rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); display: grid; gap: 0.2rem; }
 .pod[data-p="1"] { border-color: rgba(245, 197, 66, 0.55); background: rgba(245, 197, 66, 0.07); }
 .pod[data-p="2"] { border-color: rgba(203, 213, 225, 0.5); }
 .pod span { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8b97b3; }

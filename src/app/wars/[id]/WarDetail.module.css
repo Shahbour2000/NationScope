@@ -1,4 +1,4 @@
-.hero { padding: 1.8rem 1.5rem 1.4rem; border-radius: 18px; background: #0d1529; border: 1px solid rgba(148, 163, 184, 0.16); }
+.hero { padding: 1.8rem 1.5rem 1.4rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); }
 .status { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ef6b6b; }
 .status[data-state="ended"] { color: #6c7894; }
 .status::before { content: ""; inline-size: 0.45rem; block-size: 0.45rem; border-radius: 50%; background: currentColor; }

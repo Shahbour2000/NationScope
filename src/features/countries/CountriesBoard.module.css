@@ -13,9 +13,9 @@
 .sorts button[aria-pressed="true"] { color: #fff; border-color: #19c8ff; background: rgba(25, 200, 255, 0.12); }
 .flags button[aria-pressed="true"] { color: #fff; border-color: #a78bfa; background: rgba(167, 139, 250, 0.14); }
 .grid { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
-.card { position: relative; display: flex; flex-direction: column; gap: 0.9rem; padding: 1rem 1.1rem; border-radius: 16px; background: #0d1529; border: 1px solid rgba(148, 163, 184, 0.16); min-inline-size: 0; transition: border-color 0.15s; }
+.card { position: relative; display: flex; flex-direction: column; gap: 0.9rem; padding: 1rem 1.1rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); min-inline-size: 0; transition: border-color 0.15s; }
 .card:hover { border-color: rgba(148, 163, 184, 0.36); }
-.cover { position: absolute; inset: 0; border-radius: 16px; z-index: 1; }
+.cover { position: absolute; inset: 0; border-radius: 0; z-index: 1; }
 .cover:focus-visible { outline: 2px solid #19c8ff; outline-offset: 2px; }
 .top { display: flex; align-items: center; gap: 0.8rem; min-inline-size: 0; }
 .rank { flex: none; inline-size: 1.6rem; font-size: 0.8rem; font-weight: 700; color: #5b6784; font-variant-numeric: tabular-nums; }

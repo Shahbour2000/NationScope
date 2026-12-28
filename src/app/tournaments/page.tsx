@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
-import { Icon } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
 import { getDisplay } from "@/features/entities/display.server";
 import { Dt, Money } from "@/features/entities/entities";
@@ -8,6 +7,7 @@ import { getLocale, getMessages } from "@/i18n";
 import { getTournaments } from "@/lib/data/world";
 import { formatDate, formatDuration } from "@/lib/format";
 import s from "./tournaments.module.css";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 const safe = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
@@ -31,8 +31,11 @@ export default async function TournamentsPage() {
   const nextOpen = res.next?.registrationOpensAt ? Date.parse(res.next.registrationOpensAt) : NaN;
   return (
     <>
-      <div className="page-head"><h1><Icon name="trophy" size={26} />{t.title}</h1></div>
-      <p style={{ color: "#8b97b3", margin: "-0.3rem 0 1.4rem", maxInlineSize: "62rem" }}>{t.intro}</p>
+      <PageBanner badge={<BannerIcon name="trophy" />}
+        label={m.nav.tournaments}
+        title={t.title}
+        desc={t.intro}
+      />
       {cur ? (
         <section className={s.hero}>
           <div className={s.row}>

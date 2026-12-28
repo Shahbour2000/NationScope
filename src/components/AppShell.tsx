@@ -20,6 +20,14 @@ interface Props {
   children: ReactNode;
 }
 
+/** Section accent for the flat surface layer: one colour per part of the site. */
+export function accentOf(path: string): "country" | "unit" | "player" | "party" {
+  if (path.startsWith("/parties")) return "party";
+  if (path.startsWith("/units") || path.startsWith("/wars") || path.startsWith("/battles") || path.startsWith("/tournaments") || path.startsWith("/contracts") || path.startsWith("/tools")) return "unit";
+  if (path.startsWith("/players") || path.startsWith("/laws") || path.startsWith("/economy") || path.startsWith("/market") || path.startsWith("/companies") || path.startsWith("/company-stats") || path.startsWith("/jobs") || path.startsWith("/equipment") || path.startsWith("/rankings")) return "player";
+  return "country";
+}
+
 export function isActive(path: string, href: string): boolean {
   return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
 }
@@ -122,7 +130,7 @@ export function AppShell({ groups, labels, navLabel, brand, tools, search, foot,
       <div className="scrim" data-open={menu} onClick={() => setMenu(false)} aria-hidden="true" />
 
       <div className="shell-main">
-        <main id="content">{children}</main>
+        <main id="content" className="spy" data-sec={accentOf(path)}>{children}</main>
       </div>
     </div>
   );

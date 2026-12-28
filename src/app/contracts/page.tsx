@@ -1,5 +1,4 @@
 import { ApiErrorState } from "@/components/ApiErrorState";
-import { Icon } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
 import { getDisplay } from "@/features/entities/display.server";
 import { Money } from "@/features/entities/entities";
@@ -8,6 +7,7 @@ import { MercenaryList } from "@/features/wars/MercenaryList";
 import { getLocale, getMessages } from "@/i18n";
 import { getContracts } from "@/lib/data/world";
 import s from "@/features/wars/contracts.module.css";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 const big = (v: string | null | undefined) => (v != null && /^\d+$/.test(v) ? BigInt(v) : null);
@@ -24,8 +24,11 @@ export default async function ContractsPage() {
   const best = rows.reduce<bigint | null>((mx, b) => { const v = big(b.perK); return v !== null && (mx === null || v > mx) ? v : mx; }, null);
   return (
     <>
-      <div className="page-head"><h1><Icon name="contract" size={26} />{t.title}</h1></div>
-      <p style={{ color: "#8b97b3", margin: "-0.3rem 0 1.2rem", maxInlineSize: "62rem" }}>{t.intro}</p>
+      <PageBanner badge={<BannerIcon name="contract" />}
+        label={m.nav.contracts}
+        title={t.title}
+        desc={t.intro}
+      />
       <div className={s.kpis}>
         <div><b>{nf.format(rows.length)}</b><span>{t.offers}</span></div>
         <div><b><Money value={pool.toString()} d={d} /></b><span>{t.pool}</span></div>

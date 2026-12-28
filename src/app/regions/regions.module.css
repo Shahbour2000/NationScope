@@ -5,7 +5,7 @@
 .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2rem; }
 .sec h2 { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: #8b97b3; margin: 0 0 0.7rem; font-weight: 700; }
 .sec h2 small { font-weight: 500; opacity: 0.7; letter-spacing: 0; }
-.list { margin: 0; padding: 0; list-style: none; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.16); background: #0d1529; overflow: hidden; }
+.list { margin: 0; padding: 0; list-style: none; border-radius: 0; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); background: transparent; overflow: hidden; }
 .list li { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 1rem; font-size: 0.9rem; color: #cfd7ea; min-inline-size: 0; }
 .list li + li { border-block-start: 1px solid rgba(148, 163, 184, 0.1); }
 .list a { color: #fff; font-weight: 600; text-decoration: none; }

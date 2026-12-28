@@ -12,6 +12,7 @@ import { getEquipmentFloor, getEquipmentOffers } from "@/lib/data/economy";
 import type { EquipmentOffer } from "@/lib/domain/economy";
 import { humanizeCode } from "@/lib/format";
 import s from "./floor.module.css";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -51,8 +52,11 @@ export default async function FloorPage({ searchParams }: { searchParams: Promis
   const tierPips = (r: string) => { const k = rarityRank(r); return k < 0 ? null : <span className={s.pips} role="img" aria-label={`${e.floorTier} ${k + 1} / ${RARITY_ORDER.length}`}>{RARITY_ORDER.map((_, i) => <i key={i} data-on={i <= k} />)}</span>; };
   return (
     <>
-      <div className="page-head"><h1><Icon name="box" size={26} />{e.floorTitle}</h1></div>
-      <p className="note">{e.floorNote} <Link href="/equipment">{e.cheapestOffers}</Link></p>
+      <PageBanner badge={<BannerIcon name="box" />}
+        label={m.nav.equipmentFloor}
+        title={e.floorTitle}
+        desc=<>{e.floorNote} <Link href="/equipment">{e.cheapestOffers}</Link></>
+      />
       <div className={s.filters}>
         <div className={s.fgroup} role="group" aria-label={e.slot}>
           <Link className={s.chip} href={href({ rarity })} aria-current={!slot}>{e.floorAllSlots}</Link>

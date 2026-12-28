@@ -27,9 +27,9 @@
 .pill { min-block-size: 2.25rem; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font: inherit; cursor: pointer; }
 .pill[aria-pressed="true"] { color: var(--ink); border-color: var(--brand-cyan); background: var(--surface-3); }
 .cards { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
-.card { display: grid; gap: 0.5rem; padding: 0.9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); min-inline-size: 0; text-align: start; font: inherit; color: inherit; }
+.card { display: grid; gap: 0.5rem; padding: 0.9rem; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); border-radius: 0; background: var(--surface-2); min-inline-size: 0; text-align: start; font: inherit; color: inherit; }
 button.card { cursor: pointer; }
-button.card:hover, button.card:focus-visible, .card[aria-pressed="true"] { border-color: var(--brand-cyan); box-shadow: var(--glow); }
+button.card:hover, button.card:focus-visible, .card[aria-pressed="true"] { border-color: var(--brand-cyan); box-shadow: none; }
 .head { display: flex; gap: 0.6rem; align-items: center; min-inline-size: 0; }
 .head strong { overflow-wrap: anywhere; }
 .big { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
@@ -44,7 +44,7 @@ button.card:hover, button.card:focus-visible, .card[aria-pressed="true"] { borde
 .banner.warn { border-color: #8a6b1f; background: var(--warn-bg); } .banner.info { border-color: var(--line-strong); }
 .banner p { margin: 0; } .recs { display: grid; gap: 0.5rem; }
 .two { align-items: start; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
-.panel2 { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); display: grid; gap: 0.6rem; min-inline-size: 0; }
+.panel2 { padding: 1rem; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); border-radius: 0; background: var(--surface); display: grid; gap: 0.6rem; min-inline-size: 0; }
 .panel2 h3 { margin: 0; font-size: 1rem; }
 .ctl { display: grid; gap: 0.25rem; font-size: 0.85rem; color: var(--muted); min-inline-size: 0; }
 .ctl output { color: var(--ink); font-variant-numeric: tabular-nums; }

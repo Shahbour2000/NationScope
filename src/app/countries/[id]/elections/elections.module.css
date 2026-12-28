@@ -19,7 +19,7 @@
 .cal b { color: #e6ebf7; font-weight: 650; }
 .cal span { font-size: 0.82rem; color: #8b97b3; }
 .results { display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); }
-.card { min-inline-size: 0; padding: 1.2rem 1.4rem; border-radius: 16px; background: #0d1529; border: 1px solid rgba(148, 163, 184, 0.16); display: grid; gap: 1rem; }
+.card { min-inline-size: 0; padding: 1.2rem 1.4rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); display: grid; gap: 1rem; }
 .stats { font-size: 0.85rem; color: #8b97b3; font-variant-numeric: tabular-nums; }
 .stats b { color: #fff; }
 .winners { display: grid; gap: 0.5rem 0.6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); }

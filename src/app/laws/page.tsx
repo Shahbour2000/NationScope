@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
-import { Icon } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
 import { itemName } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
@@ -10,6 +9,7 @@ import { getLawsCatalog } from "@/lib/data/world";
 import { humanizeCode } from "@/lib/format";
 import type { LawDef } from "@/lib/domain/world";
 import s from "./laws.module.css";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -35,8 +35,11 @@ export default async function LawsPage({ searchParams }: { searchParams: Promise
   const tabs: [string, string, string][] = [["all", "/laws", t.scopeAll], ["country", "/laws?scope=country", t.scopeCountry], ["alliance", "/laws?scope=alliance", t.scopeAlliance]];
   return (
     <>
-      <div className="page-head"><h1><Icon name="contract" size={26} />{t.title}</h1></div>
-      <p style={{ color: "#8b97b3", margin: "-0.3rem 0 1.4rem", maxInlineSize: "62rem" }}>{t.intro}</p>
+      <PageBanner badge={<BannerIcon name="contract" />}
+        label={m.nav.laws}
+        title={t.title}
+        desc={t.intro}
+      />
       <dl className={s.rules}>
         {res.voteHours != null && <div><dt>{t.voting}</dt><dd>{nf.format(res.voteHours)}{t.hours}</dd></div>}
         {res.answerHours != null && <div><dt>{t.answer}</dt><dd>{nf.format(res.answerHours)}{t.hours}</dd></div>}

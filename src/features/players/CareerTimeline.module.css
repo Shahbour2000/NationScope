@@ -89,10 +89,10 @@
   position: fixed;
   z-index: 90;
   padding: 0.6rem 0.7rem;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #0a1020;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  border-radius: 0;
+  border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07);
+  background: transparent;
+  box-shadow: none;
 }
 .pop strong {
   display: flex;

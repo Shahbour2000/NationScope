@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
-import { Icon } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
 import { Avatar, CountryBadge, Dt } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import { getLocale, getMessages } from "@/i18n";
 import { getArticles } from "@/lib/data/world";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +18,11 @@ export default async function ArticlesPage() {
   const nf = new Intl.NumberFormat(d.nl);
   return (
     <>
-      <div className="page-head"><h1><Icon name="news" size={26} />{a.title}</h1></div>
-      <p className="note">{a.intro}</p>
+      <PageBanner badge={<BannerIcon name="news" />}
+        label={m.nav.articles}
+        title={a.title}
+        desc={a.intro}
+      />
       {res.rows.length === 0 ? <p className="empty-mini">{a.noArticles}</p> : (
         <div className="card-grid">
           {res.rows.map((x) => (

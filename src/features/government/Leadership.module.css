@@ -5,7 +5,7 @@
 @container (min-width: 30rem) { .others { grid-template-columns: repeat(var(--ct), minmax(0, 1fr)); } }
 @container (min-width: 46rem) { .others { grid-template-columns: repeat(var(--cm), minmax(0, 1fr)); } }
 @container (min-width: 64rem) { .others { grid-template-columns: repeat(var(--cd), minmax(0, 1fr)); } }
-.card { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; border-radius: 14px; background: #0d1529; border: 1px solid rgba(148, 163, 184, 0.16); min-inline-size: 0; }
+.card { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); min-inline-size: 0; }
 .avatar { flex: none; }
 .avatar :global(.img), .avatar :global(.seat-fallback) { border-radius: 50%; }
 .body { min-inline-size: 0; display: flex; flex-direction: column; gap: 0.15rem; flex: 1; }

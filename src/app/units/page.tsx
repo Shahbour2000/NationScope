@@ -5,6 +5,7 @@ import { UnitsBoard } from "@/features/units/UnitsBoard";
 import { Provenance } from "@/components/Provenance";
 import { getLocale, getMessages, numberLocale } from "@/i18n";
 import { getUnits } from "@/lib/data/units";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +23,11 @@ export default async function UnitsPage() {
 
   return (
     <>
-      <h1>{m.units.title}</h1>
-      <p style={{ color: "#8b97b3", margin: "-0.3rem 0 1.2rem", maxInlineSize: "62rem" }}>{m.units.intro}</p>
+      <PageBanner badge={<BannerIcon name="unit" />}
+        label={m.nav.units}
+        title={m.units.title}
+        desc={m.units.intro}
+      />
       {units.length === 0 ? (
         <StateMessage tone="empty" title={m.units.emptyTitle} detail={m.units.emptyDetail} />
       ) : (

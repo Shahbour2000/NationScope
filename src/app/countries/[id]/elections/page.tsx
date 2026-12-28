@@ -1,17 +1,15 @@
 import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Provenance } from "@/components/Provenance";
-import { Tabs } from "@/components/Tabs";
 import { countryTabs } from "@/features/countries/tabs";
-import { countryName } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
-import { Flag } from "@/features/entities/entities";
 import { initials, phaseOf, upcoming } from "@/features/politics/elections";
 import { getLocale, getMessages } from "@/i18n";
 import { getCountryElections } from "@/lib/data/world";
 import { formatDate, formatDuration } from "@/lib/format";
 import type { Election } from "@/lib/domain/world";
 import s from "./elections.module.css";
+import { SubHead } from "@/features/countries/SubHead";
 
 export const dynamic = "force-dynamic";
 const safe = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
@@ -23,7 +21,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ id: 
   const t = m.electionsPage;
   const tabs = countryTabs(id, m, "elections");
   let res;
-  try { res = await getCountryElections(id); } catch (e) { return <><h1>{t.title}</h1><Tabs items={tabs} label={t.title} /><ApiErrorState error={e} retryLabel={m.common.retry} /></>; }
+  try { res = await getCountryElections(id); } catch (e) { return <><SubHead id={id} title={t.title} tabs={tabs} d={d} /><ApiErrorState error={e} retryLabel={m.common.retry} /></>; }
   const d = await getDisplay();
   const nowMs = Date.now();
   const nf = new Intl.NumberFormat(d.nl);
@@ -47,8 +45,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ id: 
   const empty = res.open.length === 0 && next.length === 0 && finished.length === 0;
   return (
     <>
-      <div className={s.head}><Flag id={id} d={d} /><h1>{countryName(id, d.dir)} · {t.title}</h1></div>
-      <Tabs items={tabs} label={t.title} />
+      <SubHead id={id} title={t.title} tabs={tabs} d={d} />
       {empty && <p className={s.empty}>{t.empty}</p>}
       {res.open.length > 0 && (
         <section className={s.section}>

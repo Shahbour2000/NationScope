@@ -13,7 +13,7 @@
 .types small { opacity: 0.65; font-variant-numeric: tabular-nums; }
 
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
-.card { --tc: #94a3b8; display: flex; flex-direction: column; gap: 1.1rem; padding: 1.1rem 1.25rem 1rem; border-radius: 16px; border: 1px solid rgba(148, 163, 184, 0.16); background: #0d1529; min-inline-size: 0; transition: border-color 0.15s; }
+.card { --tc: #94a3b8; display: flex; flex-direction: column; gap: 1.1rem; padding: 1.1rem 1.25rem 1rem; border-radius: 0; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); background: transparent; min-inline-size: 0; transition: border-color 0.15s; }
 .card:hover { border-color: rgba(148, 163, 184, 0.34); }
 .card[data-type="territorial"] { --tc: #f59e0b; } .card[data-type="resistance"] { --tc: #34d399; }
 .card[data-type="revolution"] { --tc: #f43f5e; } .card[data-type="tournament"] { --tc: #a78bfa; }
@@ -57,6 +57,6 @@
 .ranges a[aria-current="true"] { color: #fff; border-color: #19c8ff; background: rgba(25, 200, 255, 0.12); }
 .notice { margin: 0.9rem 0 0; padding: 0.55rem 0.8rem; border-radius: 10px; font-size: 0.82rem; color: #fcd34d; background: rgba(234, 179, 8, 0.08); border: 1px solid rgba(234, 179, 8, 0.25); }
 .card { position: relative; }
-.cover { position: absolute; inset: 0; border-radius: 16px; z-index: 1; }
+.cover { position: absolute; inset: 0; border-radius: 0; z-index: 1; }
 .cover:focus-visible { outline: 2px solid #19c8ff; outline-offset: 2px; }
 .card:hover .name { color: #19c8ff; }
