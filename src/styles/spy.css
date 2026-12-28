@@ -131,6 +131,7 @@
   justify-self: end;
 }
 .spy-ind { display: grid; gap: 0.1rem; min-inline-size: 0; text-align: end; }
+.spy-ind[data-link="true"]:hover > b { text-decoration: underline; }
 .spy-ind > span:first-child {
   font-size: 10.5px;
   font-weight: 600;
@@ -139,6 +140,7 @@
   color: var(--dim-2);
   white-space: nowrap;
 }
+.spy-ind > span:first-child .icon { margin-inline-end: 0.25rem; vertical-align: -1px; }
 .spy-ind > b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 .spy-ind[data-tone="good"] > b { color: var(--good); }
 .spy-ind[data-tone="bad"] > b { color: var(--bad); }
@@ -288,7 +290,8 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
   .spy-badge { inline-size: 3rem; block-size: 3rem; border-radius: 9px; }
   .spy-badge[data-flag="true"] { inline-size: 3.4rem; block-size: 2.55rem; }
   .spy-inds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem 0.9rem; }
-  .spy-ind > span:first-child { font-size: 9px; letter-spacing: 0.06em; white-space: normal; }
+  .spy-ind[data-link="true"]:hover > b { text-decoration: underline; }
+.spy-ind > span:first-child { font-size: 9px; letter-spacing: 0.06em; white-space: normal; }
   .spy-ind > b { font-size: 13.5px; }
   .spy-title { font-size: 1.3rem; }
   .spy-banner { padding: 0.85rem 0.9rem 0.9rem; }

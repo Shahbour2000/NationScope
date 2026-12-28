@@ -31,10 +31,11 @@ async function UnitBuilds({ unit, load, m, d }: { unit: UnitProfile; load: Promi
   return <BuildMixView counts={summarizeBuilds(unit.members.map((x) => x.id), l.results)} m={m.builds} nl={d.nl} link={{ entity: "unit", id: unit.id }} />;
 }
 
-async function UnitMembersSection({ unit, load, m, d }: { unit: UnitProfile; load: Promise<BuildLoad>; m: Messages; d: Display }) {
+async function UnitMembersSection({ unit, load, m, d, build }: { unit: UnitProfile; load: Promise<BuildLoad>; m: Messages; d: Display; build: string | null }) {
   const l = await load;
   const now = Date.now();
-  const rows: MemberRow[] = unit.members.map((x) => {
+  const members = build ? unit.members.filter((x) => (l.results.get(x.id)?.kind ?? null) === build) : unit.members;
+  const rows: MemberRow[] = members.map((x) => {
     const ms = x.lastActiveAt ? now - Date.parse(x.lastActiveAt) : NaN;
     const info = l.info.get(x.id);
     const stim = info?.stimulant ?? null;
@@ -57,7 +58,8 @@ async function UnitMembersSection({ unit, load, m, d }: { unit: UnitProfile; loa
 export default async function UnitProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const tab = sp.tab === "members" ? "members" : "overview";
+  const tab = sp.tab === "members" || sp.build ? "members" : "overview";
+  const buildFilter = sp.build === "war" || sp.build === "eco" || sp.build === "hybrid" ? sp.build : null;
   const m = getMessages(await getLocale());
   const u = m.unitPage;
   const s = m.spy;
@@ -107,11 +109,11 @@ export default async function UnitProfilePage({ params, searchParams }: { params
         actions={<PinButton labels={m.pins} target={{ type: "unit", id: unit.id, name: unit.name, image: unit.logoSrc, href: base }} />}
         inds={[
           { label: u.members, value: <>{sum.count}{unit.capacity !== null ? <small style={{ color: "var(--dim-2)", fontWeight: 500 }}> / {unit.capacity}</small> : null}</>, tone: "sec" },
-          { label: m.builds.eco, value: ecoCount },
-          { label: m.builds.war, value: warCount },
+          { label: m.builds.eco, value: ecoCount, icon: "coins", href: `${base}?tab=members&build=eco` },
+          { label: m.builds.war, value: warCount, icon: "battle", href: `${base}?tab=members&build=war` },
           { label: s.online, value: sum.onlineKnown > 0 ? sum.online : "—", tone: sum.online > 0 ? "good" : undefined },
-          { label: u.buffs, value: buffKnown === 0 ? "—" : buffCount, tone: buffCount > 0 ? "good" : undefined },
-          { label: u.debuffs, value: buffKnown === 0 ? "—" : debuffCount, tone: debuffCount > 0 ? "bad" : undefined },
+          { label: u.buffs, value: buffKnown === 0 ? "—" : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill" },
+          { label: u.debuffs, value: buffKnown === 0 ? "—" : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "skull" },
         ]}
       />
 
@@ -122,8 +124,11 @@ export default async function UnitProfilePage({ params, searchParams }: { params
 
       {tab === "members" ? (
       <section className="scard" style={{ marginBlockStart: "0.75rem" }} aria-labelledby="members-h">
-        <h2 className="scard-h" id="members-h"><span><Icon name="users" size={14} />{u.members}</span><small>{sum.count}</small></h2>
-        <Suspense fallback={skeleton("14rem")}><UnitMembersSection unit={unit} load={load} m={m} d={d} /></Suspense>
+        <h2 className="scard-h" id="members-h">
+          <span><Icon name="users" size={14} />{u.members}{buildFilter ? <span className="spill" data-tone="sec">{buildFilter === "war" ? m.builds.war : buildFilter === "eco" ? m.builds.eco : m.builds.hybrid}</span> : null}</span>
+          {buildFilter ? <Link href={`${base}?tab=members`}>{u.clearFilter}</Link> : <small>{sum.count}</small>}
+        </h2>
+        <Suspense fallback={skeleton("14rem")}><UnitMembersSection unit={unit} load={load} m={m} d={d} build={buildFilter} /></Suspense>
       </section>
 
       ) : (

@@ -437,7 +437,7 @@ export const en = {
     chartMembers: "members",
     buffs: "Buffs", debuffs: "Debuffs", buffCol: "Buff", buffOne: "Buff", debuffOne: "Debuff", buffNone: "No active buff or debuff", buffPending: "Not loaded yet",
     buffNote: "Buff and debuff state comes from each member's profile, so it fills in as the roster loads; a dash means not loaded yet, or none.",
-    applications: "Applications", healthPerHelp: "Health per help", helpCooldown: "Help cooldown", hours: "{n}h",
+    clearFilter: "Clear filter", applications: "Applications", healthPerHelp: "Health per help", helpCooldown: "Help cooldown", hours: "{n}h",
     moveCost: "Move cost", nationalityChange: "Nationality change", dissolution: "Dissolution refund",
   },
   search: {
@@ -965,7 +965,7 @@ export const ar: Messages = {
     chartMembers: "أعضاء",
     buffs: "باف", debuffs: "ديباف", buffCol: "الباف", buffOne: "باف", debuffOne: "ديباف", buffNone: "لا باف ولا ديباف", buffPending: "لم يُحمّل بعد",
     buffNote: "حالة الباف والديباف تأتي من ملف كل عضو، فتظهر تدريجيًا مع تحميل الأعضاء؛ الشرطة تعني غير محمّل بعد أو لا يوجد.",
-    applications: "طلبات الانضمام", healthPerHelp: "صحة لكل مساعدة", helpCooldown: "تبريد المساعدة", hours: "{n} ساعة",
+    clearFilter: "إزالة التصفية", applications: "طلبات الانضمام", healthPerHelp: "صحة لكل مساعدة", helpCooldown: "تبريد المساعدة", hours: "{n} ساعة",
     moveCost: "تكلفة النقل", nationalityChange: "تغيير الجنسية", dissolution: "استرداد الحل",
   },
   search: {
