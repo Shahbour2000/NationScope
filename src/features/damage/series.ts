@@ -34,7 +34,7 @@ export async function damageSeries(board: string, subjectId: string, locale: str
   const today = value(daily, subjectId);
   const days = keys.map((k, i) => ({
     label: weekday.format(new Date(`${k.slice(2)}T12:00:00Z`)),
-    value: i === dayIndex ? today : i > dayIndex ? 0 : value(history[i], subjectId),
+    value: i === dayIndex ? today : i > dayIndex ? 0 : value(history[i] ?? null, subjectId),
     future: i > dayIndex,
   }));
   return { today, week: value(weekly, subjectId), month: value(monthly, subjectId), days };
