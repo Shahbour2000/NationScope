@@ -25,6 +25,8 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
   const nf = useMemo(() => new Intl.NumberFormat(d.nl), [d.nl]);
   const sorted = useMemo(() => sortMembers(rows, sort.key, sort.dir) as MemberRow[], [rows, sort]);
   const max = useMemo(() => maxWeekly(rows), [rows]);
+  /** Message label for a build kind; the messages object holds nested objects too, so the value is read as unknown first. */
+  const buildLabel = (k: BuildKind) => { const v = (b as Record<string, unknown>)[k]; return typeof v === "string" ? v : k; };
   const fmt = (v: string | null) => (v === null ? <span className="muted" title={m.notProvided}>—</span> : nf.format(BigInt(v)));
   const head = (k: MemberSortKey, label: string, cls?: string) => (
     <th scope="col" className={cls} aria-sort={sort.key === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
@@ -58,7 +60,7 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                       </div>
                     </div>
                   </td>
-                  <td data-label={b.column}>{r.build ? <span className="bemoji" role="img" aria-label={(b as Record<string, string>)[r.build] ?? r.build} title={(b as Record<string, string>)[r.build] ?? r.build}>{r.build === "war" ? "⚔️" : r.build === "eco" ? "💰" : "🔀"}</span> : <span className="muted">—</span>}</td>
+                  <td data-label={b.column}>{r.build ? <span className="bemoji" role="img" aria-label={buildLabel(r.build)} title={buildLabel(r.build)}>{r.build === "war" ? "⚔️" : r.build === "eco" ? "💰" : "🔀"}</span> : <span className="muted">—</span>}</td>
                   <td data-label={m.buffCol}>
                     {!r.buffKnown
                       ? <span className="muted" title={m.buffPending}>—</span>
