@@ -66,7 +66,7 @@ export default async function WallOfFamePage({ params }: { params: Promise<{ id:
 
   const records: { label: string; value: string | null; note?: string | null }[] = [
     { label: c.development, value: p.development != null ? nf.format(p.development) : null },
-    { label: s.peak, value: peakDev != null ? nf.format(peakDev) : null, note: s.development },
+    { label: s.peak, value: peakDev != null ? nf.format(peakDev) : null, note: c.development },
     { label: c.bestDay, value: bestDay ? nf.format(bestDay.gain) : null, note: bestDay?.dayKey ?? null },
     { label: c.peakCitizens, value: peakCitizens != null ? nf.format(peakCitizens) : null },
     { label: c.peakRegions, value: peakRegions != null ? nf.format(peakRegions) : null },
