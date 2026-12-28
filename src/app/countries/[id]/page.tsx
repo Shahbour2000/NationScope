@@ -122,7 +122,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         <h2 className="scard-h"><span><Icon name="battle" size={14} />{c.liveBattles}</span><small>{liveBattles} / {battles.length}</small></h2>
         {live.length === 0 ? <p className="empty-mini">{c.noLiveBattles}</p> : (
           <div className="table-scroll">
-            <table className="dtable">
+            <table className="dtable battles">
               <thead><tr><th>{s.match}</th><th>{c.regions}</th><th className="num">{m.battlePage.round}</th><th className="num">{s.score}</th><th className="num">{m.battlePage.nextTick}</th></tr></thead>
               <tbody>
                 {live.map((b) => (
