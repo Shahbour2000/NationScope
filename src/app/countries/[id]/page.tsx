@@ -10,6 +10,7 @@ import { Tabs } from "@/components/Tabs";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { summarizeBuilds } from "@/features/builds/classify";
 import { getMixMembers } from "@/features/builds/members";
+import { DamageBlock } from "@/features/damage/DamageBlock";
 import { leadershipHolders } from "@/features/government/roles";
 import { PinButton } from "@/features/pins/PinButton";
 import { flagSrc } from "@/lib/flags";
@@ -21,7 +22,7 @@ import { getBattleRules } from "@/lib/data/world";
 import { getDisplay } from "@/features/entities/display.server";
 import { loadBuilds } from "@/lib/data/players";
 import { getLocale, getMessages } from "@/i18n";
-import { getCountryCounts, getCountrySummary } from "@/lib/data/world";
+import { getCountryCounts, getCountrySummary, getRanking } from "@/lib/data/world";
 import { parseRows } from "@/lib/domain/parse";
 import { battleSchema } from "@/lib/domain/world";
 import { formatDuration, humanizeCode, percent } from "@/lib/format";
@@ -90,6 +91,12 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const live = battles.filter((b) => b.status === "active");
   // The round's cap: the game rule the battle page already prints. Read once, and never invented when it is missing.
   const rules = live.length > 0 ? await getBattleRules().catch(() => ({ roundsToWin: null, pointsToWinRound: null })) : { roundsToWin: null, pointsToWinRound: null };
+
+  // Damage today: both numbers come from the game's own damage board, so the figure and the share are given, never derived.
+  const damageBoard = await getRanking("countryDamage", { period: "daily", limit: 100 }).catch(() => null);
+  const damageRows = damageBoard?.rows ?? [];
+  const damageRow = damageRows.find((r) => r.subjectId === p.id) ?? null;
+  const damageBest = damageRows[0] ?? null;
 
   const base = `/countries/${encodeURIComponent(id)}`;
   const counts = await getCountryCounts(id);
@@ -215,6 +222,16 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
           </div>
         )}
       </section>
+
+      {damageRow && damageBest && Number(damageBest.value) > 0 ? (
+        <DamageBlock
+          value={Number(damageRow.value)}
+          best={Number(damageBest.value)}
+          bestName={damageBest.subjectId === p.id ? null : damageBest.name}
+          format={(v) => compact.format(v)}
+          labels={{ heading: c.damageToday, note: c.damageTodayNote, figure: c.damageTodayFigure, ofBest: c.damageOfBest, bestToday: c.damageBestToday, behind: c.damageBehind, top: c.damageTop }}
+        />
+      ) : null}
 
       {/* Statistics: every figure the rest of the page is built on, in one block under the live battles. */}
       <section className="scard" aria-label={c.statistics} style={{ marginBlockStart: "0.75rem" }}>

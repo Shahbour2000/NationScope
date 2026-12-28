@@ -144,6 +144,7 @@ export const en = {
     liveBattles: "Live battles", statistics: "Statistics", dmg: "dmg",
     battlesNote: "Battles this country attacked or defended in, by the day they started; today also shows battles still live. Times in UTC.", companies: "Companies", units: "Military units", activeCitizens: "Active citizens",
     noLiveBattles: "No battle is live for this country right now.", lastActive: "Last active", homeRegion: "Home region", location: "Location", player: "Player",
+    damageToday: "Damage today", damageTodayNote: "Damage this country's citizens dealt today, against the most any country has dealt today. The board resets at midnight UTC.", damageTodayFigure: "damage today", damageOfBest: "of best today", damageBestToday: "best today", damageBehind: "{gap} behind {name}", damageTop: "the most dealt today",
   },
   spy: {
     country: "Country", unit: "Military unit", player: "Player", party: "Political party",
@@ -680,6 +681,7 @@ export const ar: Messages = {
     liveBattles: "المعارك الجارية", statistics: "الإحصاءات", dmg: "ضرر",
     battlesNote: "المعارك التي هاجمت فيها هذه الدولة أو دافعت عنها، حسب يوم بدئها؛ ويعرض قسم اليوم المعارك الجارية أيضًا. الأوقات بتوقيت UTC.", companies: "الشركات", units: "الوحدات العسكرية", activeCitizens: "المواطنون النشطون",
     noLiveBattles: "لا توجد معركة جارية لهذه الدولة الآن.", lastActive: "آخر نشاط", homeRegion: "المنطقة الأصلية", location: "الموقع", player: "اللاعب",
+    damageToday: "الضرر اليوم", damageTodayNote: "الضرر الذي أحدثه مواطنو هذه الدولة اليوم، مقابل أعلى ضرر أحدثته أي دولة اليوم. تُصفَّر اللوحة عند منتصف الليل بتوقيت UTC.", damageTodayFigure: "ضرر اليوم", damageOfBest: "من الأعلى اليوم", damageBestToday: "الأعلى اليوم", damageBehind: "{gap} خلف {name}", damageTop: "الأعلى اليوم",
   },
   spy: {
     country: "دولة", unit: "وحدة عسكرية", player: "لاعب", party: "حزب",
