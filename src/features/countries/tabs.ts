@@ -8,7 +8,6 @@ export function countryTabs(id: string, m: Messages, current: string, counts: Re
   const subs = SECTIONS.countries!.subs ?? [];
   return [
     { href: base, label: m.countryProfile.overview, current: current === "overview" },
-    { href: `${base}/wall-of-fame`, label: m.countryProfile.wallOfFame, current: current === "wall-of-fame" },
     ...subs.map((s) => ({ href: `${base}/${s.slug}`, label: (m.explorer.subs as Record<string, string>)[s.slug] ?? s.slug, current: s.slug === current, count: counts[s.slug] ?? null })),
   ];
 }
