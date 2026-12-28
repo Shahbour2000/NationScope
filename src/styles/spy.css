@@ -1112,3 +1112,11 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .bandbars > div > i { display: block; inline-size: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(to top, rgba(255, 90, 110, 0.5) 0%, rgba(255, 90, 110, 0.1) 100%); }
 .bandbars-x { display: flex; gap: 6px; margin-block-start: 0.3rem; }
 .bandbars-x > span { flex: 1; min-inline-size: 0; text-align: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 10.5px; color: var(--dim-2); }
+
+/* A table that fits keeps its columns; a narrow screen steps the last column under the figure it belongs to
+   instead of letting the header run off the edge. */
+.dtable .tbl-under { display: none; }
+@media (max-width: 40rem) {
+  .dtable .tbl-lifetime { display: none; }
+  .dtable .tbl-under { display: block; margin-block-start: 0.1rem; font-size: 11.5px; font-weight: 400; color: var(--dim-2); letter-spacing: 0; text-transform: none; }
+}
