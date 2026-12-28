@@ -69,24 +69,40 @@ export interface Opportunity {
 }
 
 /**
- * Market price against the cost of making one unit in the best region: inputs priced at the market's
- * best ask, divided by (1 + bonus). Labour is not priced, so a positive margin is the gross spread.
+ * Market price against the cost of making one unit in the best region. A region's deposit boosts ONE
+ * resource, so each candidate region discounts only the input it holds and the rest are paid at the
+ * market's best ask. Labour is not priced, so a positive margin is the gross spread before wages.
  */
 export function opportunity(itemCode: string, price: bigint | null, deposits: Map<string, Deposit[]>, prices: Map<string, bigint>): Opportunity {
-  const list = deposits.get(itemCode) ?? [];
-  const best = list[0] ?? null;
   const recipe = recipeOf(itemCode);
-  if (!recipe) return { itemCode, best, regions: list.length, price, cost: null, marginPct: null, kind: "unmodelled" };
-  if (recipe.kind === "raw" || Object.keys(recipe.inputs).length === 0) return { itemCode, best, regions: list.length, price, cost: null, marginPct: null, kind: "raw" };
-  let cost = 0n; let known = true;
-  for (const [input, qty] of Object.entries(recipe.inputs)) {
+  const own = deposits.get(itemCode) ?? [];
+  if (!recipe) return { itemCode, best: own[0] ?? null, regions: own.length, price, cost: null, marginPct: null, kind: "unmodelled" };
+  const inputs = Object.entries(recipe.inputs);
+  if (recipe.kind === "raw" || inputs.length === 0) return { itemCode, best: own[0] ?? null, regions: own.length, price, cost: null, marginPct: null, kind: "raw" };
+
+  let full = 0n; let known = true;
+  for (const [input, qty] of inputs) {
     const p = prices.get(input);
     if (p === undefined) { known = false; break; }
-    cost += p * BigInt(qty);
+    full += p * BigInt(qty);
   }
-  const bonus = best?.bonus ?? 0;
-  if (!known) return { itemCode, best, regions: list.length, price, cost: null, marginPct: null, kind: "manufactured" };
-  const adjusted = bonus > 0 ? (cost * 100n) / BigInt(100 + Math.round(bonus)) : cost;
-  const marginPct = price !== null && adjusted > 0n ? Number(((price - adjusted) * 10000n) / adjusted) / 100 : null;
-  return { itemCode, best, regions: list.length, price, cost: adjusted, marginPct, kind: "manufactured" };
+  if (!known) return { itemCode, best: null, regions: 0, price, cost: null, marginPct: null, kind: "manufactured" };
+
+  let bestCost: bigint | null = null;
+  let best: Deposit | null = null;
+  let bestRegions = 0;
+  for (const [input, qty] of inputs) {
+    const p = prices.get(input);
+    if (p === undefined) continue;
+    const list = deposits.get(input) ?? [];
+    const gross = p * BigInt(qty);
+    for (const d of list) {
+      const saved = d.bonus > 0 ? gross - (gross * 100n) / BigInt(100 + Math.round(d.bonus)) : 0n;
+      const cost = full - saved;
+      if (bestCost === null || cost < bestCost) { bestCost = cost; best = d; bestRegions = list.length; }
+    }
+  }
+  const cost = bestCost ?? full;
+  const marginPct = price !== null && cost > 0n ? Number(((price - cost) * 10000n) / cost) / 100 : null;
+  return { itemCode, best, regions: best ? bestRegions : 0, price, cost, marginPct, kind: "manufactured" };
 }
