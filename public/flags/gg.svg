@@ -1,9 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="flag-icons-gg" viewBox="0 0 640 480">
-  <path fill="#fff" d="M0 0h640v480H0z"/>
-  <path fill="#e8112d" d="M256 0h128v480H256z"/>
-  <path fill="#e8112d" d="M0 176h640v128H0z"/>
-  <path id="gg-a" fill="#f9dd16" d="m110 286.7 23.3-23.4h210v-46.6h-210L110 193.3z"/>
-  <use xlink:href="#gg-a" width="36" height="24" transform="rotate(90 320 240)"/>
-  <use xlink:href="#gg-a" width="36" height="24" transform="rotate(-90 320 240)"/>
-  <use xlink:href="#gg-a" width="36" height="24" transform="rotate(180 320 240)"/>
+<svg width="32" height="24" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1_1881)">
+<mask id="mask0_1_1881" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
+<rect width="32" height="24" fill="white"/>
+</mask>
+<g mask="url(#mask0_1_1881)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="#CEDCDF"/>
+<mask id="mask1_1_1881" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="white"/>
+</mask>
+<g mask="url(#mask1_1_1881)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M12 0H20V8H32V16H20V24H12V16H0V8H12V0Z" fill="#B33F42"/>
+<path d="M18.0083 4.80473H17.9995V10H25.106V9.94243L26.8648 8.94536V14.9053L25.2007 14H17.9995V19.0459H18.0083L18.9653 20.8047H13.0054L13.9995 19.0508V14H6.77003L5.10597 14.9053V8.94536L6.86476 9.94243V10H13.9995V4.79887L13.0054 3.04594H18.9653L18.0083 4.80473Z" fill="#C2A977"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_1_1881">
+<rect width="32" height="24" fill="white"/>
+</clipPath>
+</defs>
 </svg>

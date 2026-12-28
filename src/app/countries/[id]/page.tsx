@@ -87,7 +87,8 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
     <div className="spy" data-sec="country">
       <PageBanner
         crumbs={[{ href: "/countries", label: m.nav.countries }, { href: base, label: p.name }]}
-        badge={flagSrc(p.id) ? <img src={flagSrc(p.id) as string} alt="" width={56} height={42} style={{ objectFit: "cover" }} /> : <Icon name="flag" size={26} />}
+        flag
+        badge={flagSrc(p.id) ? <img src={flagSrc(p.id) as string} alt="" width={72} height={54} /> : <Icon name="flag" size={26} />}
         label={s.country}
         title={<>{p.name}{p.alliance ? <Link className="spill" data-tone="sec" href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link> : null}</>}
         desc={<>

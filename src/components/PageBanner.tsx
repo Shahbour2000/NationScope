@@ -10,9 +10,11 @@ export interface BannerInd { label: string; value: ReactNode; tone?: "sec" | "go
  * actions, and a strip of indicators beside the name. Colours come from the section accent set on the `.spy`
  * wrapper (`data-sec`), so the same component reads cyan on a country, violet on a unit, magenta on a party.
  */
-export function PageBanner({ crumbs, badge, label, title, desc, actions, inds }: {
+export function PageBanner({ crumbs, badge, flag, label, title, desc, actions, inds }: {
   crumbs?: Crumb[];
   badge: ReactNode;
+  /** Flags keep their real 4:3 rectangle instead of the square identity tile. */
+  flag?: boolean;
   label: string;
   title: ReactNode;
   desc?: ReactNode;
@@ -31,7 +33,7 @@ export function PageBanner({ crumbs, badge, label, title, desc, actions, inds }:
           ))}
         </nav>
       ) : null}
-      <div className="spy-badge">{badge}</div>
+      <div className="spy-badge" data-flag={flag ? "true" : undefined} data-img={flag ? "true" : undefined}>{badge}</div>
       <div className="spy-id">
         <span className="spy-label"><i aria-hidden="true" />{label}</span>
         <h1 className="spy-title">{title}</h1>

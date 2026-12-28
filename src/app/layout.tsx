@@ -23,12 +23,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const m = getMessages(locale);
   const n = m.nav;
   const groups: NavGroup[] = [
-    { title: "", items: [{ href: "/", label: n.overview, icon: "home" }] },
     { title: n.world, items: [
       { href: "/countries", label: n.countries, icon: "flag" },
       { href: "/alliances", label: n.alliances, icon: "shield" },
       { href: "/regions", label: n.regions, icon: "map" },
       { href: "/history", label: n.history, icon: "clock" },
+      { href: "/articles", label: n.articles, icon: "news" },
+      { href: "/rankings/playerDamage", label: n.rankingDamage, icon: "trophy" },
+      { href: "/game", label: n.game, icon: "tool" },
+      ...(diagnosticsEnabled() ? [{ href: "/diagnostics", label: n.diagnostics, icon: "bug" as const }] : []),
     ] },
     { title: n.politics, items: [
       { href: "/parties", label: n.politicalParties, icon: "users" },
@@ -40,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       { href: "/wars", label: n.wars, icon: "war" },
       { href: "/tournaments", label: n.tournaments, icon: "trophy" },
       { href: "/contracts", label: n.contracts, icon: "contract" },
+      { href: "/tools/build-optimizer", label: n.planner, icon: "tool" },
     ] },
     { title: n.economy, items: [
       { href: "/economy", label: n.economyOverview, icon: "trend" },
@@ -50,15 +54,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       { href: "/companies", label: n.companies, icon: "briefcase" },
       { href: "/company-stats", label: n.companyStats, icon: "chart" },
       { href: "/jobs", label: n.jobs, icon: "briefcase" },
-    ] },
-    { title: n.community, items: [
-      { href: "/rankings/playerDamage", label: n.rankingDamage, icon: "trophy" },
-      { href: "/articles", label: n.articles, icon: "news" },
-      { href: "/game", label: n.game, icon: "tool" },
-    ] },
-    { title: n.tools, items: [
-      { href: "/tools/build-optimizer", label: n.planner, icon: "tool" },
-      ...(diagnosticsEnabled() ? [{ href: "/diagnostics", label: n.diagnostics, icon: "bug" as const }] : []),
     ] },
   ];
   return (

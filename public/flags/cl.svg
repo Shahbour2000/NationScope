@@ -1,13 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-cl" viewBox="0 0 640 480">
-  <defs>
-    <clipPath id="cl-a">
-      <path fill-opacity=".7" d="M0 0h682.7v512H0z"/>
-    </clipPath>
-  </defs>
-  <g fill-rule="evenodd" clip-path="url(#cl-a)" transform="scale(.9375)">
-    <path fill="#fff" d="M256 0h512v256H256z"/>
-    <path fill="#0039a6" d="M0 0h256v256H0z"/>
-    <path fill="#fff" d="M167.8 191.7 128.2 162l-39.5 30 14.7-48.8L64 113.1l48.7-.5L127.8 64l15.5 48.5 48.7.1-39.2 30.4z"/>
-    <path fill="#d52b1e" d="M0 256h768v256H0z"/>
-  </g>
+<svg width="32" height="24" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1_1052)">
+<mask id="mask0_1_1052" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
+<rect width="32" height="24" fill="white"/>
+</mask>
+<g mask="url(#mask0_1_1052)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0H14V14H0V0Z" fill="#1D4395"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M14 -2H32V14H14V-2Z" fill="#D4D9DD"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 14H32V24H0V14Z" fill="#BA3636"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M7.01433 9.78332L3.21067 12.0548L5.08783 8.18995L1.76373 5.67975L5.60122 5.63865L7.04891 2.21143L7.98103 5.63865L11.6133 5.65578L8.85064 8.11094L10.2852 12.0548L7.01433 9.78332Z" fill="#D4D9DD"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_1_1052">
+<rect width="32" height="24" fill="white"/>
+</clipPath>
+</defs>
 </svg>

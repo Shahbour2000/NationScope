@@ -1,9 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-gy" viewBox="0 0 640 480">
-  <g fill-rule="evenodd">
-    <path fill="#399408" d="M2.4 0H640v480H2.4z"/>
-    <path fill="#fff" d="M.2 0c-.9 0 619.6 241.5 619.6 241.5L0 479.8z"/>
-    <path fill="#ffde08" d="M.3 20.2c3.4 0 559 217.9 555.9 220L1.9 463.2.3 20.3z"/>
-    <path fill="#000001" d="M1.9.8c1.8 0 290.9 240.9 290.9 240.9L1.8 477z"/>
-    <path fill="#de2110" d="M.3 33.9c1.6-15 260.9 208.4 260.9 208.4L.2 451.7V33.9z"/>
-  </g>
+<svg width="32" height="24" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1_2214)">
+<mask id="mask0_1_2214" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
+<rect width="32" height="24" fill="white"/>
+</mask>
+<g mask="url(#mask0_1_2214)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0H32V24H0V0Z" fill="#488444"/>
+<path d="M30.9941 12L1 22.5859V1.41309L30.9941 12Z" fill="#C2A977" stroke="#CEDCDF" stroke-width="2"/>
+<path d="M14.3711 12L-1 23.9551V0.0439453L14.3711 12Z" fill="#B33F42" stroke="#1B292B" stroke-width="2"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_1_2214">
+<rect width="32" height="24" fill="white"/>
+</clipPath>
+</defs>
 </svg>

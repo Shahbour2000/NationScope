@@ -1,17 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-za" viewBox="0 0 640 480">
-  <defs>
-    <clipPath id="za-a">
-      <path fill-opacity=".7" d="M-71.9 0h682.7v512H-71.9z"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#za-a)" transform="translate(67.4)scale(.93748)">
-    <g fill-rule="evenodd" stroke-width="1pt">
-      <path fill="#000001" d="M-71.9 407.8V104.4L154 256.1z"/>
-      <path fill="#000c8a" d="m82.2 512.1 253.6-170.6H696V512H82.2z"/>
-      <path fill="#e1392d" d="M66 0h630v170.8H335.7S69.3-1.7 66 0"/>
-      <path fill="#ffb915" d="M-71.9 64v40.4L154 256-72 407.8v40.3l284.5-192z"/>
-      <path fill="#007847" d="M-71.9 64V0h95l301.2 204h371.8v104.2H324.3L23 512h-94.9v-63.9l284.4-192L-71.8 64z"/>
-      <path fill="#fff" d="M23 0h59.2l253.6 170.7H696V204H324.3zm0 512.1h59.2l253.6-170.6H696v-33.2H324.3L23 512z"/>
-    </g>
-  </g>
+<svg width="32" height="24" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1_6149)">
+<mask id="mask0_1_6149" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
+<rect width="32" height="24" fill="white"/>
+</mask>
+<g mask="url(#mask0_1_6149)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0H32V24H0V0Z" fill="#D4D9DD"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V8H32V0H0Z" fill="#BA3636"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 16V24H32V16H0Z" fill="#1D4395"/>
+<mask id="path-5-outside-1_1_6149" maskUnits="userSpaceOnUse" x="-2" y="-7" width="36" height="38" fill="black">
+<rect fill="white" x="-2" y="-7" width="36" height="38"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M15.4286 10L0 -2V26L15.4286 14H32V10H15.4286Z"/>
+</mask>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M15.4286 10L0 -2V26L15.4286 14H32V10H15.4286Z" fill="#448241"/>
+<path d="M0 -2L1.22788 -3.5787L-2 -6.08928V-2H0ZM15.4286 10L14.2007 11.5787L14.7424 12H15.4286V10ZM0 26H-2V30.0893L1.22788 27.5787L0 26ZM15.4286 14V12H14.7424L14.2007 12.4213L15.4286 14ZM32 14V16H34V14H32ZM32 10H34V8H32V10ZM0 -2L-1.22788 -0.421296L14.2007 11.5787L15.4286 10L16.6565 8.4213L1.22788 -3.5787L0 -2ZM0 26H2V-2H0H-2V26H0ZM15.4286 14L14.2007 12.4213L-1.22788 24.4213L0 26L1.22788 27.5787L16.6565 15.5787L15.4286 14ZM32 14V12H15.4286V14V16H32V14ZM32 10H30V14H32H34V10H32ZM15.4286 10V12H32V10V8H15.4286V10Z" fill="#D4D9DD" mask="url(#path-5-outside-1_1_6149)"/>
+<path d="M0.599609 5.2002L8.59961 11.2002L9.66699 12L8.59961 12.7998L0.599609 18.7998L-1 20V4L0.599609 5.2002Z" fill="#22272B" stroke="#D5AC56" stroke-width="2"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_1_6149">
+<rect width="32" height="24" fill="white"/>
+</clipPath>
+</defs>
 </svg>

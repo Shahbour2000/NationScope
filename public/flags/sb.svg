@@ -1,13 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-sb" viewBox="0 0 640 480">
-  <defs>
-    <clipPath id="sb-a">
-      <path fill-opacity=".7" d="M0 0h682.7v512H0z"/>
-    </clipPath>
-  </defs>
-  <g fill-rule="evenodd" stroke-width="1pt" clip-path="url(#sb-a)" transform="scale(.9375)">
-    <path fill="#0000d6" d="M0 507.2 987.4 0H0z"/>
-    <path fill="#006000" d="M1024 0 27.2 512H1024z"/>
-    <path fill="#fc0" d="M1024 0h-54.9L0 485.4V512h54.9L1024 27.6z"/>
-    <path fill="#fff" d="m71.4 9.1 11.8 34.5h38.5L90.6 64.7l11.9 34.4L71.4 78 40.3 99.2l11.9-34.4-31.1-21.3h38.4zm191.1 0 11.9 34.5h38.5l-31.2 21.2 12 34.4L262.4 78l-31 21.3 11.9-34.4-31.2-21.3h38.5zm0 144.5 11.9 34.5h38.5l-31.2 21.2 12 34.4-31.2-21.3-31 21.3 11.9-34.4-31.2-21.3h38.5zm-95-71.4 11.9 34.4h38.4l-31 21.3 11.8 34.4-31-21.3-31.2 21.3 12-34.4-31.2-21.3h38.5zm-96.1 71.4 11.8 34.5h38.5l-31.1 21.2 11.9 34.4-31.1-21.3-31.1 21.3 12-34.4L21 188h38.4z"/>
-  </g>
+<svg width="32" height="24" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1_4713)">
+<mask id="mask0_1_4713" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
+<rect width="32" height="24" fill="white"/>
+</mask>
+<g mask="url(#mask0_1_4713)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="#264892"/>
+<mask id="mask1_1_4713" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="white"/>
+</mask>
+<g mask="url(#mask1_1_4713)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0 24H32V0L0 24Z" fill="#488444"/>
+<path d="M-0.782006 24.7453L-2.58575 22.2492L33.6752 -1.9543L35.4789 0.541789L-0.782006 24.7453Z" fill="#C2A977"/>
+<path d="M5.58997 3.83559H6.94348L5.94446 4.92641L6.44446 6.45082L5.01672 5.60121L3.65344 6.54652L4.08899 4.92641L3.08801 3.89223L4.44348 3.83559L5.01672 2.23402L5.58997 3.83559ZM11.2482 3.83559H12.6017L11.6027 4.92641L12.1027 6.45082L10.6749 5.60121L9.31165 6.54652L9.74719 4.92641L8.74622 3.89223L10.1017 3.83559L10.6749 2.23402L11.2482 3.83559Z" fill="#CEDCDF"/>
+<path d="M5.58997 9.83633H6.94348L5.94446 10.9262L6.44446 12.4506L5.01672 11.601L3.65344 12.5463L4.08899 10.9262L3.08801 9.892L4.44348 9.83633L5.01672 8.2338L5.58997 9.83633ZM11.2482 9.83633H12.6017L11.6027 10.9262L12.1027 12.4506L10.6749 11.601L9.31165 12.5463L9.74719 10.9262L8.74622 9.892L10.1017 9.83633L10.6749 8.2338L11.2482 9.83633ZM8.58508 6.74356H9.9386L8.93958 7.83438L9.43958 9.3588L8.01184 8.50919L6.64758 9.4545L7.08411 7.83438L6.08313 6.8002L7.4386 6.74356L8.01184 5.142L8.58508 6.74356Z" fill="#CEDCDF"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_1_4713">
+<rect width="32" height="24" fill="white"/>
+</clipPath>
+</defs>
 </svg>

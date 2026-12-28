@@ -52,7 +52,7 @@ export const en = {
     unavailable: "Unavailable",
   },
   shell: {
-    collapse: "Collapse sidebar", expand: "Expand sidebar", openMenu: "Open menu", closeMenu: "Close menu",
+    collapse: "Collapse sidebar", expand: "Expand sidebar", openMenu: "Open menu", closeMenu: "Close menu", menu: "Sections",
     searchPlaceholder: "Search players, countries, units…", searchLabel: "Search", skip: "Skip to content", loading: "Loading NationScope",
   },
   overview: {
@@ -560,7 +560,7 @@ export const ar: Messages = {
     unavailable: "غير متاح",
   },
   shell: {
-    collapse: "طيّ الشريط الجانبي", expand: "توسيع الشريط الجانبي", openMenu: "فتح القائمة", closeMenu: "إغلاق القائمة",
+    collapse: "طيّ الشريط الجانبي", expand: "توسيع الشريط الجانبي", openMenu: "فتح القائمة", closeMenu: "إغلاق القائمة", menu: "الأقسام",
     searchPlaceholder: "ابحث عن لاعبين ودول ووحدات…", searchLabel: "بحث", skip: "تخطَّ إلى المحتوى", loading: "جارٍ تحميل NationScope",
   },
   overview: {

@@ -24,92 +24,104 @@ export function isActive(path: string, href: string): boolean {
   return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
 }
 
-/** Desktop: collapsible sidebar. Mobile (<= 48rem): off-canvas drawer opened from the top bar. */
+/**
+ * Top navigation shell: brand, one dropdown per section, search in the middle, tools on the right.
+ * Below 64rem the dropdowns collapse into a single menu button that opens a full-height panel with the same groups.
+ */
 export function AppShell({ groups, labels, navLabel, brand, tools, search, foot, children }: Props) {
   const path = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
-  const [open, setOpen] = useState(false);
-  // Group open/closed state. Server and first client render show every group open (no hydration mismatch); the saved choice is applied after mount.
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  const [open, setOpen] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
 
+  useEffect(() => { setOpen(null); setMenu(false); }, [path]);
   useEffect(() => {
-    try { setCollapsed(localStorage.getItem("ns.sidebar") === "collapsed"); } catch { /* storage unavailable */ }
-  }, []);
-  useEffect(() => {
-    try { const raw = localStorage.getItem("ns.nav.closed"); if (raw) setClosed(JSON.parse(raw) as Record<string, boolean>); } catch { /* ignore */ }
-  }, []);
-  useEffect(() => { setOpen(false); }, [path]);
-  const toggleGroup = (title: string) => setClosed((c) => {
-    const next = { ...c, [title]: !c[title] };
-    try { localStorage.setItem("ns.nav.closed", JSON.stringify(next)); } catch { /* ignore */ }
-    return next;
-  });
-  useEffect(() => {
-    document.body.dataset.drawer = open ? "open" : "closed";
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(null); setMenu(false); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, []);
+  useEffect(() => {
+    document.body.dataset.drawer = menu ? "open" : "closed";
+    return () => { document.body.dataset.drawer = "closed"; };
+  }, [menu]);
 
-  const toggleCollapse = () => {
-    setCollapsed((c) => {
-      try { localStorage.setItem("ns.sidebar", c ? "expanded" : "collapsed"); } catch { /* ignore */ }
-      return !c;
-    });
-  };
+  const section = groups.find((g) => g.items.some((it) => isActive(path, it.href)))?.title ?? "";
 
   return (
-    <div className="shell" data-collapsed={collapsed} data-open={open}>
+    <div className="shell" data-menu={menu ? "open" : "closed"}>
       <a className="skip" href="#content">{labels.skip}</a>
-      <aside className="sidebar" id="sidebar" aria-label={navLabel}>
-        <div className="sidebar-head">
-          {brand}
-          <button type="button" className="icon-btn collapse-btn" onClick={toggleCollapse} aria-label={collapsed ? labels.expand : labels.collapse} aria-expanded={!collapsed}>
-            <Icon name="chevron" />
-          </button>
-          <button type="button" className="icon-btn close-btn" onClick={() => setOpen(false)} aria-label={labels.closeMenu}>
-            <Icon name="close" />
-          </button>
-        </div>
-        <nav className="side-nav">
+      <header className="topnav">
+        <div className="tn-brand">{brand}</div>
+        <nav className="tn-nav" aria-label={navLabel}>
           {groups.map((g) => {
-            const hasActive = g.items.some((it) => isActive(path, it.href));
-            // The group holding the current page is never collapsed, so the active link is always visible.
-            const isOpen = !g.title || hasActive || !closed[g.title];
+            const isOpen = open === g.title;
+            const active = g.title === section;
             return (
-              <div key={g.title || "root"} className="side-group" data-open={isOpen} data-solo={!g.title}>
-                {g.title ? (
-                  <button type="button" className="side-toggle" aria-expanded={isOpen} onClick={() => toggleGroup(g.title)}>
-                    <span className="side-title-text">{g.title}</span>
-                    <Icon name="chevron" size={14} />
-                  </button>
-                ) : null}
-                <ul className="side-items">
-                  {g.items.map((it) => (
-                    <li key={it.href}>
-                      <Link href={it.href} className="side-link" data-active={isActive(path, it.href)} aria-current={isActive(path, it.href) ? "page" : undefined} title={it.label}>
-                        <Icon name={it.icon} />
-                        <span className="side-label">{it.label}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+              <div key={g.title} className="tn-item" data-open={isOpen} data-active={active}>
+                <button
+                  type="button"
+                  className="tn-btn"
+                  aria-expanded={isOpen}
+                  aria-haspopup="true"
+                  onClick={() => setOpen(isOpen ? null : g.title)}
+                  onMouseEnter={() => setOpen(g.title)}
+                >
+                  {g.title}
+                  <Icon name="chevronr" size={13} />
+                </button>
+                <div className="tn-menu" role="menu" onMouseLeave={() => setOpen(null)}>
+                  <ul>
+                    {g.items.map((it) => (
+                      <li key={it.href}>
+                        <Link href={it.href} role="menuitem" data-active={isActive(path, it.href)} aria-current={isActive(path, it.href) ? "page" : undefined}>
+                          <Icon name={it.icon} size={16} />
+                          <span>{it.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             );
           })}
         </nav>
-        {foot ? <div className="side-foot">{foot}</div> : null}
-      </aside>
-      <div className="scrim" onClick={() => setOpen(false)} aria-hidden="true" />
-      <div className="shell-main">
-        <header className="topbar">
-          <button type="button" className="icon-btn menu-btn" onClick={() => setOpen(true)} aria-label={labels.openMenu} aria-controls="sidebar" aria-expanded={open}>
+        <div className="tn-search">{search}</div>
+        <div className="tn-tools">
+          {tools}
+          <button type="button" className="icon-btn tn-burger" onClick={() => setMenu(true)} aria-label={labels.openMenu} aria-expanded={menu} aria-controls="tn-mobile">
             <Icon name="menu" />
           </button>
-          {search}
-          <div className="topbar-tools">{tools}</div>
-        </header>
+        </div>
+      </header>
+
+      <div className="tn-mobile" id="tn-mobile" data-open={menu}>
+        <div className="tn-mobile-head">
+          <span className="side-title">{labels.menu ?? "Menu"}</span>
+          <button type="button" className="icon-btn" onClick={() => setMenu(false)} aria-label={labels.closeMenu}>
+            <Icon name="close" />
+          </button>
+        </div>
+        <nav aria-label={navLabel}>
+          {groups.map((g) => (
+            <section key={g.title} className="tn-mobile-group">
+              <h2 className="side-title">{g.title}</h2>
+              <ul>
+                {g.items.map((it) => (
+                  <li key={it.href}>
+                    <Link href={it.href} data-active={isActive(path, it.href)} aria-current={isActive(path, it.href) ? "page" : undefined} onClick={() => setMenu(false)}>
+                      <Icon name={it.icon} size={17} />
+                      <span>{it.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </nav>
+        {foot ? <div className="tn-mobile-foot">{foot}</div> : null}
+      </div>
+      <div className="scrim" data-open={menu} onClick={() => setMenu(false)} aria-hidden="true" />
+
+      <div className="shell-main">
         <main id="content">{children}</main>
       </div>
     </div>
