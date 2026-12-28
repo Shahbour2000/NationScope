@@ -252,10 +252,22 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .legend i { inline-size: 8px; block-size: 8px; border-radius: 2px; background: var(--c, var(--dim)); box-shadow: 0 0 8px color-mix(in srgb, var(--c, #888) 55%, transparent); }
 
 /* ---------- responsive ---------- */
-@media (max-width: 60rem) {
+/* Below a wide desktop the indicator strip gets its own full-width row: at 1280 the six labels
+   collide with the title when they share the line. */
+@media (max-width: 90rem) {
   .spy-banner { grid-template-columns: auto minmax(0, 1fr); }
-  .spy-inds { grid-column: 1 / -1; justify-self: stretch; display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.75rem; padding-block-start: 0.75rem; border-block-start: 1px solid var(--edge); }
+  .spy-inds {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 0.75rem 1.25rem;
+    padding-block-start: 0.8rem;
+    border-block-start: 1px solid var(--edge);
+  }
   .spy-ind { text-align: start; }
+}
+@media (max-width: 60rem) {
   .spy-hero { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 40rem) {
