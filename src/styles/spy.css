@@ -1131,3 +1131,12 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 /* The tab strip scrolls without a scrollbar or arrow buttons: light, smooth, nothing heavy taking space. */
 .spy .tabs { scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
 .spy .tabs::-webkit-scrollbar { display: none; block-size: 0; }
+
+/* A daily histogram: bars from the baseline, a hairline under them, the last bar in the full accent. */
+.barhist { margin: 0.6rem 0 0; display: grid; gap: 0.35rem; }
+.barhist-plot { display: flex; align-items: flex-end; gap: 2px; border-block-end: 1px solid rgba(255, 255, 255, 0.12); }
+.barhist-plot > span { flex: 1; min-inline-size: 1px; border-radius: 2px 2px 0 0; background: linear-gradient(to top, var(--sec-45) 0%, var(--sec-12) 100%); }
+.barhist-plot > span[data-last="true"] { background: var(--sec); }
+.barhist-x { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim-2); }
+.barhist-x span[data-at="end"] { text-align: end; }
+.barhist-x span[data-at="mid"] { text-align: center; }

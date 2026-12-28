@@ -11,6 +11,8 @@ import { ApiError, isApiError } from "@/lib/api/errors";
 import { summarizeBuilds } from "@/features/builds/classify";
 import { getMixMembers } from "@/features/builds/members";
 import { DamageBlock } from "@/features/damage/DamageBlock";
+import { BarHistogram } from "@/components/BarHistogram";
+import { RangeSwitch } from "@/features/countries/RangeSwitch";
 import { leadershipHolders } from "@/features/government/roles";
 import { PinButton } from "@/features/pins/PinButton";
 import { flagSrc } from "@/lib/flags";
@@ -271,15 +273,10 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
               </div>
             </div>
             <div style={{ display: "grid", gap: "0.5rem" }}>
-              <div className="chips">
-                {RANGES.map((r) => (
-                  <Link key={r} className="chipx" data-on={r === range} href={`${base}?range=${r}`}>{r}{m.spy.dShort}</Link>
-                ))}
-              </div>
-              <AreaChart
+              <RangeSwitch base={base} current={range} ranges={RANGES} dShort={m.spy.dShort} />
+              <BarHistogram
                 points={strip.map((h) => h.value)}
                 labels={strip.map((h) => h.label)}
-                tone="sec"
                 height={150}
                 format={(v) => nf.format(Math.round(v))}
               />
