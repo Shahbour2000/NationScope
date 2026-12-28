@@ -111,7 +111,7 @@ export async function getMarketSnapshot(): Promise<MarketSnapshot | null> {
   }
 }
 
-export interface SnapEmployee { userId: string; username: string; wagePerPoint: number | null; workCount: number | null; hiredAt: string | null }
+export interface SnapEmployee { userId: string; username: string; /** Money string in 1/10,000 gold, like every amount the API sends. */ wagePerPoint: string | null; workCount: number | null; hiredAt: string | null }
 export interface SnapCompany {
   id: string; name: string | null; itemCode: string | null; countryId: string | null; regionId: string | null;
   ownerId: string | null; ownerName: string | null; workers: number | null; level: number | null;
