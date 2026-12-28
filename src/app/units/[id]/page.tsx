@@ -6,8 +6,6 @@ import { ProfileHeader } from "@/components/ProfileHeader";
 import { Tabs } from "@/components/Tabs";
 import { Provenance } from "@/components/Provenance";
 import { StateMessage } from "@/components/StateMessage";
-import { BuildMixSkeleton, BuildMixView } from "@/features/builds/BuildMix";
-import { summarizeBuilds } from "@/features/builds/classify";
 import { CountryBadge, Flag, Money, RegionLink, StatusBadge } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import type { Display } from "@/features/entities/display";
@@ -24,12 +22,6 @@ import { formatDuration, humanizeCode } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 const skeleton = (h: string) => <div className="skeleton" style={{ blockSize: h }} />;
-
-/** Build mix; awaits the shared (cached, capped) census promise so each profile is requested once per render. */
-async function UnitBuilds({ unit, load, m, d }: { unit: UnitProfile; load: Promise<BuildLoad>; m: Messages; d: Display }) {
-  const l = await load;
-  return <BuildMixView counts={summarizeBuilds(unit.members.map((x) => x.id), l.results)} m={m.builds} nl={d.nl} link={{ entity: "unit", id: unit.id }} />;
-}
 
 async function UnitMembersSection({ unit, load, m, d, build }: { unit: UnitProfile; load: Promise<BuildLoad>; m: Messages; d: Display; build: string | null }) {
   const l = await load;
@@ -100,8 +92,6 @@ export default async function UnitProfilePage({ params, searchParams }: { params
   const totalDamage = unit.stats?.totalDamage ?? null;
   const tournamentWins = unit.stats?.tournamentWins ?? null;
   const weekPct = weeklyDamage !== null && totalDamage !== null && Number(totalDamage) > 0 ? Math.min(100, (Number(weeklyDamage) / Number(totalDamage)) * 100) : null;
-  const hqPct = unit.hq.level !== null && unit.hq.max ? Math.min(100, (unit.hq.level / unit.hq.max) * 100) : null;
-  const dormPct = unit.dorm.level !== null && unit.dorm.max ? Math.min(100, (unit.dorm.level / unit.dorm.max) * 100) : null;
   const pctOf = (v: number, max: number) => (max > 0 ? Math.min(100, Math.max(2, (v / max) * 100)) : 0);
 
   return (
@@ -212,11 +202,6 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                 <p className="hint">{u.calc}</p>
               </section>
 
-              {/* Combat readiness -> our build mix. */}
-              <section className="scard" aria-label={m.builds.title}>
-                <h2 className="scard-h"><span>{m.builds.title}</span></h2>
-                <Suspense fallback={<BuildMixSkeleton m={m.builds} nl={d.nl} />}><UnitBuilds unit={unit} load={load} m={m} d={d} /></Suspense>
-              </section>
             </div>
 
             <div className="ucol">
@@ -262,28 +247,6 @@ export default async function UnitProfilePage({ params, searchParams }: { params
             </div>
           </div>
 
-          <div className="scols" data-2 style={{ marginBlockStart: "1.1rem" }}>
-            {/* Pill activity -> headquarters and dormitories with their progress and their economics. */}
-            <section className="scard">
-              <h2 className="scard-h"><span><Icon name="landmark" size={14} />{u.hq}</span><small>{u.level} {unit.hq.level ?? "—"}{unit.hq.max !== null ? ` / ${unit.hq.max}` : ""}</small></h2>
-              {hqPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${hqPct}%` }} /></span> : null}
-              <dl className="kvg" style={{ marginBlockStart: "0.6rem" }}>
-                {unit.hq.attackBonus !== null ? <div><dt>{u.attackBonus}</dt><dd>{unit.hq.attackBonus}</dd></div> : null}
-                {unit.hq.nextAttackBonus !== null ? <div><dt>{u.nextLevel}</dt><dd>{unit.hq.nextAttackBonus}</dd></div> : null}
-                {unit.upgrades.hqMaintenance !== null ? <div><dt>{u.maintenance}</dt><dd><Money value={unit.upgrades.hqMaintenance} d={d} /></dd></div> : null}
-                {unit.upgrades.hqDowngrade ? <div><dt>{u.downgrade}</dt><dd>{u.level} {unit.upgrades.hqDowngrade.level ?? "—"}{unit.upgrades.hqDowngrade.steelRefund !== null ? <> · {nf.format(unit.upgrades.hqDowngrade.steelRefund)} {u.steel}</> : null}{unit.upgrades.hqDowngrade.blocked ? <> · {u.blocked}: {humanizeCode(unit.upgrades.hqDowngrade.blocked)}</> : null}</dd></div> : null}
-                {unit.operations.hqStatus ? <div><dt>{s.status}</dt><dd>{humanizeCode(unit.operations.hqStatus)}</dd></div> : null}
-              </dl>
-              <h2 className="scard-h" style={{ marginBlockStart: "1rem" }}><span><Icon name="home" size={14} />{u.dorm}</span><small>{u.level} {unit.dorm.level ?? "—"}{unit.dorm.max !== null ? ` / ${unit.dorm.max}` : ""}</small></h2>
-              {dormPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${dormPct}%` }} /></span> : null}
-              <dl className="kvg" style={{ marginBlockStart: "0.6rem" }}>
-                <div><dt>{u.capacity}</dt><dd>{unit.dorm.capacity ?? unit.capacity ?? "—"}</dd></div>
-                {unit.dorm.nextCapacity !== null ? <div><dt>{u.nextLevel}</dt><dd>{unit.dorm.nextCapacity}</dd></div> : null}
-                {unit.upgrades.dormMaintenance !== null ? <div><dt>{u.maintenance}</dt><dd><Money value={unit.upgrades.dormMaintenance} d={d} /></dd></div> : null}
-                {unit.upgrades.dormDowngrade ? <div><dt>{u.downgrade}</dt><dd>{u.level} {unit.upgrades.dormDowngrade.level ?? "—"}{unit.upgrades.dormDowngrade.steelRefund !== null ? <> · {nf.format(unit.upgrades.dormDowngrade.steelRefund)} {u.steel}</> : null}{unit.upgrades.dormDowngrade.blocked ? <> · {u.blocked}: {humanizeCode(unit.upgrades.dormDowngrade.blocked)}</> : null}</dd></div> : null}
-              </dl>
-            </section>
-
             {/* Mercenary contracts -> our tournaments, as a table. */}
             <section className="scard">
               <h2 className="scard-h"><span><Icon name="trophy" size={14} />{u.tournaments}</span><small>{unit.tournaments.length}</small></h2>
@@ -304,7 +267,6 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                 </div>
               )}
             </section>
-          </div>
 
           <section className="scard" style={{ marginBlockStart: "1.1rem" }}>
             <h2 className="scard-h"><span><Icon name="contract" size={14} />{u.details}</span><small>{unit.members.length}</small></h2>

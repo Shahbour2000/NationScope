@@ -62,12 +62,12 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                       </div>
                     </div>
                   </td>
-                  <td data-label={b.column}>{r.build ? <BuildMark kind={r.build} size={15} label={buildLabel(r.build)} /> : <span className="muted">—</span>}</td>
+                  <td data-label={b.column}>{r.build ? <BuildMark kind={r.build} size={17} label={buildLabel(r.build)} /> : <span className="muted">—</span>}</td>
                   <td data-label={m.buffCol}>
                     {!r.buffKnown
                       ? <span className="muted" title={m.buffPending}>—</span>
                       : r.buff
-                        ? <span className="pillcell" data-kind={r.buff.kind} title={r.buff.label}><Icon name={r.buff.kind === "buff" ? "pill" : "skull"} size={13} /><b dir="ltr">{r.buff.text}</b></span>
+                        ? <span className="pillcell" data-kind={r.buff.kind} title={r.buff.label}><Icon name="pill" size={16} /><b dir="ltr">{r.buff.text}</b></span>
                         : <span className="muted" title={m.buffNone}>—</span>}
                   </td>
                   <td data-label={m.country}>{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>

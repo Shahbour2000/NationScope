@@ -110,7 +110,7 @@ export function ProfileHeader({
                 const body = (
                   <>
                     <b>{x.value}</b>
-                    <span>{x.icon ? <Icon name={x.icon} size={12} /> : null}{x.label}</span>
+                    <span>{x.icon ? <Icon name={x.icon} size={14} /> : null}{x.label}</span>
                     {x.hint ? <small>{x.hint}</small> : null}
                   </>
                 );
