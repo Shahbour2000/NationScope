@@ -36,6 +36,16 @@ export const statsEn = {
     note: "Damage dealt counts the country's citizens, wherever they fought. Damage taken is what the opposing side dealt in battles the country fought. Days are the game's UTC days, and the window ends yesterday.",
     snapshot: "Snapshot collected", loading: "The 30-day record has not been published yet. It is collected once a day, out of band.",
   },
+  diplomacy: {
+    title: "Diplomacy map",
+    intro: "Every relation a country has, not only formal alliances: defensive pacts, truces, war declarations, a sworn enemy and protectorates. Pick a country to see all of its relations in one place.",
+    pick: "Country", show: "Show", legend: "Legend", none: "No relations.",
+    alliance: "Alliance", pact: "Defensive pact", pactSuspended: "Pact suspended", truce: "Truce", war: "War", enemy: "Sworn enemy", protectorate: "Protectorate", embassy: "Embassy",
+    relations: "Relations", partners: "Partners", counts: "This country has", viewAll: "All countries", viewFocus: "One country",
+    allWars: "Active wars", allAlliances: "Alliances", noAllies: "Not in an alliance", suspended: "suspended",
+    note: "A pact links two countries that defend each other; a suspended pact still exists but is not in force. A truce is a non-aggression law. A sworn enemy is set by law and carries a damage bonus against that country. Wars are declared wars that have not ended.",
+    snapshot: "Snapshot collected", loading: "The diplomacy snapshot has not been published yet.",
+  },
 };
 
 export const statsAr: typeof statsEn = {
@@ -68,6 +78,16 @@ export const statsAr: typeof statsEn = {
     window: "الفترة", none: "مفيش سجل للدولة دي في الفترة.", pickCountry: "الدولة", view: "اعرض",
     note: "«ضرر اتعمل» هو ضرر مواطني الدولة في أي مكان قاتلوا فيه. «ضرر اتاخد» هو اللي عملته الجهة المقابلة في المعارك اللي خاضتها الدولة. الأيام بأيام اللعبة (UTC) والفترة بتنتهي إمبارح.",
     snapshot: "السنابشوت متجمّع", loading: "سجل الـ٣٠ يوم لسه ما اتنشرش. بيتجمع مرة في اليوم بره دورة الطلب.",
+  },
+  diplomacy: {
+    title: "خريطة العلاقات",
+    intro: "كل علاقات الدولة، مش التحالف الرسمي بس: اتفاقيات دفاع مشترك، هدن، إعلانات حرب، عدو لدود، وحمايات. اختار دولة تشوف كل علاقاتها في مكان واحد.",
+    pick: "الدولة", show: "اعرض", legend: "المفتاح", none: "مفيش علاقات.",
+    alliance: "تحالف", pact: "اتفاق دفاع مشترك", pactSuspended: "اتفاق موقوف", truce: "هدنة", war: "حرب", enemy: "عدو لدود", protectorate: "حماية", embassy: "سفارة",
+    relations: "العلاقات", partners: "الأطراف", counts: "الدولة عندها", viewAll: "كل الدول", viewFocus: "دولة واحدة",
+    allWars: "الحروب النشطة", allAlliances: "التحالفات", noAllies: "مش في تحالف", suspended: "موقوف",
+    note: "الاتفاق بيربط دولتين بيدافعوا عن بعض؛ الاتفاق الموقوف لسه موجود بس مش سارٍ. الهدنة قانون عدم اعتداء. العدو اللدود بيتحدد بقانون وبيدي بونص ضرر ضده. الحروب هي إعلانات حرب ما انتهتش.",
+    snapshot: "السنابشوت متجمّع", loading: "سنابشوت العلاقات لسه ما اتنشرش.",
   },
 };
 
