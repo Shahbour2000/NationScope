@@ -1123,3 +1123,11 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 
 /* Whatever follows a chart starts below its axis labels, never on the same line. */
 .chart + .hint, .chart + .sec-note { margin-block-start: 0.55rem; }
+
+/* A stat whose glyph is a direct child, like the online dot, takes the figure's tone too. */
+.spy .phead-stat[data-tone="good"] > .icon { color: var(--good); }
+/* A pinned Watch button is amber all the way through, glyph included. */
+.spy .phead-tools .pinbtn[data-pinned="true"] .icon { color: #f5c542; }
+/* The tab strip scrolls without a scrollbar or arrow buttons: light, smooth, nothing heavy taking space. */
+.spy .tabs { scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
+.spy .tabs::-webkit-scrollbar { display: none; block-size: 0; }
