@@ -782,3 +782,33 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .spy .spy-title { font-size: 22px; line-height: 28px; }
   .spy .table, .spy .dtable, .spy .members-table { font-size: 12.5px; }
 }
+
+/* ---------- no borders ----------
+   Every bordered card, pill and panel loses its outline. Definition comes from spacing, a surface tint and a single
+   hairline (an inset shadow, never a border) where a separation is genuinely needed. */
+.spy .panel, .spy .state, .spy .stat, .spy .tile, .spy .card, .spy .metric, .spy .leader, .spy .seat-card,
+.spy .mlist li, .spy .roundlist li, .spy .info, .spy .tablewrap, .spy .phead, .spy .hero, .spy .versus,
+.spy .kpi, .spy .stat2, .spy .pin-panel, .spy .sugg, .spy .pre, .spy .seg, .spy .scard, .spy .lb-topcard,
+.spy .heat td, .spy .banner, .spy .provenance, .spy .spy-inds, .spy .bl-row, .spy .tile[data-empty="true"] {
+  border: 0;
+}
+.spy .panel, .spy .card, .spy .metric, .spy .leader, .spy .seat-card, .spy .mlist li, .spy .roundlist li,
+.spy .info, .spy .phead, .spy .hero, .spy .versus, .spy .kpi, .spy .stat2, .spy .scard, .spy .lb-topcard,
+.spy .bl-row {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.spy .scard, .spy .lb-topcard, .spy .tablewrap, .spy .phead, .spy .heat td, .spy .tile, .spy .stat2, .spy .kpi { border-radius: 0; }
+/* Pills become plain text on a faint tint: no outline, no capsule radius. */
+.spy .spill, .spy .badge, .spy .chip, .spy .keys li, .spy .pinbtn, .spy .env-badge, .spy .btn-ghost,
+.spy .src, .spy .bbadge, .spy .rk, .spy .tab-count, .spy .badgelist li, .spy .buffcell, .spy .rar,
+.spy .searchbox, .spy .field, .spy .pager a, .spy .pager span, .spy .sugg-type, .spy .lb-topcard {
+  border: 0;
+  border-radius: 5px;
+}
+.spy .pinbtn, .spy .btn-ghost, .spy .env-badge, .spy .searchbox, .spy .spill, .spy .badge, .spy .chip,
+.spy .keys li, .spy .rk, .spy .src, .spy .bbadge, .spy .tab-count, .spy .badgelist li {
+  background: rgba(255, 255, 255, 0.05);
+}
+.spy .pinbtn[data-pinned="true"] { background: rgba(224, 64, 251, 0.16); }
+/* The only rules that stay: one hairline under the top-three strip, and one above each profile section. */
+.spy .lb-top { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06); padding-block-end: 0.9rem; }
