@@ -612,3 +612,6 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 /* "vs" between two countries in a war banner title */
 .spy-vs { font-size: 0.62em; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim-2); margin-inline: 0.1rem; }
+
+/* The home hero's globe fades into the surface instead of sitting in a visible rectangle. */
+.spy .hero-globe { mask-image: radial-gradient(closest-side, #000 52%, transparent 96%); -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 96%); }

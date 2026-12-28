@@ -59,9 +59,9 @@ export default async function TournamentDetailPage({ params }: { params: Promise
         label={kindLabel}
         title={<span dir="auto">{ed.name ?? ed.periodKey ?? ed.id}</span>}
         inds={[
-          { label: t.starts, value: stateLabel, tone: "sec" as const },
-          { label: t.entrants, value: nf.format(ed.entrants.length) },
+          { label: t.entrants, value: nf.format(ed.entrants.length), tone: "sec" as const },
           ...(ed.totalRounds != null ? [{ label: t.rounds, value: nf.format(ed.totalRounds) }] : []),
+          { label: t.finished, value: stateLabel },
         ]}
       />
       <section className={s.hero}>
