@@ -321,6 +321,42 @@ async function partMarket() {
   return true;
 }
 
+// ----------------------------------------------------------------- citizens
+
+async function partCitizens() {
+  console.log("citizens: who lives where, so a company owner has a nationality");
+  const countries = list(await api("/countries", "countries"), "countries").filter((c) => c?.id);
+  const out = {};
+  const pending = [];
+  for (const c of countries) {
+    if (!c.citizens) continue;
+    const k = `citizens_${c.id}`;
+    const cached = fs.existsSync(path.join(CACHE, `${key(k)}.json`));
+    if (!cached && overBudget()) { pending.push(c.id); continue; }
+    const people = [];
+    let offset = 0;
+    for (;;) {
+      const data = await api(`/countries/${c.id}/citizens?limit=100&offset=${offset}`, `${k}_${offset}`);
+      const rows = list(data, "citizens");
+      for (const r of rows) {
+        people.push({ id: r.id, username: r.username, countryId: r.countryId ?? c.id, active: !!r.active, level: num(r.level), lastActiveAt: r.lastActiveAt ?? null, regionId: r.regionId ?? null });
+      }
+      if (!data?.hasMore || rows.length === 0) break;
+      offset += rows.length;
+      if (overBudget()) { pending.push(c.id); break; }
+    }
+    out[c.id] = people;
+  }
+  if (pending.length) {
+    console.log(`  ${pending.length} citizen lists still missing. Run the same command again.`);
+    return false;
+  }
+  const byUser = {};
+  for (const [cid, people] of Object.entries(out)) for (const p of people) byUser[p.id] = cid;
+  write("citizens.json", { generatedAt: new Date().toISOString(), source: BASE, total: Object.keys(byUser).length, byUser, countries: out });
+  return true;
+}
+
 // ---------------------------------------------------------------- companies
 
 async function partCompanies() {
@@ -371,7 +407,7 @@ async function partCompanies() {
 const parts = PART === "all" ? ["countries", "records", "market", "companies"] : [PART];
 const done = [];
 for (const part of parts) {
-  const run = { countries: partCountries, records: partRecords, market: partMarket, companies: partCompanies }[part];
+  const run = { countries: partCountries, records: partRecords, market: partMarket, companies: partCompanies, citizens: partCitizens }[part];
   if (!run) { console.error(`Unknown part: ${part}`); process.exit(2); }
   const finished = await run();
   if (finished) done.push(part);
