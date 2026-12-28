@@ -74,7 +74,7 @@ export function ProfileHeader({
           {actions}
           {mini && mini.length > 0 ? (
             <span className="phead-minis">
-              {mini.map((b) => <span className="pmini" key={b.title} title={b.title}><b>{b.value}</b><Icon name={b.icon} size={14} /></span>)}
+              {mini.map((b) => <span className="pmini" key={b.title} title={b.title}><Icon name={b.icon} size={14} /><b>{b.value}</b></span>)}
             </span>
           ) : null}
         </div>
@@ -103,8 +103,9 @@ export function ProfileHeader({
               {shown.filter((x) => (x.row ?? 1) === row).map((x) => {
                 const body = (
                   <>
+                    {x.icon ? <Icon name={x.icon} size={18} /> : null}
                     <b>{x.value}</b>
-                    <span>{x.icon ? <Icon name={x.icon} size={18} /> : null}{x.label}</span>
+                    <span>{x.label}</span>
                     {x.hint ? <small>{x.hint}</small> : null}
                   </>
                 );

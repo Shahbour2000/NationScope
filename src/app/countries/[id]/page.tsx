@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { DiscordButton } from "@/components/DiscordButton";
 import { Icon } from "@/components/Icon";
+import { AreaChart } from "@/components/AreaChart";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { Provenance } from "@/components/Provenance";
 import { Tabs } from "@/components/Tabs";
@@ -112,12 +113,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         infoLabel={m.pagesUi.head.information}
         wideInfo
         stats={[
-          { label: c.development, value: devNow == null ? null : nf.format(devNow), tone: "sec" },
           { label: c.citizens, value: total == null ? null : nf.format(total) },
-          { label: c.treasury, value: p.treasury?.money ? <Money value={p.treasury.money} d={d} /> : null },
-          { label: c.taxToday, value: p.taxes?.revenueToday ? <Money value={p.taxes.revenueToday} d={d} /> : null },
-          { label: c.wars, value: activeWars, tone: activeWars > 0 ? "bad" : undefined },
-          { label: c.battles, value: battles.length },
         ]}
         tabs={<Tabs items={tabs} label={p.name} />}
       />
@@ -250,11 +246,13 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
                   <Link key={r} className="chipx" data-on={r === range} href={`${base}?range=${r}`}>{r}{m.spy.dShort}</Link>
                 ))}
               </div>
-              <div className="spy-days" aria-hidden="true">
-                {strip.map((h, i) => (
-                  <i key={h.label} data-cur={i === strip.length - 1} style={{ blockSize: stripMax ? `${Math.max(6, (h.value / stripMax) * 100)}%` : "6px" }} />
-                ))}
-              </div>
+              <AreaChart
+                points={strip.map((h) => h.value)}
+                labels={strip.map((h) => h.label)}
+                tone="sec"
+                height={150}
+                format={(v) => nf.format(Math.round(v))}
+              />
               <dl className="kvg">
                 <div><dt>{s.average}</dt><dd>{devFmt(devAvg)}</dd></div>
                 <div><dt>{s.peak}</dt><dd>{devFmt(devPeak)}</dd></div>

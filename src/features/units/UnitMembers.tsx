@@ -67,13 +67,13 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                     {!r.buffKnown
                       ? <span className="muted" title={m.buffPending}>—</span>
                       : r.buff
-                        ? <span className="pillcell" data-kind={r.buff.kind} title={r.buff.label}><b dir="ltr">{r.buff.text}</b><Icon name={r.buff.kind === "buff" ? "buff" : "debuff"} size={15} /></span>
+                        ? <span className="pillcell" data-kind={r.buff.kind} title={r.buff.label}><Icon name={r.buff.kind === "buff" ? "buff" : "debuff"} size={15} /><b dir="ltr">{r.buff.text}</b></span>
                         : <span className="pillcell" data-kind="ready" title={m.buffNone}>{m.ready}</span>}
                   </td>
                   <td data-label={m.country}>{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>
                   <td data-label={m.weekly} className="num">
                     <div className="dmgcell">
-                      <span className="dmg-fig">{fmt(r.weeklyDamage)}{r.weeklyDamage != null ? <Icon name="war" size={12} /> : null}</span>
+                      <span className="dmg-fig">{r.weeklyDamage != null ? <Icon name="war" size={12} /> : null}{fmt(r.weeklyDamage)}</span>
                       {pct !== null ? <span className="dmgbar" aria-hidden="true"><span style={{ inlineSize: `${pct}%` }} /></span> : null}
                     </div>
                   </td>

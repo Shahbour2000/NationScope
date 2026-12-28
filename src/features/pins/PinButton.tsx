@@ -13,8 +13,8 @@ export function PinButton({ target, labels }: { target: PinTarget; labels: Messa
   const pinned = has(target.type, target.id);
   return (
     <button type="button" className="pinbtn" data-pinned={pinned} aria-pressed={pinned} onClick={() => toggle({ ...target, at: Date.now() })}>
-      <Icon name={pinned ? "pinoff" : "pin"} size={16} />
-      <span>{pinned ? labels.pinned : labels.pin}</span>
+      <Icon name="bookmark" size={14} />
+      <span>{pinned ? labels.watching : labels.watch}</span>
       <span className="sr-only" role="status">{pinned ? labels.added : labels.removed}</span>
     </button>
   );

@@ -415,7 +415,7 @@ export const en = {
   historyPage: { title: "World events", intro: "Treaties, laws, battles and territory changes across the world.", type: "Type", when: "When", what: "Event", countries: "Countries", allTypes: "All types", noMatch: "No events match.", sumNote: "Showing the latest events returned by the API." },
   articlesPage: { title: "Articles", intro: "Latest articles from player newspapers.", by: "By", views: "views", comments: "comments", official: "Official", published: "Published", noArticles: "No articles returned." },
   pins: {
-    title: "Pinned", pin: "Pin", pinned: "Pinned", unpin: "Unpin", close: "Close", added: "Added to pins", removed: "Removed from pins",
+    title: "Pinned", pin: "Pin", pinned: "Pinned", unpin: "Unpin", close: "Close", added: "Added to pins", removed: "Removed from pins", watch: "Watch", watching: "Watching",
     empty: "Nothing pinned yet. Use the Pin button on a country, player, alliance, party or military unit page to keep it here.",
     deviceNote: "Pins are saved in this browser on this device only.",
     groups: { country: "Countries", player: "Players", alliance: "Alliances", party: "Parties", unit: "Military units" },
@@ -951,7 +951,7 @@ export const ar: Messages = {
   historyPage: { title: "أحداث العالم", intro: "المعاهدات والقوانين والمعارك وتغيرات الأراضي حول العالم.", type: "النوع", when: "الوقت", what: "الحدث", countries: "الدول", allTypes: "كل الأنواع", noMatch: "لا أحداث مطابقة.", sumNote: "عرض أحدث الأحداث التي تعيدها الواجهة." },
   articlesPage: { title: "المقالات", intro: "أحدث المقالات من صحف اللاعبين.", by: "بقلم", views: "مشاهدة", comments: "تعليق", official: "رسمي", published: "نُشر", noArticles: "لم تُرجع الواجهة أي مقالات." },
   pins: {
-    title: "المثبّتة", pin: "تثبيت", pinned: "مثبّت", unpin: "إلغاء التثبيت", close: "إغلاق", added: "أُضيف إلى المثبّتات", removed: "أُزيل من المثبّتات",
+    title: "المثبّتة", pin: "تثبيت", pinned: "مثبّت", unpin: "إلغاء التثبيت", close: "إغلاق", added: "أُضيف إلى المثبّتات", removed: "أُزيل من المثبّتات", watch: "مراقبة", watching: "قيد المراقبة",
     empty: "لا شيء مثبّت بعد. استخدم زر التثبيت في صفحة دولة أو لاعب أو تحالف أو حزب أو وحدة عسكرية لتبقى هنا.",
     deviceNote: "تُحفظ المثبّتات في هذا المتصفح وعلى هذا الجهاز فقط.",
     groups: { country: "الدول", player: "اللاعبون", alliance: "التحالفات", party: "الأحزاب", unit: "الوحدات العسكرية" },

@@ -173,7 +173,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                                 {x.countryId ? <Flag id={x.countryId} d={d} /> : null}
                               </span>
                             </td>
-                            <td className="num"><b className="dmg-fig">{x.weeklyDamage ? compact.format(Number(x.weeklyDamage)) : "—"}{x.weeklyDamage ? <Icon name="war" size={12} /> : null}</b></td>
+                            <td className="num"><b className="dmg-fig">{x.weeklyDamage ? <><Icon name="war" size={12} />{compact.format(Number(x.weeklyDamage))}</> : "—"}</b></td>
                             <td className="num" style={{ color: "var(--dim)" }}>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</td>
                           </tr>
                         ))}
@@ -202,8 +202,8 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                 <h2 className="scard-h"><span>{u.members}</span><small>{sum.count}{unit.capacity !== null ? ` / ${unit.capacity}` : ""}</small></h2>
                 <div className="tilegrid">
                   <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.online}</span><span className="kpi-val">{sum.onlineKnown > 0 ? sum.online : "—"}</span></span></div>
-                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{u.buffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : buffCount} <Icon name="buff" size={13} /></span></span></div>
-                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{u.debuffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : debuffCount} <Icon name="debuff" size={13} /></span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label"><Icon name="buff" size={13} /> {u.buffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : buffCount}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label"><Icon name="debuff" size={13} /> {u.debuffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : debuffCount}</span></span></div>
                 </div>
               </section>
 

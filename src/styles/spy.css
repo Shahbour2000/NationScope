@@ -175,7 +175,7 @@
 }
 .scard-h > span { display: inline-flex; align-items: center; gap: 0.45rem; }
 .scard-h .icon { color: var(--sec); }
-.scard-h small { font-size: 10.5px; letter-spacing: 0.04em; color: var(--dim-2); text-transform: none; font-weight: 500; }
+.scard-h small { font-size: 11.5px; letter-spacing: 0.04em; color: var(--dim-2); text-transform: none; font-weight: 500; }
 .scard-h a { font-size: 11px; letter-spacing: 0.02em; text-transform: none; color: var(--sec); }
 
 .scols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem 2.25rem; margin-block: 1rem; align-items: start; }
@@ -240,9 +240,9 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 /* In a ranked table the numeral is the only lit thing: first yellow, second silver, third bronze, the rest muted.
    Names and avatars stay plain - no glow, no medals, no crowns, no chips. */
-.dtable .rank[data-rank="1"] { color: #f5c542; }
-.dtable .rank[data-rank="2"] { color: #cfd8ea; }
-.dtable .rank[data-rank="3"] { color: #cd7f32; }
+.dtable .rank[data-rank="1"] { color: #f5c542; text-shadow: 0 0 10px rgba(245, 197, 66, 0.55), 1px 1px 0 rgba(0, 0, 0, 0.6); }
+.dtable .rank[data-rank="2"] { color: #cfd8ea; text-shadow: 0 0 10px rgba(207, 216, 234, 0.45), 1px 1px 0 rgba(0, 0, 0, 0.6); }
+.dtable .rank[data-rank="3"] { color: #cd7f32; text-shadow: 0 0 10px rgba(205, 127, 50, 0.5), 1px 1px 0 rgba(0, 0, 0, 0.6); }
 
 /* A damage figure reads red and carries the flame, with the glyph on the right of the number. */
 .dmg-fig { display: inline-flex; align-items: center; gap: 4px; color: var(--build-war); font-variant-numeric: tabular-nums; }
@@ -256,7 +256,7 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .kvg { display: grid; gap: 0.05rem; margin: 0; }
 .kvg > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; padding-block: 0.34rem; border-block-end: 1px solid rgba(255, 255, 255, 0.04); }
 .kvg > div:last-child { border-block-end: 0; }
-.kvg dt { font-size: 12.5px; color: var(--dim); margin: 0; }
+.kvg dt { font-size: 13.5px; color: var(--dim); margin: 0; }
 .kvg dd { margin: 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
 
 /* list rows used inside cards */
@@ -267,14 +267,14 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .slist b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* small pill used for counts and tags */
-.spill { font-size: 11px; font-weight: 600; padding: 0.12rem 0.5rem; border-radius: 999px; border: 1px solid var(--edge-2); color: var(--dim); white-space: nowrap; }
+.spill { font-size: 12px; font-weight: 600; padding: 0.12rem 0.5rem; border-radius: 999px; border: 1px solid var(--edge-2); color: var(--dim); white-space: nowrap; }
 .spill[data-tone="sec"] { border-color: var(--sec-30); color: var(--sec); background: var(--sec-08); }
 .spill[data-tone="good"] { border-color: rgba(52, 211, 153, 0.35); color: var(--good); background: rgba(52, 211, 153, 0.08); }
 .spill[data-tone="bad"] { border-color: rgba(251, 113, 133, 0.35); color: var(--bad); background: rgba(251, 113, 133, 0.08); }
 
 /* legend row (timeline categories, build mixes) */
 .legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin: 0; padding: 0; list-style: none; }
-.legend li { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 11.5px; color: var(--dim); }
+.legend li { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 12.5px; color: var(--dim); }
 .legend i { inline-size: 8px; block-size: 8px; border-radius: 2px; background: var(--c, var(--dim)); box-shadow: 0 0 8px color-mix(in srgb, var(--c, #888) 55%, transparent); }
 
 /* ---------- responsive ---------- */
@@ -318,7 +318,7 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 /* Inside a spy page the sections are separated by rules, not by boxes: strip the nested containers. */
 .spy .panel, .spy .card { background: transparent; border: 0; border-radius: 0; padding: 0; }
 .spy .tablewrap { border: 0; background: transparent; border-radius: 0; }
-.spy .table { font-size: 13.5px; }
+.spy .table { font-size: 15px; }
 .spy .table th { background: transparent; }
 
 /* ============================================================================
@@ -432,7 +432,7 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 /* ---------- tables ---------- */
 .spy .tablewrap { border: 0; background: transparent; border-radius: 0; }
-.spy .table { font-size: 13.5px; }
+.spy .table { font-size: 15px; }
 .spy .table th {
   background: transparent;
   color: var(--dim-2);
@@ -854,7 +854,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 /* The user reads our unit page as smaller than the reference, so the tile values and label pairs run one step larger. */
 .spy .ucol .kpi-val { font-size: 22px; letter-spacing: -0.02em; }
 .spy .ucol .kpi-label { font-size: 10.5px; }
-.spy .ucol .kvg dt { font-size: 13px; }
+.spy .ucol .kvg dt { font-size: 13.5px; }
 .spy .ucol .kvg dd { font-size: 15px; }
 .spy .ucol .hint { font-size: 12.5px; }
 .spy .ucol .scard-h { font-size: 12.5px; }
@@ -903,9 +903,12 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .spy .pmini-pop dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .spy .pmini-pop dt { font-size: 12px; color: var(--dim); }
 .spy .pmini-pop dd { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-2); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-.spy .phead-tools .pinbtn { min-block-size: 1.7rem; padding-inline: 0.55rem; font-size: 11.5px; gap: 0.3rem; background: rgba(255, 255, 255, 0.05); transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease; }
-.spy .phead-tools .pinbtn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.1); color: #fff; }
-.spy .phead-tools .pinbtn:active { transform: translateY(0) scale(0.97); }
+/* The Watch control, built the way the reference builds it: a quiet hairline chip that reads WATCH, and turns amber
+   and says WATCHING once the entity is on the watch list. */
+.spy .phead-tools .pinbtn { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 1.75rem; padding: 0.2rem 0.65rem; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); border-radius: 6px; transition: color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease; }
+.spy .phead-tools .pinbtn:hover { color: var(--ink-2); box-shadow: inset 0 0 0 1px rgba(245, 197, 66, 0.35); }
+.spy .phead-tools .pinbtn:active { transform: scale(0.98); }
+.spy .phead-tools .pinbtn[data-pinned="true"] { color: #f5c542; background: rgba(245, 197, 66, 0.12); box-shadow: inset 0 0 0 1px rgba(245, 197, 66, 0.4); }
 .spy .phead-tools .pinbtn .icon { inline-size: 13px; block-size: 13px; }
 .spy .pmini .icon { color: var(--sec); }
 .spy .pmini b { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -993,14 +996,31 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .spy .btn-discord, .spy a.btn-discord, .spy .phead .btn-discord { color: #fff; }
 .spy .btn-discord:hover, .spy a.btn-discord:hover { color: #fff; background: #4752c4; }
 
+/* Charts: four dashed horizontal gridlines, no frame, no vertical rules, a soft area under the line, small axis
+   labels. The series colour is the block's tone, so a chart never introduces a colour of its own. */
+.chart { margin: 0.6rem 0 0; display: grid; gap: 0.35rem; }
+.chart-plot { position: relative; padding-inline-start: 2.4rem; block-size: 100%; }
+.chart-y { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 2.2rem; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-block: 0.1rem; font-size: 10.5px; color: var(--dim-2); font-variant-numeric: tabular-nums; }
+.chart-svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.chart-svg line { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
+.chart-area { fill: currentColor; opacity: 0.14; }
+.chart-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chart[data-tone="sec"] { color: var(--sec); }
+.chart[data-tone="good"] { color: var(--good); }
+.chart[data-tone="bad"] { color: var(--bad); }
+.chart[data-tone="warm"] { color: #f5a623; }
+.chart-x { display: flex; justify-content: space-between; padding-inline-start: 2.4rem; font-size: 10.5px; color: var(--dim-2); }
+.chart-x span[data-at="end"] { text-align: end; }
+.chart-x span[data-at="mid"] { text-align: center; }
+
 /* A live battle card: the attacker on the left, the score and the round in the middle, the defender on the right,
    and a quiet strip under it carrying the ground and the next update. One card per battle, nothing overlapping. */
 /* One quiet line under a section heading: what the block shows, in a sentence. */
 .sec-note { margin: -0.15rem 0 0.7rem; font-size: 12.5px; line-height: 1.5; color: var(--dim); max-inline-size: 62rem; }
-.battlecards { display: grid; gap: 0.7rem; }
-.battlecard { display: block; background: rgba(255, 255, 255, 0.02); color: inherit; text-decoration: none; }
+.battlecards { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 34rem)); }
+.battlecard { display: block; max-inline-size: 34rem; background: rgba(255, 255, 255, 0.02); color: inherit; text-decoration: none; }
 .battlecard:hover { background: rgba(255, 255, 255, 0.035); text-decoration: none; }
-.bc-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; padding: 0.85rem 0.9rem 0.75rem; }
+.bc-main { display: grid; grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 1fr) 2.4rem; align-items: center; gap: 0.75rem; padding: 0.8rem 0.85rem 0.7rem; }
 .bc-side { display: grid; gap: 0.25rem; min-inline-size: 0; }
 .bc-side-r { justify-items: end; text-align: end; }
 .bc-top { display: inline-flex; align-items: center; gap: 0.5rem; min-inline-size: 0; }
