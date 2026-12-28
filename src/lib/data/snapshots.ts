@@ -61,3 +61,29 @@ export async function getCountriesSnapshot(): Promise<CountriesSnapshot | null> 
     return null;
   }
 }
+
+export interface CountryRecord {
+  dealtByDay: Record<string, number>;
+  dealt: number; taken: number; wins: number; losses: number;
+  asAttacker: number; asDefender: number; battles: number;
+  firstCovered: string | null; listTruncated: boolean;
+}
+
+export interface RecordsSnapshot {
+  generatedAt: string; source: string;
+  window: { from: string; to: string; days: number };
+  days: string[];
+  countries: Record<string, CountryRecord>;
+}
+
+/** The 30-day record per country, or null when it has not been published yet. */
+export async function getRecordsSnapshot(): Promise<RecordsSnapshot | null> {
+  try {
+    const res = await fetch(`${REMOTE}/records.json`, { next: { revalidate: 3600 } });
+    if (!res.ok) return null;
+    const data = (await res.json()) as RecordsSnapshot;
+    return data && typeof data === "object" && data.countries ? data : null;
+  } catch {
+    return null;
+  }
+}
