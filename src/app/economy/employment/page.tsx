@@ -117,7 +117,7 @@ export default async function EmploymentPage({ searchParams }: { searchParams: P
                         {r.company.regionId ? <RegionLink id={r.company.regionId} d={d} /> : null}
                       </span>
                     </td>
-                    <td className="num" data-label={m.wage}>{r.wagePerPoint === null ? "—" : formatMoney(r.wagePerPoint, d.nl) ?? "—"}</td>
+                    <td className="num" data-label={m.wage}>{formatMoney(r.wagePerPoint, d.nl) ?? "—"}</td>
                     <td className="num" data-label={m.shifts}>{r.workCount === null ? "—" : nf.format(r.workCount)}</td>
                     <td data-label={m.hired}>{formatDate(r.hiredAt, d.nl) ?? "—"}</td>
                   </tr>
