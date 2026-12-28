@@ -615,3 +615,10 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 /* The home hero's globe fades into the surface instead of sitting in a visible rectangle. */
 .spy .hero-globe { mask-image: radial-gradient(closest-side, #000 52%, transparent 96%); -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 96%); }
+
+/* remaining bordered widgets: timeline rows and metric tiles */
+.spy .tl-item { border: 0; border-block-start: 1px solid var(--edge); border-radius: 0; background: transparent; }
+.spy .metric { border: 0; border-block-start: 1px solid var(--edge); border-radius: 0; background: transparent; padding: 0.6rem 0 0.3rem; }
+.spy .metric dt { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim-2); }
+.spy .metric dd { font-size: clamp(1.1rem, 2.2vw, 1.4rem); font-weight: 900; letter-spacing: -0.02em; color: #fff; }
+.spy .metric-icon { background: var(--sec-12); color: var(--sec); border-radius: 6px; }

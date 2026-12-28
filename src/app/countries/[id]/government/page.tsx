@@ -3,7 +3,7 @@ import { Icon } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
 import { Tabs } from "@/components/Tabs";
 import { countryTabs } from "@/features/countries/tabs";
-import { CountryBadge, Metric } from "@/features/entities/entities";
+import { Metric } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import { Parliament, type MemberDto } from "@/features/government/CongressView";
 import { Leadership } from "@/features/government/Leadership";
@@ -12,6 +12,7 @@ import { getLocale, getMessages } from "@/i18n";
 import { getGovernment } from "@/lib/data/world";
 import { formatDate, humanizeCode } from "@/lib/format";
 import { mediaSrc } from "@/lib/media";
+import { SubHead } from "@/features/countries/SubHead";
 
 export const dynamic = "force-dynamic";
 
@@ -35,8 +36,7 @@ export default async function GovernmentPage({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <div className="page-head"><h1><CountryBadge id={id} d={d} link={false} /> <span className="h1-sub">· {g.title}</span></h1></div>
-      <Tabs items={tabs} label={g.title} />
+      <SubHead id={id} title={g.title} tabs={tabs} d={d} />
 
       <section className="card">
         <h2><Icon name="landmark" size={18} />{g.leadership}</h2>
