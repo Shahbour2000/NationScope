@@ -164,6 +164,8 @@ export const en = {
     playerBuild: "The build this player's skill points add up to.",
     playerActivity: "The last few things this player did, newest first.",
     playerSkills: "Skill levels against the capacity of each group.",
+    popChart: "Active citizens on each day the API reported, over the selected range.", regionsChart: "Regions under control on each day the API reported, over the selected range.",
+    unitBands: "Members grouped by the damage they dealt this week, lowest band to highest. The label under each bar is the band's lower edge.",
   },
   damageBlock: {
     heading: "Damage today", figure: "damage today", ofBest: "of best today", bestToday: "best today", behind: "{gap} behind {name}", top: "the most dealt today",
@@ -726,6 +728,8 @@ export const ar: Messages = {
     playerBuild: "البناء الذي تصل إليه نقاط مهارات هذا اللاعب.",
     playerActivity: "آخر ما فعله هذا اللاعب، الأحدث أولًا.",
     playerSkills: "مستويات المهارات مقابل سعة كل مجموعة.",
+    popChart: "المواطنون النشطون في كل يوم قدّمته الواجهة، خلال المدى المختار.", regionsChart: "المناطق تحت السيطرة في كل يوم قدّمته الواجهة، خلال المدى المختار.",
+    unitBands: "الأعضاء مجمعون حسب الضرر الذي أحدثوه هذا الأسبوع، من أدنى فئة إلى أعلاها. التسمية تحت كل عمود هي الحد الأدنى للفئة.",
   },
   damageBlock: {
     heading: "الضرر اليوم", figure: "ضرر اليوم", ofBest: "من الأعلى اليوم", bestToday: "الأعلى اليوم", behind: "{gap} خلف {name}", top: "الأعلى اليوم",
