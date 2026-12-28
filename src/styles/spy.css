@@ -237,6 +237,16 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .dtable .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dtable td.num b { font-weight: 600; }
 .dtable .rank { color: var(--dim-2); font-variant-numeric: tabular-nums; inline-size: 1.6rem; }
+
+/* In a ranked table the numeral is the only lit thing: first yellow, second silver, third bronze, the rest muted.
+   Names and avatars stay plain - no glow, no medals, no crowns, no chips. */
+.dtable .rank[data-rank="1"] { color: #f5c542; }
+.dtable .rank[data-rank="2"] { color: #cfd8ea; }
+.dtable .rank[data-rank="3"] { color: #cd7f32; }
+
+/* A damage figure reads red and carries the flame, with the glyph on the right of the number. */
+.dmg-fig { display: inline-flex; align-items: center; gap: 4px; color: var(--build-war); font-variant-numeric: tabular-nums; }
+.dmg-fig .icon { color: inherit; }
 .dtable .who { display: flex; align-items: center; gap: 0.55rem; min-inline-size: 0; }
 .dtable .who img, .dtable .who .img-fallback { inline-size: 1.6rem; block-size: 1.6rem; border-radius: 6px; flex: none; }
 .dtable .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

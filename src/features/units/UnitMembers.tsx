@@ -73,7 +73,7 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                   <td data-label={m.country}>{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>
                   <td data-label={m.weekly} className="num">
                     <div className="dmgcell">
-                      <span>{fmt(r.weeklyDamage)}</span>
+                      <span className="dmg-fig">{fmt(r.weeklyDamage)}{r.weeklyDamage != null ? <Icon name="war" size={12} /> : null}</span>
                       {pct !== null ? <span className="dmgbar" aria-hidden="true"><span style={{ inlineSize: `${pct}%` }} /></span> : null}
                     </div>
                   </td>

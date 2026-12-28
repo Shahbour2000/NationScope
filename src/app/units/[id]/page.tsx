@@ -173,7 +173,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                                 {x.countryId ? <Flag id={x.countryId} d={d} /> : null}
                               </span>
                             </td>
-                            <td className="num"><b>{x.weeklyDamage ? compact.format(Number(x.weeklyDamage)) : "—"}</b></td>
+                            <td className="num"><b className="dmg-fig">{x.weeklyDamage ? compact.format(Number(x.weeklyDamage)) : "—"}{x.weeklyDamage ? <Icon name="war" size={12} /> : null}</b></td>
                             <td className="num" style={{ color: "var(--dim)" }}>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</td>
                           </tr>
                         ))}
