@@ -22,7 +22,7 @@ export interface HeadMini { icon: IconName; value: ReactNode; title: string; /**
  */
 export function ProfileHeader({
   crumbs, kicker, countryId, meta, image, imageFlag, title, description, owner, badges, mini, actions,
-  infoLabel, stats, statsLabel, tabs, d, stack,
+  infoLabel, stats, statsLabel, tabs, d, stack, wideInfo,
 }: {
   crumbs?: HeadCrumb[];
   kicker?: ReactNode;
@@ -49,13 +49,15 @@ export function ProfileHeader({
   d?: Display;
   /** One column: the figures stack under the name instead of sitting in their own right-hand column. */
   stack?: boolean;
+  /** The figures keep their own right-hand column on a narrow screen, but take the whole header width on a wide one. */
+  wideInfo?: boolean;
 }) {
   const shown = (stats ?? []).filter((x) => x.value !== null && x.value !== undefined && x.value !== "");
   /** The figure rows, in the order the page numbered them: more than one row means the grouping is deliberate. */
   const rows = [...new Set(shown.map((x) => x.row ?? 1))].sort((a, b) => a - b);
   const hasContext = Boolean((countryId && d) || meta);
   return (
-    <header className="phead" data-stack={stack ? "true" : undefined}>
+    <header className="phead" data-stack={stack ? "true" : undefined} data-wide={wideInfo ? "true" : undefined}>
       {crumbs && crumbs.length > 0 ? (
         <nav className="phead-crumbs" aria-label={typeof kicker === "string" ? kicker : undefined}>
           {crumbs.map((c, i) => (

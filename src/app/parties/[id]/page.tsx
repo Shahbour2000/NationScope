@@ -67,10 +67,10 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
         infoLabel={m.pagesUi.head.information}
         stats={[
           { label: t.members, value: nf.format(memberCount), tone: "sec" },
-          { label: sp.council, value: x.councilSeats != null ? nf.format(x.councilSeats) : null },
-          { label: sp.treasury, value: x.treasury ? <Money value={x.treasury} d={d} /> : null },
-          { label: sp.ethics, value: choices.length || (p.ethics?.length ?? 0) },
-          { label: t.motionHours, value: x.councilMotionHours != null ? `${nf.format(x.councilMotionHours)}${t.hours}` : null },
+          { label: sp.council, value: x.councilSeats != null ? nf.format(x.councilSeats) : null, row: 2 },
+          { label: sp.treasury, value: x.treasury ? <Money value={x.treasury} d={d} /> : null, row: 2 },
+          { label: sp.ethics, value: choices.length || (p.ethics?.length ?? 0), row: 2 },
+          { label: t.motionHours, value: x.councilMotionHours != null ? `${nf.format(x.councilMotionHours)}${t.hours}` : null, row: 2 },
         ]}
       />
 

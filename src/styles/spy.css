@@ -917,10 +917,16 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .spy .phead-owner .nm-img { inline-size: 18px; block-size: 18px; border-radius: 50%; }
 .spy .phead-desc { font-size: 13.5px; color: var(--dim); line-height: 1.6; margin: 0.15rem 0 0; }
 .spy .phead-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; border-block-start: 0; padding-block-start: 0; }
-/* Where a page numbers its figures into rows, the grouping is deliberate: on a wide screen each row holds one line
-   instead of breaking wherever the width lands. Single-row headers keep wrapping, and under 60rem the figures span
-   the header anyway. */
-@media (min-width: 80rem) { .spy .phead-info[data-rows="true"] .phead-stats { flex-wrap: nowrap; gap: 0.3rem 0.9rem; } }
+/* Where a page numbers its figures into rows, the grouping is deliberate: on a wide screen the information column
+   takes the width its rows need and each row holds one line, so the name column gets what is left. Single-row
+   headers keep wrapping, and under 60rem the figures span the header anyway. */
+@media (min-width: 80rem) {
+  .spy .phead-main { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .spy .phead-info[data-rows="true"] .phead-stats { flex-wrap: nowrap; gap: 0.3rem 0.9rem; }
+  /* A header whose figures are one long line takes the width of the header itself, under the name. */
+  .spy .phead[data-wide="true"] .phead-info { grid-column: 1 / -1; margin-block-start: 0.6rem; }
+  .spy .phead[data-wide="true"] .phead-stats { flex-wrap: nowrap; gap: 0.3rem 0.9rem; }
+}
 .spy .phead-stat { display: inline-flex; flex: none; align-items: baseline; gap: 6px; min-inline-size: 0; color: inherit; }
 .spy .phead-stat:hover { text-decoration: none; }
 .spy .phead-stat:hover > span { color: var(--ink-2); }

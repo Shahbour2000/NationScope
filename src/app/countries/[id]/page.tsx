@@ -106,13 +106,14 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         </>}
         actions={<PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />}
         infoLabel={m.pagesUi.head.information}
+        wideInfo
         stats={[
           { label: c.development, value: devNow == null ? null : nf.format(devNow), tone: "sec" },
           { label: c.citizens, value: total == null ? null : nf.format(total) },
-          { label: c.treasury, value: p.treasury?.money ? <Money value={p.treasury.money} d={d} /> : null, row: 2 },
-          { label: c.taxToday, value: p.taxes?.revenueToday ? <Money value={p.taxes.revenueToday} d={d} /> : null, row: 2 },
-          { label: c.wars, value: activeWars, tone: activeWars > 0 ? "bad" : undefined, row: 2 },
-          { label: c.battles, value: battles.length, row: 2 },
+          { label: c.treasury, value: p.treasury?.money ? <Money value={p.treasury.money} d={d} /> : null },
+          { label: c.taxToday, value: p.taxes?.revenueToday ? <Money value={p.taxes.revenueToday} d={d} /> : null },
+          { label: c.wars, value: activeWars, tone: activeWars > 0 ? "bad" : undefined },
+          { label: c.battles, value: battles.length },
         ]}
         tabs={<Tabs items={tabs} label={p.name} />}
       />
