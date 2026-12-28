@@ -3,7 +3,7 @@ import { CountryBadge, ItemChip } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import { getLocale } from "@/i18n";
 import { STATS } from "@/i18n/stats";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { getCountriesSnapshot, getMarketSnapshot } from "@/lib/data/snapshots";
 
 export const metadata = { title: "Market spread" };
@@ -18,7 +18,14 @@ export default async function MarketSpreadPage({ searchParams }: { searchParams:
   const [market, countries, locale] = await Promise.all([getMarketSnapshot(), getCountriesSnapshot(), getLocale()]);
   const m = STATS[locale].marketSpread;
   const d = await getDisplay();
-  const nf = new Intl.NumberFormat(d.nl, { maximumFractionDigits: 2 });
+  const nf = new Intl.NumberFormat(d.nl, { maximumFractionDigits: 0 });
+  // The API sends every amount in 1/10,000 gold. Two decimals once a unit costs a gold
+  // or more, four below that so a 0.08-gold material does not round to nothing.
+  const gold = (raw: number | null) => {
+    if (raw === null) return "—";
+    const value = raw / 10000;
+    return new Intl.NumberFormat(d.nl, { minimumFractionDigits: 2, maximumFractionDigits: value >= 1 ? 2 : 4 }).format(value);
+  };
   const q = (param(sp, "q") ?? "").trim().toLowerCase();
 
   const items = market ? market.items.filter((i) => !q || i.itemCode.toLowerCase().includes(q)) : [];
@@ -71,9 +78,9 @@ export default async function MarketSpreadPage({ searchParams }: { searchParams:
                 {rows.map((i) => (
                   <tr key={i.itemCode}>
                     <td data-label={m.item}><ItemChip code={i.itemCode} d={d} /></td>
-                    <td className="num" style={{ whiteSpace: "nowrap" }} data-label={m.buyAt}>{i.bestAsk === null ? "—" : <>{formatMoney(String(i.bestAsk), d.nl) ?? "—"} <span className="muted">({nf.format(i.askQty ?? 0)} {m.units})</span></>}</td>
-                    <td className="num" style={{ whiteSpace: "nowrap" }} data-label={m.sellAt}>{i.bestBid === null ? "—" : <>{formatMoney(String(i.bestBid), d.nl) ?? "—"} <span className="muted">({nf.format(i.bidQty ?? 0)} {m.units})</span></>}</td>
-                    <td className="num" data-label={m.spread}>{i.spread === null ? "—" : formatMoney(String(Math.round(i.spread)), d.nl) ?? "—"}</td>
+                    <td className="num" style={{ whiteSpace: "nowrap" }} data-label={m.buyAt}>{i.bestAsk === null ? "—" : <>{gold(i.bestAsk)} <span className="muted">({nf.format(i.askQty ?? 0)} {m.units})</span></>}</td>
+                    <td className="num" style={{ whiteSpace: "nowrap" }} data-label={m.sellAt}>{i.bestBid === null ? "—" : <>{gold(i.bestBid)} <span className="muted">({nf.format(i.bidQty ?? 0)} {m.units})</span></>}</td>
+                    <td className="num" data-label={m.spread}>{gold(i.spread)}</td>
                     <td className="num" data-label={m.spreadPercent}>
                       {i.spreadPercent === null ? "—" : <span className="badge" data-tone={i.spreadPercent > 0 ? "good" : "bad"}>{i.spreadPercent.toFixed(1)}%</span>}
                     </td>
