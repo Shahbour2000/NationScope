@@ -4,7 +4,7 @@ import { CountryBadge, ItemChip, RegionLink } from "@/features/entities/entities
 import { getDisplay } from "@/features/entities/display.server";
 import { getLocale } from "@/i18n";
 import { STATS } from "@/i18n/stats";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { getCitizensSnapshot, getCompaniesSnapshot, getCountriesSnapshot } from "@/lib/data/snapshots";
 
 export const metadata = { title: "Employment" };
@@ -117,7 +117,7 @@ export default async function EmploymentPage({ searchParams }: { searchParams: P
                         {r.company.regionId ? <RegionLink id={r.company.regionId} d={d} /> : null}
                       </span>
                     </td>
-                    <td className="num" data-label={m.wage}>{r.wagePerPoint === null ? "—" : nf.format(r.wagePerPoint)}</td>
+                    <td className="num" data-label={m.wage}>{r.wagePerPoint === null ? "—" : formatMoney(r.wagePerPoint, d.nl) ?? "—"}</td>
                     <td className="num" data-label={m.shifts}>{r.workCount === null ? "—" : nf.format(r.workCount)}</td>
                     <td data-label={m.hired}>{formatDate(r.hiredAt, d.nl) ?? "—"}</td>
                   </tr>
