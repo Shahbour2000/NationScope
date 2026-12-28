@@ -130,9 +130,9 @@ export default async function UnitProfilePage({ params, searchParams }: { params
           { label: m.builds.eco, value: ecoCount, href: `${base}?tab=members&build=eco` },
           { label: m.builds.war, value: warCount, href: `${base}?tab=members&build=war` },
           { label: m.builds.hybrid, value: hybridCount, href: `${base}?tab=members&build=hybrid` },
-          { label: u.buffs, value: buffKnown === 0 ? "—" : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill" },
-          { label: u.debuffs, value: buffKnown === 0 ? "—" : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "skull" },
-          { label: s.online, value: sum.onlineKnown > 0 ? sum.online : "—", tone: sum.online > 0 ? "good" : undefined },
+          { label: u.buffs, value: buffKnown === 0 ? null : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill" },
+          { label: u.debuffs, value: buffKnown === 0 ? null : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "skull" },
+          { label: s.online, value: sum.onlineKnown > 0 ? sum.online : null, tone: sum.online > 0 ? "good" : undefined },
         ]}
         tabs={<Tabs label={u.overview} items={[
           { href: base, label: u.overview, current: tab === "overview" },
