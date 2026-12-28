@@ -697,3 +697,6 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 /* Rarity frame around an item image (game palette). Set --rc per element. */
 .rar { display: inline-grid; place-items: center; border-radius: 8px; background: color-mix(in srgb, var(--rc, #9aa4b2) 18%, #0b1020); border: 1px solid color-mix(in srgb, var(--rc, #9aa4b2) 55%, transparent); flex: none; }
 .rar img, .rar .img-fallback { border-radius: 4px; }
+
+/* Name with a small face next to it (leader, proposer, owner) in lists. */
+.nm-with-avatar { display: inline-flex; align-items: center; gap: 0.3rem; min-inline-size: 0; }

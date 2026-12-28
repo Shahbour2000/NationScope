@@ -1,5 +1,6 @@
 "use client";
 
+import { LazyAvatar } from "@/features/entities/LazyAvatar";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -55,7 +56,7 @@ export function PartiesBoard({ rows, d, m }: { rows: WorldParty[]; d: Display; m
                 {r.ruling && <span className={s.rul}>{m.ruling}</span>}
               </div>
               {r.ethics && r.ethics.length > 0 && <div className={s.eth}>{r.ethics.slice(0, 3).map((e) => <span key={e}>{ethicLabel(e, m.ethic, humanizeCode)}</span>)}</div>}
-              <div className={s.foot}><span className={s.sub}>{r.leaderName ? <span dir="auto">{m.leader}: {r.leaderId && idOk(r.leaderId) ? <Link className="xlink" href={`/players/${encodeURIComponent(r.leaderId)}`}>{r.leaderName}</Link> : r.leaderName}</span> : null}</span><span><b>{nf.format(r.members ?? 0)}</b> {m.members}</span></div>
+              <div className={s.foot}><span className={s.sub}>{r.leaderName ? <span dir="auto" className="nm-with-avatar">{m.leader}: <LazyAvatar playerId={r.leaderId} size={16} />{r.leaderId && idOk(r.leaderId) ? <Link className="xlink" href={`/players/${encodeURIComponent(r.leaderId)}`}>{r.leaderName}</Link> : r.leaderName}</span> : null}</span><span><b>{nf.format(r.members ?? 0)}</b> {m.members}</span></div>
             </article>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { LazyAvatar } from "@/features/entities/LazyAvatar";
 import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Provenance } from "@/components/Provenance";
@@ -39,7 +40,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ id: 
   );
   const person = (w: { userId?: string; username?: string | null }, cls: string | undefined, big = false) => {
     const uid = w.userId ?? "";
-    const body = <><span className={s.av}>{initials(w.username)}</span><span className={big ? s.nm : undefined} dir="auto">{w.username ?? uid}</span></>;
+    const body = <><LazyAvatar playerId={safe(uid) ? uid : null} size={30} /><span className={big ? s.nm : undefined} dir="auto">{w.username ?? uid}</span></>;
     return safe(uid) ? <Link key={uid} className={cls} href={`/players/${encodeURIComponent(uid)}`}>{body}</Link> : <span key={uid || w.username} className={cls}>{body}</span>;
   };
   const empty = res.open.length === 0 && next.length === 0 && finished.length === 0;

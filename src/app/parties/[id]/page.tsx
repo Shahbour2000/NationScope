@@ -1,3 +1,4 @@
+import { LazyAvatar } from "@/features/entities/LazyAvatar";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ApiErrorState } from "@/components/ApiErrorState";
@@ -56,7 +57,7 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
         title={<>{p.name}{p.ruling ? <span className="spill" data-tone="sec">{t.ruling}</span> : null}</>}
         desc={<>
           {p.countryId && safe(p.countryId) ? <Link href={`/countries/${encodeURIComponent(p.countryId)}`}><Flag id={p.countryId} d={d} />{countryName(p.countryId, d.dir)}</Link> : null}
-          {p.leaderName ? <span>{t.leader}: {p.leaderId && safe(p.leaderId) ? <Link href={`/players/${encodeURIComponent(p.leaderId)}`}>{p.leaderName}</Link> : p.leaderName}</span> : null}
+          {p.leaderName ? <span className="nm-with-avatar">{t.leader}: <LazyAvatar playerId={p.leaderId} size={18} />{p.leaderId && safe(p.leaderId) ? <Link href={`/players/${encodeURIComponent(p.leaderId)}`}>{p.leaderName}</Link> : p.leaderName}</span> : null}
           {p.createdAt ? <span>{t.founded} {formatDate(p.createdAt, d.nl)}</span> : null}
           {x.status && x.status !== "active" ? <span className="spill">{humanizeCode(x.status)}</span> : null}
         </>}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { countryName, type Display } from "@/features/entities/display";
+import { LazyAvatar } from "@/features/entities/LazyAvatar";
 import { Flag } from "@/features/entities/entities";
 import type { Messages } from "@/i18n/messages";
 import type { LawProposal } from "@/lib/data/world";
@@ -28,7 +29,7 @@ export function LawProposalList({ proposals, label, status, t, d }: { proposals:
                 : <span key={k} className={s.chip}>{humanizeCode(String(v))}</span>))}
               <span className={s.pill} data-s={p.status ?? undefined}>{status(p.status)}</span>
             </div>
-            <span className={s.meta}>{p.proposerName ? <>{t.by} {p.proposerId && safe(p.proposerId) ? <Link href={`/players/${encodeURIComponent(p.proposerId)}`} dir="auto">{p.proposerName}</Link> : p.proposerName} · </> : ""}{formatDate(p.opensAt, d.nl) ?? ""}{p.paperCost != null ? ` · ${nf.format(p.paperCost)} ${t.cost}` : ""}</span>
+            <span className={s.meta}>{p.proposerName ? <><span className="nm-with-avatar"><LazyAvatar playerId={p.proposerId} size={16} />{t.by} {p.proposerId && safe(p.proposerId) ? <Link href={`/players/${encodeURIComponent(p.proposerId)}`} dir="auto">{p.proposerName}</Link> : p.proposerName}</span> · </> : ""}{formatDate(p.opensAt, d.nl) ?? ""}{p.paperCost != null ? ` · ${nf.format(p.paperCost)} ${t.cost}` : ""}</span>
             {p.failureReason ? <span className={s.meta} dir="auto"> · {p.failureReason}</span> : null}
           </div>
           <div className={s.votes} aria-label={`${yes} ${t.yes}, ${no} ${t.no}`}>
