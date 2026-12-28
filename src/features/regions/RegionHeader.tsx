@@ -47,7 +47,7 @@ export function RegionHeader({ id, region, current, d, m }: { id: string; region
       <Link className={s.back} href="/regions"><Icon name="chevron" size={14} />{t.back}</Link>
       <ProfileHeader
         image={region?.countryId ? <span className={s.flagBox}><Flag id={region.countryId} d={d} /></span> : <span className="phead-fallback"><Icon name="map" size={32} /></span>}
-        kicker={kicker} title={name} badges={badges} stats={stats} statsLabel={t.stats}
+        d={d} kicker={kicker} title={name} meta={badges} stats={stats ?? []} infoLabel={t.stats}
       />
       <Tabs items={tabs} label={t.tabsLabel} />
     </>

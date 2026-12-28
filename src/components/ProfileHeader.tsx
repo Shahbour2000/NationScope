@@ -21,7 +21,8 @@ export interface HeadMini { icon: IconName; value: ReactNode; title: string }
  */
 export function ProfileHeader({ crumbs, kicker, countryId, meta, image, title, owner, mini, actions, infoLabel, stats, tabs, d }: {
   crumbs?: HeadCrumb[];
-  kicker: string;
+  /** The line above the name: a plain label, or JSX when the page puts flags and links in it. */
+  kicker: ReactNode;
   countryId?: string | null;
   /** Small pills that belong with the country line (status, join policy, region). */
   meta?: ReactNode;
@@ -39,7 +40,7 @@ export function ProfileHeader({ crumbs, kicker, countryId, meta, image, title, o
   return (
     <header className="phead">
       {crumbs && crumbs.length > 0 ? (
-        <nav className="phead-crumbs" aria-label={kicker}>
+        <nav className="phead-crumbs" aria-label={typeof kicker === "string" ? kicker : undefined}>
           {crumbs.map((c, i) => (
             <span key={c.href}>
               {i > 0 ? <span aria-hidden="true">/</span> : null}

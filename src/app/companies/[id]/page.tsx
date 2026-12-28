@@ -36,8 +36,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
         image={<span className="phead-fallback"><Icon name="factory" size={32} /></span>}
         kicker={<>{c.owner ? <span>{t.owner}: {c.owner.username}</span> : null}{c.regionId ? <RegionLink id={c.regionId} d={d} /> : null}{c.countryId ? <CountryBadge id={c.countryId} d={d} /> : null}</>}
         title={c.name}
-        badges={<><ItemChip code={c.itemCode} d={d} href={`/market/${encodeURIComponent(c.itemCode)}`} />{c.status ? <StatusBadge value={c.status} d={d} /> : null}</>}
-        stats={stats.length ? stats : undefined} statsLabel={t.facts}
+        meta={<><ItemChip code={c.itemCode} d={d} href={`/market/${encodeURIComponent(c.itemCode)}`} />{c.status ? <StatusBadge value={c.status} d={d} /> : null}</>}
+        d={d} infoLabel={t.facts} stats={stats}
       />
       <CompanyProfile company={c} d={d} m={m} nowMs={Date.now()} />
       <Provenance meta={res.meta} m={m} />
