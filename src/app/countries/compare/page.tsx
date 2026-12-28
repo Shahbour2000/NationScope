@@ -45,9 +45,9 @@ function CompareTable({ countries, d, labels }: { countries: SnapCountry[]; d: D
   };
 
   const rows: Row[] = [
-    { key: "citizens", label: labels.citizens, better: "high", raw: (c) => c.activeCitizens ?? c.citizens, node: (c) => <>{count(c.activeCitizens)} <span className="muted">/ {count(c.citizens)}</span></> },
+    { key: "citizens", label: labels.citizens, better: "high", raw: (c) => c.activeCitizens ?? c.citizens, node: (c) => <span dir="ltr">{count(c.activeCitizens)} / {count(c.citizens)}</span> },
     { key: "regions", label: labels.regions, better: "high", raw: (c) => c.regions, node: (c) => count(c.regions) },
-    { key: "core", label: labels.core, better: "high", raw: (c) => c.coreHeld, node: (c) => <>{count(c.coreHeld)} <span className="muted">/ {count(c.coreRegions)}</span></> },
+    { key: "core", label: labels.core, better: "high", raw: (c) => c.coreHeld, node: (c) => <span dir="ltr">{count(c.coreHeld)} / {count(c.coreRegions)}</span> },
     { key: "development", label: labels.development, better: "high", raw: (c) => c.development, node: (c) => <>{count(c.development)}{c.worldSharePercent !== null ? <span className="muted"> · {c.worldSharePercent}% {labels.share}</span> : null}</> },
     { key: "damage", label: labels.damage, better: "high", raw: damageOf, node: (c) => count(damageOf(c)) },
     { key: "perCitizen", label: labels.perCitizen, better: "high", raw: perCitizen, node: (c) => (perCitizen(c) === null ? "—" : nf.format(Math.round(perCitizen(c) as number))) },
@@ -59,7 +59,7 @@ function CompareTable({ countries, d, labels }: { countries: SnapCountry[]; d: D
     { key: "specialty", label: labels.specialty, node: (c) => (c.specializedItem ? <ItemChip code={c.specializedItem} d={d} /> : <span className="muted">—</span>) },
     { key: "alliance", label: labels.alliance, node: (c) => (c.alliance ? <Link href={`/alliances/${encodeURIComponent(c.alliance.id)}`}>{c.alliance.name}</Link> : <span className="muted">{labels.none}</span>) },
     { key: "enemy", label: labels.enemy, node: (c) => (c.enemy ? <CountryBadge id={c.enemy.countryId} d={d} /> : <span className="muted">{labels.none}</span>) },
-    { key: "pacts", label: labels.pacts, better: "high", raw: (c) => c.pacts.filter((p) => p.status === "active").length, node: (c) => <>{count(c.pacts.filter((p) => p.status === "active").length)} <span className="muted">/ {count(c.pacts.length)}</span></> },
+    { key: "pacts", label: labels.pacts, better: "high", raw: (c) => c.pacts.filter((p) => p.status === "active").length, node: (c) => <span dir="ltr">{count(c.pacts.filter((p) => p.status === "active").length)} / {count(c.pacts.length)}</span> },
     { key: "truces", label: labels.truces, better: "high", raw: (c) => c.nonAggression.length, node: (c) => count(c.nonAggression.length) },
     { key: "wars", label: labels.wars, better: "low", raw: (c) => c.wars.length, node: (c) => count(c.wars.length) },
     { key: "protects", label: labels.protects, better: "high", raw: (c) => c.protects.length, node: (c) => count(c.protects.length) },
