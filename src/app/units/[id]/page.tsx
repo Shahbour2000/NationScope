@@ -188,7 +188,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                 {top.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
                   <div className="table-scroll">
                     <table className="dtable">
-                      <thead><tr><th>{u.rank}</th><th>{u.player}</th><th className="num">{s.weekly}</th><th className="num tbl-lifetime">{s.lifetime}</th></tr></thead>
+                      <thead><tr><th>{u.rank}</th><th>{u.player}</th><th className="num">{s.weekly}</th><th className="num">{s.lifetime}</th></tr></thead>
                       <tbody>
                         {top.map((x, i) => (
                           <tr key={x.id}>
@@ -200,12 +200,8 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                                 {x.countryId ? <Flag id={x.countryId} d={d} /> : null}
                               </span>
                             </td>
-                            <td className="num">
-                              <b className="dmg-fig">{x.weeklyDamage ? <><Icon name="war" size={12} />{compact.format(Number(x.weeklyDamage))}</> : "—"}</b>
-                              {/* On a narrow screen the lifetime column steps under the weekly figure, so no cell is cut off. */}
-                              <small className="tbl-under">{s.lifetime} {x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</small>
-                            </td>
-                            <td className="num tbl-lifetime" style={{ color: "var(--dim)" }}>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</td>
+                            <td className="num"><b className="dmg-fig">{x.weeklyDamage ? <><Icon name="war" size={12} />{compact.format(Number(x.weeklyDamage))}</> : "—"}</b></td>
+                            <td className="num" style={{ color: "var(--dim)" }}>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</td>
                           </tr>
                         ))}
                       </tbody>

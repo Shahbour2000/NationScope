@@ -264,7 +264,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
           <h2 className="scard-h"><span><Icon name="shield" size={14} />{pp.equipment}</span><small>{p.equipment.length}</small></h2>
           <div className="table-scroll">
             <table className="dtable">
-              <thead><tr><th>{pp.colSlot}</th><th>{pp.colItem}</th><th>{pp.colRarity}</th><th className="num">{pp.colDurability}</th><th className="tbl-stats">{pp.colStats}</th></tr></thead>
+              <thead><tr><th>{pp.colSlot}</th><th>{pp.colItem}</th><th>{pp.colRarity}</th><th className="num">{pp.colDurability}</th><th data-drop="2">{pp.colStats}</th></tr></thead>
               <tbody>
                 {p.equipment.map((e) => (
                   <tr key={e.slot}>
@@ -274,12 +274,10 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
                         <ItemIcon code={e.itemCode} rarity={e.rarity} size={26} />
                         <b dir="auto">{itemName(e.itemCode, d)}</b>
                       </span>
-                      {/* On a narrow screen the stats column steps under the item, so no cell runs off the edge. */}
-                      <small className="tbl-under">{e.stats && Object.keys(e.stats).length > 0 ? Object.entries(e.stats).slice(0, 3).map(([k, v]) => `${(b.skills as Record<string, string>)[k] ?? humanizeCode(k)} +${nf.format(v)}`).join(" · ") : "—"}</small>
                     </td>
                     <td style={{ color: e.rarity ? rarityColor(e.rarity) : undefined }}>{e.rarity ? term("rarity", e.rarity, d) : "—"}</td>
                     <td className="num">{e.durability !== null ? nf.format(e.durability) : "—"}</td>
-                    <td className="tbl-stats" style={{ color: "var(--dim)" }}>
+                    <td data-drop="2" style={{ color: "var(--dim)" }}>
                       {e.stats && Object.keys(e.stats).length > 0
                         ? Object.entries(e.stats).slice(0, 3).map(([k, v]) => `${(b.skills as Record<string, string>)[k] ?? humanizeCode(k)} +${nf.format(v)}`).join(" · ")
                         : "—"}
