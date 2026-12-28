@@ -8,7 +8,7 @@ import { ItemChip, Source } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import { MarketTable } from "@/features/market/MarketTable";
 import { Movers, Opportunities, PriceTrend } from "@/features/market/MarketIntel";
-import { depositIndex, itemIntel, movers24, opportunity, type ItemIntel } from "@/features/market/intel";
+import { depositIndex, itemIntel, movers24, opportunity, type ItemIntel, type RegionDeposit } from "@/features/market/intel";
 import { getLocale, getMessages } from "@/i18n";
 import { getMarket } from "@/lib/data/economy";
 import { getItemHistoryLong } from "@/lib/data/market-item";
@@ -33,7 +33,7 @@ export default async function MarketPage() {
   }));
   let regions: Awaited<ReturnType<typeof getRegionsMap>>["regions"] = [];
   try { regions = (await getRegionsMap()).regions; } catch { regions = []; }
-  const deposits = depositIndex(regions);
+  const deposits = depositIndex(regions as RegionDeposit[]);
   const prices = new Map<string, bigint>();
   for (const v of view) { const p = v.ask ?? v.last; if (p !== null) prices.set(v.itemCode, p); }
   const opps = view

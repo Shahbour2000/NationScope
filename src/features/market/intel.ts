@@ -46,7 +46,7 @@ export function movers24(list: readonly ItemIntel[], now: number): Mover[] {
 }
 
 export interface Deposit { regionId: string; countryId: string | null; bonus: number }
-export interface RegionDeposit { id: string; countryId?: string | null; deposit: { type: string | null; bonusPercent: number | null } | null }
+export interface RegionDeposit { id: string; countryId?: string | null | undefined; deposit?: { type?: string | null; bonusPercent?: number | null } | null }
 /** item code → the deposits that boost it, best bonus first. */
 export function depositIndex(regions: readonly RegionDeposit[]): Map<string, Deposit[]> {
   const map = new Map<string, Deposit[]>();
