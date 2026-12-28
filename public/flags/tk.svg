@@ -1,25 +1,5 @@
-<svg width="32" height="24" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_1_5236)">
-<mask id="mask0_1_5236" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
-<rect width="32" height="24" fill="white"/>
-</mask>
-<g mask="url(#mask0_1_5236)">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="#264892"/>
-<mask id="mask1_1_5236" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="white"/>
-</mask>
-<g mask="url(#mask1_1_5236)">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M3.29448 10.0634L2.40892 10.6114L2.75272 9.69146L2 8.99504H2.913L3.29448 8L3.58559 8.99504H4.5L3.84101 9.69146L4.16365 10.6114L3.29448 10.0634Z" fill="#CEDCDF"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M7.29448 6.06339L6.40892 6.61135L6.75272 5.69146L6 4.99504H6.913L7.29448 4L7.58559 4.99504H8.5L7.84101 5.69146L8.16365 6.61135L7.29448 6.06339Z" fill="#CEDCDF"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M11.2945 10.0634L10.4089 10.6114L10.7527 9.69146L10 8.99504H10.913L11.2945 8L11.5856 8.99504H12.5L11.841 9.69146L12.1637 10.6114L11.2945 10.0634Z" fill="#CEDCDF"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M7.29448 14.0634L6.40892 14.6114L6.75272 13.6915L6 12.995H6.913L7.29448 12L7.58559 12.995H8.5L7.84101 13.6915L8.16365 14.6114L7.29448 14.0634Z" fill="#CEDCDF"/>
-<path d="M29.3696 18.0051L30.0005 18.84L29.3696 20.0002L6.61572 19.5598L6.31006 18.7248L6.61572 17.965L29.3696 18.0051ZM24.8423 5.46307C24.8423 5.46307 22.8585 8.44466 24.8423 12.3967C26.826 16.3485 27.6037 16.0784 29.6919 16.5451H7.34131C7.38131 16.5181 20.7649 7.47722 24.8423 5.46307Z" fill="#C2A977"/>
-</g>
-</g>
-</g>
-<defs>
-<clipPath id="clip0_1_5236">
-<rect width="32" height="24" fill="white"/>
-</clipPath>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-tk" viewBox="0 0 640 480">
+  <path fill="#00247d" d="M0 0h640v480H0z"/>
+  <path fill="#fed100" d="M107 362.2c-6.7 0 63-37.1 121.2-84.6 76.4-62.2 241-161.9 289.3-178 5-1.7-10.3 8.6-12.3 11.9-51.7 61.1-10.5 176.5 54 234.5 19.5 14.8 18.5 15.6 54.5 17v3.4zm-4.2 6.8s-5 3.4-5 6c0 3 5.6 6.8 5.6 6.8l499.8 5.5 9.2-6.1-12.9-8z"/>
+  <path fill="#fff" d="m112 96.4 10.4 32-27.2-19.8h33.6l-27.1 19.7zm66.6 60.8 8.6 26.6-22.6-16.5h28l-22.7 16.5zM34.4 174.5l10.4 32-27.2-19.8h33.6L24 206.4zM112 295l12.2 37.3-31.8-23h39.2l-31.7 23z"/>
 </svg>

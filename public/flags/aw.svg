@@ -1,22 +1,6 @@
-<svg width="32" height="24" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_1_309)">
-<mask id="mask0_1_309" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
-<rect width="32" height="24" fill="white"/>
-</mask>
-<g mask="url(#mask0_1_309)">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="#68ADE5"/>
-<mask id="mask1_1_309" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="white"/>
-</mask>
-<g mask="url(#mask1_1_309)">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M5.7733 7.9597L1.3923 7.03498L5.8273 6.15741L7.11015 1.56757L8.1218 6.12015L12.0811 7.03943L8.16835 7.9597L7.03933 11.7032L5.7733 7.9597Z" fill="#B33F42" stroke="#CEDCDF" stroke-width="0.35"/>
-<path d="M32.0001 20H0.00012207V18H32.0001V20ZM32.0001 16H0.00012207V14H32.0001V16Z" fill="#C2A977"/>
-</g>
-</g>
-</g>
-<defs>
-<clipPath id="clip0_1_309">
-<rect width="32" height="24" fill="white"/>
-</clipPath>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-aw" viewBox="0 0 640 480">
+  <path fill="#39c" d="M0 0h640v480H0z"/>
+  <path fill="#ff0" d="M0 320h640v26.7H0zm0 53.3h640V400H0z"/>
+  <path fill="#fff" d="M106.7 26.7 87.8 87.8l-61.1 18.9 61.1 18.8 18.9 61.2 18.8-61.2 61.2-18.8-61.2-18.9Z"/>
+  <path fill="#c00" d="M106.7 44.8 121.3 92l47.2 14.6-47.2 14.6-14.6 47.2L92 121.3l-47.3-14.6L92 92Z"/>
 </svg>

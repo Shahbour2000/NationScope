@@ -1,45 +1,9 @@
-<svg width="32" height="24" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_1_163)">
-<mask id="mask0_1_163" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
-<rect width="32" height="24" fill="white"/>
-</mask>
-<g mask="url(#mask0_1_163)">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="#1B292B"/>
-<mask id="mask1_1_163" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="24">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V24H32V0H0Z" fill="white"/>
-</mask>
-<g mask="url(#mask1_1_163)">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M0 0V12H32V0H0Z" fill="#B33F42"/>
-<path d="M9.93302 5.89667L10.3598 4.49182C13.56 5.46852 15.4893 7.18076 16.032 9.62351C16.3921 11.244 16.2284 12.6925 15.6462 13.9824C15.2313 14.9014 14.7044 15.5874 13.9468 16.3597C12.6834 17.6476 10.6054 18.4694 8.72927 18.1209C7.42156 17.8781 6.2169 17.4194 5.11975 16.7455L5.88521 15.4934C6.82784 16.0723 7.86335 16.4666 8.99619 16.677C10.3509 16.9286 11.9571 16.2934 12.9021 15.3302C13.5494 14.6702 13.9815 14.1077 14.3113 13.377C14.7648 12.3724 14.8919 11.2477 14.6019 9.94272C14.1879 8.07902 12.6701 6.73203 9.93302 5.89667Z" fill="#C2A977"/>
-<g filter="url(#filter0_d_1_163)">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M9.84616 9.46429L8.89666 10.1216L9.23163 9.02009L8.30984 8.3248L9.46636 8.30135L9.84616 7.21429L10.226 8.30135L11.3825 8.3248L10.4607 9.02009L10.7957 10.1216L9.84616 9.46429Z" fill="#C2A977"/>
-</g>
-<g filter="url(#filter1_d_1_163)">
-<path fill-rule="evenodd" clip-rule="evenodd" d="M7.6141 9.85977C7.6141 9.85977 5.93024 12.3283 7.25616 13.2308C8.58208 14.1333 15.5933 17.9375 15.5933 17.9375C15.5933 17.9375 17.042 17.9292 17.2481 18.2374C17.4543 18.5455 17.883 18.908 18.0638 18.908C18.2445 18.908 18.7114 18.5815 18.7114 18.5815C18.7114 18.5815 19.0753 18.2837 18.7114 17.9375C18.3475 17.5912 16.4239 16.4057 16.4239 16.4057C16.4239 16.4057 8.91595 11.6142 8.27752 11.1398C7.63909 10.6655 7.6141 9.85977 7.6141 9.85977Z" fill="#C2A977"/>
-</g>
-<path d="M10.2135 17.957L10.1832 18.9209L8.81602 18.877L8.82188 17.9229L10.2135 17.957ZM7.63145 17.7285L7.24181 18.6113L5.99083 18.0576L6.35313 17.1748L7.63145 17.7285ZM13.025 18.0674L11.7496 18.5605L11.3815 17.6797L12.6764 17.167L13.025 18.0674ZM15.3238 16.2021L14.3258 17.1377L13.6539 16.459L14.6637 15.498L15.3238 16.2021ZM16.7301 13.584L16.1764 14.835L15.2936 14.4727L15.8473 13.1943L16.7301 13.584ZM17.0387 10.6357L16.9947 12.0029L16.0406 11.998L16.0748 10.6055L17.0387 10.6357ZM16.6793 9.06348L15.7984 9.43164L15.2858 8.13672L16.1861 7.78809L16.6793 9.06348ZM15.2604 6.48242L14.5816 7.15332L13.6207 6.14453L14.3248 5.48438L15.2604 6.48242ZM12.9625 4.62695L12.6002 5.51074L11.3219 4.95703L11.7115 4.07422L12.9625 4.62695Z" fill="#C2A977"/>
-</g>
-</g>
-</g>
-<defs>
-<filter id="filter0_d_1_163" x="8.30983" y="7.21429" width="3.07265" height="2.90735" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_163"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_163" result="shape"/>
-</filter>
-<filter id="filter1_d_1_163" x="6.74722" y="9.85977" width="12.1259" height="9.04822" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset/>
-<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_163"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_163" result="shape"/>
-</filter>
-<clipPath id="clip0_1_163">
-<rect width="32" height="24" fill="white"/>
-</clipPath>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-ao" viewBox="0 0 640 480">
+  <path fill="#cc092f" d="M0 0h640v480H0z"/>
+  <path fill="#000001" d="M0 240h640v240H0z"/>
+  <g fill="#ffcb00" fill-rule="evenodd">
+    <path d="m379.8 315.8-23-18a104 104 0 0 0 38.4-80.5c0-49.5-35.3-91.1-82-101l3.7-16.8c6.5 1.5 14 4.2 20.3 6.4l6-10.1c6.5 3 13.7 6.2 19.7 10l-4.5 10.9c6 3.8 13.2 9.8 17.3 14.5l9-7c4.8 5.2 10.6 10.7 14.7 16.5l-8.2 8.4a99 99 0 0 1 11.2 20.2l11.5-2.7c2.1 6.8 5.4 15 6.6 22l-10.8 4.2a98 98 0 0 1 2.8 22.9v1.5l11.3 1.6c-.5 7-.7 14.9-2.2 21.8H410c-1.7 7.2-3.9 16-6.5 22.8l9.8 5.8c-3 6.2-6.2 13.6-10.3 19.7l-10.8-4.6q-6.1 9.1-13.7 17l7 9.2q-2.8 2.4-5.6 5.3m-50.6-2.2 17.4 10.5c-1.7 1.5-6.5 4-7.8 4.5l2.8 11c-6.7 2.1-13.9 5.2-21.3 6.7l-4.4-10.8q-10.4 2.2-21.1 2.4l-1.5 11.3c-6.7-.5-14.8 0-22.3-1.7v-11.3q-10-1.8-19.5-5L246 341c-5.7-2.4-13.4-5.3-19.7-9.1l4.1-10.9c-5-2.6-9.6-6-14-9.3l10.9-13.7a103 103 0 0 0 101.9 15.6"/>
+    <path d="m401.8 341.4-115-87.5-1 1.5 114.6 87.7-6.8 8.5L281.8 280c-30.3-19-29-33.9-22.8-50l5.3-13c2.8 16.9 20.1 29.6 38.2 43.8l101.5 78zm28.8 26.1a2 2 0 0 1-1.8-1.8 2 2 0 0 1 1.8-1.7q1.6.2 1.8 1.7a2 2 0 0 1-1.8 1.8m-6.9-5a2 2 0 0 1-1.7-1.8 1.8 1.8 0 1 1 1.7 1.8m-7-5.6q-1.6-.2-1.8-1.8a1.8 1.8 0 0 1 3.6 0q-.2 1.7-1.8 1.8m23.7 9.9-34.5-26.7-10 13 30 20.9c2.3 1.7 2.6 9.4 11.5 10.6 3.6.5 6-2.2 6-2.2 3.8-4.7 2.8-11.2-3-15.6"/>
+  </g>
+  <path fill="#ffcb00" d="m310.9 137 23.8 73.1-62.2-45.2h76.8l-62.2 45.2z"/>
 </svg>
