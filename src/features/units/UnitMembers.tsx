@@ -64,7 +64,7 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                     {!r.buffKnown
                       ? <span className="muted" title={m.buffPending}>—</span>
                       : r.buff
-                        ? <span className="buffcell" data-kind={r.buff.kind}>{r.buff.kind === "buff" ? m.buffs : m.debuffs}<b dir="ltr">{r.buff.text}</b></span>
+                        ? <span className="buffcell" data-kind={r.buff.kind}>{r.buff.kind === "buff" ? m.buffOne : m.debuffOne}<b dir="ltr">{r.buff.text}</b></span>
                         : <span className="muted" title={m.buffNone}>—</span>}
                   </td>
                   <td data-label={m.country}>{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>
