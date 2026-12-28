@@ -294,6 +294,10 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
   .spy-banner { padding: 0.85rem 0.9rem 0.9rem; }
   .spy-actions { grid-column: 1 / -1; justify-self: stretch; }
   .scard { padding: 0.85rem 0 0.3rem; }
+  /* Tables stay readable at 390px: numeric cells wrap instead of being clipped by the scroll container. */
+  .dtable .num { white-space: normal; font-size: 12.5px; }
+  .dtable th { font-size: 9.5px; letter-spacing: 0.06em; }
+  .dtable td { padding-inline: 0.3rem; }
   .scard[data-boxed="true"] { padding: 0.8rem 0.85rem 0.9rem; }
   .dtable th, .dtable td { padding-inline: 0.4rem; }
 }
