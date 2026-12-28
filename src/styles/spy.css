@@ -921,10 +921,10 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
    instead of breaking wherever the width lands. Single-row headers keep wrapping, and under 60rem the figures span
    the header anyway. */
 @media (min-width: 80rem) { .spy .phead-info[data-rows="true"] .phead-stats { flex-wrap: nowrap; gap: 0.3rem 0.9rem; } }
-.spy .phead-stat { display: inline-flex; align-items: baseline; gap: 6px; min-inline-size: 0; color: inherit; }
+.spy .phead-stat { display: inline-flex; flex: none; align-items: baseline; gap: 6px; min-inline-size: 0; color: inherit; }
 .spy .phead-stat:hover { text-decoration: none; }
 .spy .phead-stat:hover > span { color: var(--ink-2); }
-.spy .phead-stat > b { font-size: 26px; font-weight: 600; line-height: 34px; font-variant-numeric: tabular-nums; color: #fff; }
+.spy .phead-stat > b { font-size: 26px; font-weight: 600; line-height: 34px; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; }
 .spy .phead-stat > span { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 15px; font-weight: 400; color: var(--dim); white-space: nowrap; }
 .spy .phead-stat > span .icon { color: var(--dim-2); }
 .spy .phead-stat > small { font-size: 11.5px; color: var(--dim-2); }
