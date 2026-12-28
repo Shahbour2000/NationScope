@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Icon } from "@/components/Icon";
 import { CountryBadge } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
@@ -133,26 +134,20 @@ export default async function DiplomacyPage({ searchParams }: { searchParams: Pr
 
             <div>
               <h2 style={{ fontSize: "0.95rem", color: "#8b97b3", fontWeight: 600, margin: "0 0 0.6rem" }}>{m.relations}</h2>
-              <div className="tablewrap">
-                <table className="table">
-                  <tbody>
-                    {kinds.map((k) => {
-                      const rows = edges.filter((e) => e.kind === k);
-                      if (rows.length === 0) return null;
-                      return (
-                        <tr key={k}>
-                          <th scope="row" style={{ color: COLORS[k], fontWeight: 600, whiteSpace: "nowrap" }}>{m[k]}</th>
-                          <td>
-                            <span style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.35rem" }}>
-                              {rows.map((e) => <CountryBadge key={e.id} id={e.id} d={d} />)}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                    {edges.length === 0 ? <tr><td>{m.none}</td></tr> : null}
-                  </tbody>
-                </table>
+              <div style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "0.45rem 0.9rem", alignItems: "baseline" }}>
+                {kinds.map((k) => {
+                  const rows = edges.filter((e) => e.kind === k);
+                  if (rows.length === 0) return null;
+                  return (
+                    <Fragment key={k}>
+                      <span style={{ color: COLORS[k], fontWeight: 600, fontSize: "0.82rem", whiteSpace: "nowrap" }}>{m[k]}</span>
+                      <span style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", minInlineSize: 0 }}>
+                        {rows.map((e) => <CountryBadge key={e.id} id={e.id} d={d} />)}
+                      </span>
+                    </Fragment>
+                  );
+                })}
+                {edges.length === 0 ? <span className="muted">{m.none}</span> : null}
               </div>
               {country ? (
                 <p className="note">
