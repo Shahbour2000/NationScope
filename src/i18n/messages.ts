@@ -354,6 +354,7 @@ export const en = {
     unresolved: "Members not found in the country list", sumNote: "Totals are calculated from the rows shown.", noAlliances: "No alliances returned.",
   },
   pagesUi: {
+    head: { information: "Information" },
     kicker: { companies: "Player businesses", economy: "Economy hub", market: "Order book", equipment: "Gear marketplace", rankings: "Leaderboards", history: "World timeline" },
     sub: {
       companies: "Browse player companies by product, country and investment.", economy: "Prices, trades, wages and production at a glance.", market: "Best asks, bids and last prices for every item.",
@@ -882,6 +883,7 @@ export const ar: Messages = {
     unresolved: "أعضاء غير موجودين في قائمة الدول", sumNote: "المجاميع محسوبة من الصفوف المعروضة.", noAlliances: "لم تُرجع الواجهة أي تحالفات.",
   },
   pagesUi: {
+    head: { information: "المعلومات" },
     kicker: { companies: "أعمال اللاعبين", economy: "مركز الاقتصاد", market: "دفتر الأوامر", equipment: "سوق المعدات", rankings: "لوحات الصدارة", history: "الخط الزمني للعالم" },
     sub: {
       companies: "تصفّح شركات اللاعبين حسب المنتج والدولة والاستثمار.", economy: "الأسعار والصفقات والأجور والإنتاج في لمحة.", market: "أفضل أسعار البيع والشراء وآخر سعر لكل سلعة.",

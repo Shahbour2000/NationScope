@@ -1,35 +1,93 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { Icon, type IconName } from "@/components/Icon";
+import type { Display } from "@/features/entities/display";
+import { countryName } from "@/features/entities/display";
+import { Flag } from "@/features/entities/entities";
 
-export interface ProfileStat { label: string; value: ReactNode; hint?: ReactNode }
+export interface HeadCrumb { href: string; label: string }
+/** One figure in the inline INFORMATION row: a large number with its small label beside it. */
+export interface HeadStat { label: string; value: ReactNode; tone?: "sec" | "good" | "bad"; href?: string; icon?: IconName }
+/** A small icon-and-number badge beside the pin control, e.g. the headquarters and dormitory levels. */
+export interface HeadMini { icon: IconName; value: ReactNode; title: string }
 
 /**
- * Shared identity header for entity profiles (unit now; country/player/alliance/party can adopt it).
- * Sizing rules: the image never shrinks, the text column has min-width 0 so long names truncate (full name in the title attribute)
- * instead of pushing the layout, and stats flow in an auto-fit grid.
+ * Profile header shared by every entity page (unit, player, country, alliance, party).
+ *
+ * The shape is the reference site's: nothing sits in a card. The pin control and the small icon badges come first,
+ * then the country line in micro caps, then the image with the name at display size beside it, then the owner in small
+ * muted type. The right side carries INFORMATION and one inline row of large-number / small-label figures separated by
+ * spacing alone. Tabs sit directly under the block with an underline and no container.
  */
-export function ProfileHeader({ image, kicker, title, description, badges, actions, stats, statsLabel }: {
-  image: ReactNode; kicker?: ReactNode; title: string; description?: string | null; badges?: ReactNode; actions?: ReactNode; stats?: ProfileStat[]; statsLabel?: string;
+export function ProfileHeader({ crumbs, kicker, countryId, meta, image, title, owner, mini, actions, infoLabel, stats, tabs, d }: {
+  crumbs?: HeadCrumb[];
+  kicker: string;
+  countryId?: string | null;
+  /** Small pills that belong with the country line (status, join policy, region). */
+  meta?: ReactNode;
+  image: ReactNode;
+  title: ReactNode;
+  /** Small, muted line under the name: the owner, the ruler, the founder. */
+  owner?: ReactNode;
+  mini?: HeadMini[];
+  actions?: ReactNode;
+  infoLabel: string;
+  stats: HeadStat[];
+  tabs?: ReactNode;
+  d: Display;
 }) {
   return (
     <header className="phead">
-      <div className="phead-img">{image}</div>
-      <div className="phead-main">
-        {kicker ? <div className="phead-kicker">{kicker}</div> : null}
-        <h1 title={title} dir="auto">{title}</h1>
-        {description ? <p className="phead-desc" dir="auto">{description}</p> : null}
-        {(badges || actions) ? <div className="phead-actions">{badges}{actions}</div> : null}
-      </div>
-      {stats && stats.length > 0 ? (
-        <dl className="phead-stats" aria-label={statsLabel}>
-          {stats.map((s) => (
-            <div key={s.label} className="pstat">
-              <dt>{s.label}</dt>
-              <dd>{s.value}</dd>
-              {s.hint ? <small>{s.hint}</small> : null}
-            </div>
+      {crumbs && crumbs.length > 0 ? (
+        <nav className="phead-crumbs" aria-label={kicker}>
+          {crumbs.map((c, i) => (
+            <span key={c.href}>
+              {i > 0 ? <span aria-hidden="true">/</span> : null}
+              <Link href={c.href}>{c.label}</Link>
+            </span>
           ))}
-        </dl>
+        </nav>
       ) : null}
+
+      <div className="phead-main">
+        <div className="phead-id">
+          <div className="phead-tools">
+            {actions}
+            {mini && mini.length > 0 ? (
+              <span className="phead-minis">
+                {mini.map((b) => <span className="pmini" key={b.title} title={b.title}><Icon name={b.icon} size={13} /><b>{b.value}</b></span>)}
+              </span>
+            ) : null}
+          </div>
+
+          <p className="phead-country">
+            <span className="phead-kicker">{kicker}</span>
+            {countryId ? <><Flag id={countryId} d={d} /><span className="phead-cname">{countryName(countryId, d.dir)}</span></> : null}
+            {meta}
+          </p>
+
+          <div className="phead-titlerow">
+            <span className="phead-img">{image}</span>
+            <h1 className="spy-title">{title}</h1>
+          </div>
+
+          {owner ? <div className="phead-owner">{owner}</div> : null}
+        </div>
+
+        <div className="phead-info">
+          <span className="phead-kicker">{infoLabel}</span>
+          <div className="phead-stats">
+            {stats.map((x) => {
+              const body = <><b>{x.value}</b><span>{x.icon ? <Icon name={x.icon} size={11} /> : null}{x.label}</span></>;
+              return x.href
+                ? <Link className="phead-stat" key={x.label} data-tone={x.tone} href={x.href}>{body}</Link>
+                : <span className="phead-stat" key={x.label} data-tone={x.tone}>{body}</span>;
+            })}
+          </div>
+        </div>
+      </div>
+
+      {tabs ? <div className="phead-tabs">{tabs}</div> : null}
     </header>
   );
 }
