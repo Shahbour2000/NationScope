@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Icon } from "@/components/Icon";
 import { Info } from "@/components/Info";
-import { PageBanner } from "@/components/PageBanner";
+import { ProfileHeader } from "@/components/ProfileHeader";
 import { Provenance } from "@/components/Provenance";
 import { StateMessage } from "@/components/StateMessage";
 import { BuildBadge, ScoreBars } from "@/features/builds/BuildViews";
@@ -69,11 +69,18 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const partyLogo = p.party ? await getPartyLogo(p.party.id).then((path) => mediaSrc(path, d.mediaOrigin)).catch(() => null) : null;
 
   const skillList = (g: SkillGroup) => (
-    <ul className="skilllist">
-      {g.skills.map((k) => (
-        <li key={k.code}><span>{names[k.code] ?? humanizeCode(k.code)}</span><span className="sbar" role="img" aria-label={`${k.level} / ${k.maxLevel}`}><i style={{ inlineSize: `${k.pct}%`, background: g.key === "eco" ? "var(--good)" : g.key === "war" ? "var(--sec)" : "var(--dim)" }} /></span><b>{k.level}<small> / {k.maxLevel}</small></b></li>
-      ))}
-    </ul>
+    <table className="dtable">
+      <thead><tr><th>{pp.colSkill}</th><th className="num">{pp.colLevel}</th><th>{pp.colProgress}</th></tr></thead>
+      <tbody>
+        {g.skills.map((k) => (
+          <tr key={k.code}>
+            <td>{names[k.code] ?? humanizeCode(k.code)}</td>
+            <td className="num"><b>{k.level}</b><span style={{ color: "var(--dim-2)" }}> / {k.maxLevel}</span></td>
+            <td><span className="sbar" role="img" aria-label={`${k.level} / ${k.maxLevel}`}><i style={{ inlineSize: `${k.pct}%`, background: g.key === "eco" ? "var(--good)" : g.key === "war" ? "var(--sec)" : "var(--dim)" }} /></span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
   const primary = groups.filter((g) => g.key === "war" || g.key === "eco");
   const secondary = groups.filter((g) => g.key === "shared" || g.key === "other");
@@ -97,30 +104,37 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="spy" data-sec="player">
-      <PageBanner
+      <ProfileHeader
+        d={d}
         crumbs={[{ href: "/players", label: m.nav.players }, { href: base, label: p.name }]}
-        badge={<RemoteImage src={p.avatar} size={56} round fallback={<span aria-hidden="true"><Icon name="user" size={26} /></span>} />}
-        label={s.player}
-        title={<>{p.name}{build?.kind ? <Link href={`/builds/player/${encodeURIComponent(p.id)}/${build.kind}`} title={b.openList.replace("{kind}", buildName(build.kind))}><BuildBadge kind={build.kind} m={b} /></Link> : null}{p.online !== null ? <span className="spill" data-tone={p.online ? "good" : undefined}>{p.online ? u.onlineNow : u.offline}</span> : null}{p.premium ? <span className="spill" data-tone="good">{pp.premium}</span> : null}</>}
-        desc={<>
-          {p.countryId ? <CountryBadge id={p.countryId} d={d} /> : null}
+        kicker={s.player}
+        countryId={p.countryId}
+        meta={<>
+          {p.rankCode ? <span className="spill">{humanizeCode(p.rankCode)}</span> : null}
+          {p.online !== null ? <span className="spill" data-tone={p.online ? "good" : undefined}>{p.online ? u.onlineNow : u.offline}</span> : null}
+          {p.premium ? <span className="spill" data-tone="good">{pp.premium}</span> : null}
+          {build?.kind ? <Link href={`/builds/player/${encodeURIComponent(p.id)}/${build.kind}`} title={b.openList.replace("{kind}", buildName(build.kind))}><BuildBadge kind={build.kind} m={b} /></Link> : null}
+        </>}
+        image={<RemoteImage src={p.avatar} size={56} round fallback={<span aria-hidden="true"><Icon name="user" size={26} /></span>} />}
+        title={p.name}
+        owner={<>
           {p.unit ? (
             <Link href={`/units/${encodeURIComponent(p.unit.id)}`} title={p.unit.name} className="nm-link">
-              {unitLogo ? <RemoteImage src={unitLogo} size={18} cls="nm-img" fallback={<Icon name="unit" size={13} />} /> : <Icon name="unit" size={13} />} {p.unit.name}
+              {unitLogo ? <RemoteImage src={unitLogo} size={18} cls="nm-img" fallback={<Icon name="unit" size={13} />} /> : <Icon name="unit" size={13} />} {p.unit.name}{p.unit.role ? ` · ${humanizeCode(p.unit.role)}` : ""}
             </Link>
           ) : null}
           {p.party ? (
             <Link href={`/parties/${encodeURIComponent(p.party.id)}`} title={p.party.name} className="nm-link">
-              {partyLogo ? <RemoteImage src={partyLogo} size={18} cls="nm-img" fallback={<Icon name="landmark" size={13} />} /> : <Icon name="landmark" size={13} />} {p.party.name}
+              {partyLogo ? <RemoteImage src={partyLogo} size={18} cls="nm-img" fallback={<Icon name="landmark" size={13} />} /> : <Icon name="landmark" size={13} />} {p.party.name}{p.party.role ? ` · ${humanizeCode(p.party.role)}` : ""}
             </Link>
           ) : null}
-          {p.rankCode ? <span className="spill">{humanizeCode(p.rankCode)}</span> : null}
+          {p.homeRegionId ? <RegionLink id={p.homeRegionId} d={d} /> : null}
         </>}
         actions={<PinButton labels={m.pins} target={{ type: "player", id: p.id, name: p.name, image: p.avatar, href: base }} />}
-        inds={[
+        infoLabel={m.pagesUi.head.information}
+        stats={[
           { label: s.level, value: p.level ?? "—", tone: "sec" },
-          ...damageCells.slice(0, 3).map((x) => ({ label: x.label, value: small(x.v) })),
-          { label: s.lifetime, value: small(p.damage.total) },
+          ...damageCells.map((x) => ({ label: x.label, value: small(x.v) })),
           { label: s.offices, value: offices },
         ]}
       />
@@ -226,21 +240,30 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       {p.equipment && p.equipment.length > 0 ? (
         <section className="scard" aria-label={pp.equipment} style={{ marginBlockStart: "0.75rem" }}>
           <h2 className="scard-h"><span><Icon name="shield" size={14} />{pp.equipment}</span><small>{p.equipment.length}</small></h2>
-          <div className="eqgrid">
-            {p.equipment.map((e) => (
-              <div key={e.slot} className="eq" data-rarity={e.rarity ?? undefined} style={{ ["--rc" as string]: rarityColor(e.rarity) }}>
-                <div className="eq-top">
-                  <ItemIcon code={e.itemCode} rarity={e.rarity} size={38} />
-                  <span className="eq-rar">{e.rarity ? term("rarity", e.rarity, d) : "—"}</span>
-                </div>
-                <b className="eq-name" dir="auto">{itemName(e.itemCode, d)}</b>
-                <span className="eq-slot">{term("slot", e.slot, d)}</span>
-                {e.durability !== null ? <span className="eq-meta">{pp.durability} <b>{nf.format(e.durability)}</b></span> : null}
-                {e.stats && Object.keys(e.stats).length > 0 ? (
-                  <ul className="eq-stats">{Object.entries(e.stats).slice(0, 3).map(([k, v]) => <li key={k}>{(b.skills as Record<string, string>)[k] ?? humanizeCode(k)} <b>+{nf.format(v)}</b></li>)}</ul>
-                ) : null}
-              </div>
-            ))}
+          <div className="table-scroll">
+            <table className="dtable">
+              <thead><tr><th>{pp.colSlot}</th><th>{pp.colItem}</th><th>{pp.colRarity}</th><th className="num">{pp.colDurability}</th><th>{pp.colStats}</th></tr></thead>
+              <tbody>
+                {p.equipment.map((e) => (
+                  <tr key={e.slot}>
+                    <td>{term("slot", e.slot, d)}</td>
+                    <td>
+                      <span className="who">
+                        <ItemIcon code={e.itemCode} rarity={e.rarity} size={26} />
+                        <b dir="auto">{itemName(e.itemCode, d)}</b>
+                      </span>
+                    </td>
+                    <td style={{ color: e.rarity ? rarityColor(e.rarity) : undefined }}>{e.rarity ? term("rarity", e.rarity, d) : "—"}</td>
+                    <td className="num">{e.durability !== null ? nf.format(e.durability) : "—"}</td>
+                    <td style={{ color: "var(--dim)" }}>
+                      {e.stats && Object.keys(e.stats).length > 0
+                        ? Object.entries(e.stats).slice(0, 3).map(([k, v]) => `${(b.skills as Record<string, string>)[k] ?? humanizeCode(k)} +${nf.format(v)}`).join(" · ")
+                        : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
           <p className="hint">{pp.equipmentNote}</p>
         </section>
@@ -261,15 +284,17 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         <section className="scard" aria-label={pp.recentActivity}>
           <h2 className="scard-h"><span><Icon name="clock" size={14} />{pp.recentActivity}</span><small>{p.activity.length}</small></h2>
           {p.activity.length === 0 ? <p className="empty-mini">{pp.noActivityFeed}</p> : (
-            <ul className="feedlist">
-              {p.activity.slice(0, 8).map((a) => (
-                <li key={a.id}>
-                  <span className="feed-dot" aria-hidden="true" />
-                  <span className="feed-text" dir="auto">{a.summary}</span>
-                  <small>{a.at ? when(a.at) : ""}</small>
-                </li>
-              ))}
-            </ul>
+            <table className="dtable">
+              <thead><tr><th>{pp.colEvent}</th><th className="num">{pp.colWhen}</th></tr></thead>
+              <tbody>
+                {p.activity.slice(0, 8).map((a) => (
+                  <tr key={a.id}>
+                    <td dir="auto">{a.summary}</td>
+                    <td className="num" style={{ color: "var(--dim-2)" }}>{a.at ? when(a.at) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </section>
       </div>

@@ -473,6 +473,8 @@ export const en = {
     shifts: "Shifts worked", employeeShifts: "Employee shifts", buys: "Market buys", sells: "Market sells", units: "units",
     equipment: "Equipment", equipmentNote: "Equipped items as the profile reports them; the frame colour is the item's rarity.",
     durability: "Durability", recentActivity: "Recent activity", noActivityFeed: "The API returned no public activity for this player.",
+    colSlot: "Slot", colItem: "Item", colRarity: "Rarity", colDurability: "Durability", colStats: "Stats",
+    colSkill: "Skill", colLevel: "Level", colProgress: "Progress", colEvent: "Event", colWhen: "When",
   },
   units: {
     title: "Military units",
@@ -1003,6 +1005,8 @@ export const ar: Messages = {
     shifts: "الورديات", employeeShifts: "ورديات كعامل", buys: "مشتريات السوق", sells: "مبيعات السوق", units: "وحدة",
     equipment: "المعدات", equipmentNote: "المعدات المجهزة كما تبلغ عنها الواجهة؛ لون الإطار هو ندرة المعدة.",
     durability: "المتانة", recentActivity: "النشاط الأخير", noActivityFeed: "لم تُرجع الواجهة أي نشاط عام لهذا اللاعب.",
+    colSlot: "الخانة", colItem: "المعدة", colRarity: "الندرة", colDurability: "المتانة", colStats: "الخصائص",
+    colSkill: "المهارة", colLevel: "المستوى", colProgress: "التقدم", colEvent: "الحدث", colWhen: "الوقت",
   },
   units: {
     title: "الوحدات العسكرية",
