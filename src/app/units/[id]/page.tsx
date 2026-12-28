@@ -269,7 +269,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
               {unit.operations.moveCost !== null ? <div><dt>{u.moveCost}</dt><dd><Money value={unit.operations.moveCost} d={d} /></dd></div> : null}
               {unit.operations.nationalityChangeAt ? <div><dt>{u.nationalityChange}</dt><dd>{new Date(unit.operations.nationalityChangeAt).toLocaleDateString(d.nl)}</dd></div> : null}
               {unit.operations.refund ? <div><dt>{u.dissolution}</dt><dd>{unit.operations.refund.percent !== null ? `${nf.format(unit.operations.refund.percent)}%` : "—"}{unit.operations.refund.money !== null ? <> · <Money value={unit.operations.refund.money} d={d} /></> : null}</dd></div> : null}
-              {unit.description ? <div><dt>{u.overview}</dt><dd style={{ textAlign: "start", fontWeight: 400, color: "var(--dim)" }} dir="auto">{unit.description}</dd></div> : null}
+              {unit.description ? <div><dt>{u.description}</dt><dd style={{ textAlign: "start", fontWeight: 400, color: "var(--dim)" }} dir="auto">{unit.description}</dd></div> : null}
             </dl>
           </section>
         </>

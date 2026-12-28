@@ -424,7 +424,7 @@ export const en = {
     rulingParty: "Ruling party", selectedMember: "Selected member", totalSeats: "Total seats", seatOf: "Seat",
   },
   unitPage: {
-    overview: "Overview", members: "Members", tournaments: "Tournaments", online: "Online now", unitDamage: "Unit damage", weekly: "Weekly damage", lifetime: "Lifetime damage", wins: "Tournament wins",
+    overview: "Overview", description: "Description", members: "Members", tournaments: "Tournaments", online: "Online now", unitDamage: "Unit damage", weekly: "Weekly damage", lifetime: "Lifetime damage", wins: "Tournament wins",
     hq: "Headquarters", dorm: "Dormitories", level: "Level", attackBonus: "Attack bonus", nextLevel: "Next level", capacity: "Capacity", maxLevel: "max",
     byCountry: "Members by country", topWeekly: "Weekly damage by member", calc: "Calculated from the members listed",
     player: "Player", country: "Country", lastActive: "Last active", joined: "Joined", sortBy: "Sort members by",
@@ -952,7 +952,7 @@ export const ar: Messages = {
     rulingParty: "الحزب الحاكم", selectedMember: "العضو المحدد", totalSeats: "إجمالي المقاعد", seatOf: "المقعد",
   },
   unitPage: {
-    overview: "نظرة عامة", members: "الأعضاء", tournaments: "البطولات", online: "متصلون الآن", unitDamage: "ضرر الوحدة", weekly: "الضرر الأسبوعي", lifetime: "الضرر الكلي", wins: "انتصارات البطولات",
+    overview: "نظرة عامة", description: "الوصف", members: "الأعضاء", tournaments: "البطولات", online: "متصلون الآن", unitDamage: "ضرر الوحدة", weekly: "الضرر الأسبوعي", lifetime: "الضرر الكلي", wins: "انتصارات البطولات",
     hq: "المقر", dorm: "المهاجع", level: "المستوى", attackBonus: "مكافأة الهجوم", nextLevel: "المستوى التالي", capacity: "السعة", maxLevel: "الأقصى",
     byCountry: "الأعضاء حسب الدولة", topWeekly: "الضرر الأسبوعي حسب العضو", calc: "محسوب من الأعضاء المعروضين",
     player: "اللاعب", country: "الدولة", lastActive: "آخر نشاط", joined: "الانضمام", sortBy: "ترتيب الأعضاء حسب",
