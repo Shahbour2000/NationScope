@@ -55,7 +55,7 @@ async function UnitMembersSection({ unit, load, m, d, build }: { unit: UnitProfi
   return rows.length === 0 ? <p className="empty-mini">{m.unitPage.noMembers}</p> : <><UnitMembers rows={rows} d={d} m={m.unitPage} b={m.builds} /><p className="hint">{m.unitPage.buffNote}</p></>;
 }
 
-export default async function UnitProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function UnitProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; build?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const tab = sp.tab === "members" || sp.build ? "members" : "overview";
