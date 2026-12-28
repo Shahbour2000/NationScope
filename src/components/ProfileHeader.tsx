@@ -7,9 +7,9 @@ import { Flag } from "@/features/entities/entities";
 
 export interface HeadCrumb { href: string; label: ReactNode }
 /** One figure in the inline INFORMATION row: a large number with its small label beside it. */
-export interface ProfileStat { label: string; value: ReactNode; hint?: ReactNode; tone?: "sec" | "good" | "bad" | "war" | "eco" | "hybrid"; href?: string; icon?: IconName }
+export interface ProfileStat { label: string; value: ReactNode; hint?: ReactNode; tone?: "sec" | "good" | "bad" | "war" | "eco" | "hybrid"; href?: string; icon?: IconName; /** Figures on the same row number sit on one line; default 1. */ row?: number }
 /** A small icon-and-number badge beside the pin control, e.g. the headquarters and dormitory levels. */
-export interface HeadMini { icon: IconName; value: ReactNode; title: string }
+export interface HeadMini { icon: IconName; value: ReactNode; title: string; /** What opening the badge reveals: the building's own figures. */ facts?: { label: string; value: ReactNode }[] }
 
 /**
  * Profile header shared by every entity page (unit, player, country, alliance, party, company, region).
@@ -68,7 +68,19 @@ export function ProfileHeader({
           {actions}
           {mini && mini.length > 0 ? (
             <span className="phead-minis">
-              {mini.map((b) => <span className="pmini" key={b.title} title={b.title}><Icon name={b.icon} size={13} /><b>{b.value}</b></span>)}
+              {mini.map((b) => b.facts && b.facts.length > 0 ? (
+                <details className="pmini" key={b.title}>
+                  <summary title={b.title}><Icon name={b.icon} size={13} /><b>{b.value}</b></summary>
+                  <div className="pmini-pop">
+                    <span className="pmini-title">{b.title}</span>
+                    <dl>
+                      {b.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+                    </dl>
+                  </div>
+                </details>
+              ) : (
+                <span className="pmini" key={b.title} title={b.title}><Icon name={b.icon} size={13} /><b>{b.value}</b></span>
+              ))}
             </span>
           ) : null}
         </div>
@@ -92,8 +104,9 @@ export function ProfileHeader({
         {shown.length > 0 ? (
           <div className="phead-info">
             {infoLabel ? <span className="phead-kicker">{infoLabel}</span> : null}
-            <div className="phead-stats" aria-label={statsLabel}>
-              {shown.map((x) => {
+            {[...new Set(shown.map((x) => x.row ?? 1))].sort((a, b) => a - b).map((row) => (
+            <div className="phead-stats" aria-label={row === 1 ? statsLabel : undefined} key={`row-${row}`}>
+              {shown.filter((x) => (x.row ?? 1) === row).map((x) => {
                 const body = (
                   <>
                     <b>{x.value}</b>
@@ -106,6 +119,7 @@ export function ProfileHeader({
                   : <span className="phead-stat" key={x.label} data-tone={x.tone}>{body}</span>;
               })}
             </div>
+            ))}
           </div>
         ) : null}
       </div>

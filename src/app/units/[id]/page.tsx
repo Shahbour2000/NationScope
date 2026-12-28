@@ -119,8 +119,26 @@ export default async function UnitProfilePage({ params, searchParams }: { params
         title={unit.name}
         owner={owner ? <>{owner.avatar ? <RemoteImage src={owner.avatar} size={18} cls="nm-img" fallback={<Icon name="user" size={12} />} /> : <Icon name="user" size={12} />}<Link href={`/players/${encodeURIComponent(owner.id)}`} title={owner.name}>{owner.name}</Link><span>· {roleOf(owner.role)}</span></> : undefined}
         mini={[
-          ...(unit.hq.level !== null ? [{ icon: "landmark" as const, value: unit.hq.level, title: u.hq }] : []),
-          ...(unit.dorm.level !== null ? [{ icon: "home" as const, value: unit.dorm.level, title: u.dorm }] : []),
+          ...(unit.hq.level !== null ? [{
+            icon: "landmark" as const, value: unit.hq.level, title: u.hq,
+            facts: [
+              { label: u.level, value: `${unit.hq.level}${unit.hq.max !== null ? ` / ${unit.hq.max}` : ""}` },
+              ...(unit.hq.attackBonus !== null ? [{ label: u.attackBonus, value: unit.hq.attackBonus }] : []),
+              ...(unit.hq.nextAttackBonus !== null ? [{ label: u.nextLevel, value: unit.hq.nextAttackBonus }] : []),
+              ...(unit.upgrades.hqMaintenance !== null ? [{ label: u.maintenance, value: <Money value={unit.upgrades.hqMaintenance} d={d} /> }] : []),
+              ...(unit.upgrades.hqDowngrade?.steelRefund != null ? [{ label: u.downgrade, value: `${nf.format(unit.upgrades.hqDowngrade.steelRefund)} ${u.steel}` }] : []),
+            ],
+          }] : []),
+          ...(unit.dorm.level !== null ? [{
+            icon: "home" as const, value: unit.dorm.level, title: u.dorm,
+            facts: [
+              { label: u.level, value: `${unit.dorm.level}${unit.dorm.max !== null ? ` / ${unit.dorm.max}` : ""}` },
+              { label: u.capacity, value: unit.dorm.capacity ?? unit.capacity ?? "—" },
+              ...(unit.dorm.nextCapacity !== null ? [{ label: u.nextLevel, value: unit.dorm.nextCapacity }] : []),
+              ...(unit.upgrades.dormMaintenance !== null ? [{ label: u.maintenance, value: <Money value={unit.upgrades.dormMaintenance} d={d} /> }] : []),
+              ...(unit.upgrades.dormDowngrade?.steelRefund != null ? [{ label: u.downgrade, value: `${nf.format(unit.upgrades.dormDowngrade.steelRefund)} ${u.steel}` }] : []),
+            ],
+          }] : []),
         ]}
         actions={<PinButton labels={m.pins} target={{ type: "unit", id: unit.id, name: unit.name, image: unit.logoSrc, href: base }} />}
         infoLabel={m.pagesUi.head.information}
@@ -130,8 +148,8 @@ export default async function UnitProfilePage({ params, searchParams }: { params
           { label: m.builds.war, value: warCount, href: `${base}?tab=members&build=war`, icon: "war", tone: "war" },
           { label: m.builds.hybrid, value: hybridCount, href: `${base}?tab=members&build=hybrid`, icon: "shuffle", tone: "hybrid" },
           { label: u.buffs, value: buffKnown === 0 ? null : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill" },
-          { label: u.debuffs, value: buffKnown === 0 ? null : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "skull" },
-          { label: s.online, value: sum.onlineKnown > 0 ? sum.online : null, tone: sum.online > 0 ? "good" : undefined },
+          { label: u.debuffs, value: buffKnown === 0 ? null : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "pill", row: 2 },
+          { label: s.online, value: sum.onlineKnown > 0 ? sum.online : null, tone: sum.online > 0 ? "good" : undefined, row: 2 },
         ]}
         tabs={<Tabs label={u.overview} items={[
           { href: base, label: u.overview, current: tab === "overview" },
