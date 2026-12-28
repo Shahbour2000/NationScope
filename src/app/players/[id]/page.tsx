@@ -252,7 +252,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
           ) : null}
         </section>
 
-      </div>
 
       {p.equipment && p.equipment.length > 0 ? (
         <section className="scard" aria-label={pp.equipment} style={{ marginBlockStart: "0.75rem" }}>
