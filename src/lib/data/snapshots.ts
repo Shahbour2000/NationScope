@@ -87,3 +87,26 @@ export async function getRecordsSnapshot(): Promise<RecordsSnapshot | null> {
     return null;
   }
 }
+
+export interface MarketItem {
+  itemCode: string; currency: string;
+  bestAsk: number | null; askQty: number | null; bestBid: number | null; bidQty: number | null; last: number | null;
+  spread: number | null; spreadPercent: number | null;
+  asks: { price: number | null; qty: number | null; orders: number | null }[];
+  bids: { price: number | null; qty: number | null; orders: number | null }[];
+  volume24h: number | null; high24h: number | null; low24h: number | null; close24hAgo: number | null; buckets: number;
+}
+
+export interface MarketSnapshot { generatedAt: string; source: string; items: MarketItem[] }
+
+/** The global market spread, or null when it has not been published yet. */
+export async function getMarketSnapshot(): Promise<MarketSnapshot | null> {
+  try {
+    const res = await fetch(`${REMOTE}/market.json`, { next: { revalidate: 900 } });
+    if (!res.ok) return null;
+    const data = (await res.json()) as MarketSnapshot;
+    return data && Array.isArray(data.items) ? data : null;
+  } catch {
+    return null;
+  }
+}
