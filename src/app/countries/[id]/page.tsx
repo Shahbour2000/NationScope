@@ -290,6 +290,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="users" size={14} />{s.population}</span><small>{c.citizens}</small></h2>
+          <p className="sec-note">{c.popNote}</p>
           <dl className="kvg">
             <div><dt>{c.citizens}</dt><dd>{total == null ? "—" : nf.format(total)}</dd></div>
             <div><dt>{s.active}</dt><dd>{active == null ? "—" : `${nf.format(active)} · ${total ? percent(active, total) : 0}%`}</dd></div>
@@ -354,6 +355,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="box" size={14} />{c.resources}</span><small>{resources.length}</small></h2>
+          <p className="sec-note">{c.resourcesNote}</p>
           {resources.length === 0 ? <p className="empty-mini">{c.noItems}</p> : (
             <ul className="slist">
               {resources.slice(0, 8).map(([code, qty]) => (
@@ -373,6 +375,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
       <div className="scols" data-2>
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="war" size={14} />{c.wars}</span><small>{(p.wars ?? []).length}</small></h2>
+          <p className="sec-note">{c.warsTableNote}</p>
           {(p.wars ?? []).length === 0 ? <p className="empty-mini">{c.noWars}</p> : (
             <div className="table-scroll">
               <table className="dtable">
@@ -396,6 +399,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="battle" size={14} />{c.battles}</span><small>{wonBattles}–{lostBattles}{liveBattles ? ` · ${liveBattles} ${s.live}` : ""}</small></h2>
+          <p className="sec-note">{c.battlesTableNote}</p>
           {battles.length === 0 ? <p className="empty-mini">{c.noBattles}</p> : (
             <div className="table-scroll">
               <table className="dtable">
@@ -421,6 +425,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="shield" size={14} />{c.allianceAndPacts}</span></h2>
+          <p className="sec-note">{c.allianceNote}</p>
           {p.alliance ? (
             <dl className="kvg" style={{ marginBlockEnd: "0.6rem" }}>
               <div><dt>{s.alliance}</dt><dd><Link href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link></dd></div>
@@ -436,6 +441,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="globe" size={14} />{c.embassies}</span><small>{(summary.embassies?.abroad ?? []).length + (summary.embassies?.hosted ?? []).length}</small></h2>
+          <p className="sec-note">{c.embassiesNote}</p>
           <h3 className="scard-h"><span>{c.abroad}</span><small>{(summary.embassies?.abroad ?? []).length}</small></h3>
           <div className="chips" style={{ marginBlockEnd: "0.6rem" }}>
             {(summary.embassies?.abroad ?? []).map((e) => <span key={e.countryId} className="spill"><CountryBadge id={e.countryId} d={d} />{e.mutual ? ` · ${c.mutual}` : ""}</span>)}
@@ -452,6 +458,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
       <div className="scols" data-2>
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="flag" size={14} />{c.coreRegionsTitle}</span><small>{coreHeld}/{coreRegions.length}</small></h2>
+          <p className="sec-note">{c.coreRegionsNote}</p>
           <ul className="slist">
             {coreRegions.map((r) => (
               <li key={r.id}>
@@ -467,6 +474,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="map" size={14} />{c.controlledRegions}</span><small>{controlled.length}</small></h2>
+          <p className="sec-note">{c.controlledNote}</p>
           <details>
             <summary>{c.viewAll}</summary>
             <ul className="slist" style={{ marginBlockStart: "0.5rem" }}>
@@ -485,6 +493,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="scale" size={14} />{c.elections}</span><Link href={`${base}/elections`}>{c.moreTabs}</Link></h2>
+          <p className="sec-note">{c.electionsNote}</p>
           {(summary.elections?.finished ?? []).length === 0 ? <p className="empty-mini">{c.noItems}</p> : (
             <ul className="slist">
               {(summary.elections?.finished ?? []).slice(0, 4).map((e) => (
