@@ -85,6 +85,17 @@ export default async function UnitProfilePage({ params, searchParams }: { params
   const weekTotal = ranked.reduce((a, x) => a + Number(x.weeklyDamage), 0);
   const avgMember = ranked.length ? Math.round(weekTotal / ranked.length) : null;
   const withDamage = ranked.filter((x) => Number(x.weeklyDamage) > 0).length;
+  // The band edges are labels on real counts: every member lands in exactly one band, by the damage they dealt this week.
+  const bandEdges = [0, 100_000, 1_000_000, 5_000_000, 20_000_000];
+  const bands = bandEdges.map((edge, i) => ({
+    edge,
+    top: bandEdges[i + 1] ?? null,
+    count: ranked.filter((x) => {
+      const v = Number(x.weeklyDamage);
+      return v >= edge && (bandEdges[i + 1] == null || v < bandEdges[i + 1]!);
+    }).length,
+  }));
+  const bandMax = Math.max(1, ...bands.map((b) => b.count));
   const byCountry = new Map<string, number>();
   for (const x of unit.members) if (x.countryId) byCountry.set(x.countryId, (byCountry.get(x.countryId) ?? 0) + 1);
   const countries = [...byCountry.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -179,7 +190,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                 {top.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
                   <div className="table-scroll">
                     <table className="dtable">
-                      <thead><tr><th>{u.rank}</th><th>{u.player}</th><th className="num">{s.weekly}</th><th className="num">{s.lifetime}</th></tr></thead>
+                      <thead><tr><th>{u.rank}</th><th>{u.player}</th><th className="num">{s.weekly}</th><th className="num tbl-lifetime">{s.lifetime}</th></tr></thead>
                       <tbody>
                         {top.map((x, i) => (
                           <tr key={x.id}>
@@ -191,8 +202,12 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                                 {x.countryId ? <Flag id={x.countryId} d={d} /> : null}
                               </span>
                             </td>
-                            <td className="num"><b className="dmg-fig">{x.weeklyDamage ? <><Icon name="war" size={12} />{compact.format(Number(x.weeklyDamage))}</> : "—"}</b></td>
-                            <td className="num" style={{ color: "var(--dim)" }}>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</td>
+                            <td className="num">
+                              <b className="dmg-fig">{x.weeklyDamage ? <><Icon name="war" size={12} />{compact.format(Number(x.weeklyDamage))}</> : "—"}</b>
+                              {/* On a narrow screen the lifetime column steps under the weekly figure, so no cell is cut off. */}
+                              <small className="tbl-under">{s.lifetime} {x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</small>
+                            </td>
+                            <td className="num tbl-lifetime" style={{ color: "var(--dim)" }}>{x.totalDamage ? compact.format(Number(x.totalDamage)) : "—"}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -200,6 +215,22 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                   </div>
                 )}
                 <p className="hint">{u.calc}</p>
+                {ranked.length > 0 ? (
+                  <>
+                    <p className="sec-note" style={{ marginBlockStart: "0.8rem" }}>{m.sectionNotes.unitBands}</p>
+                    <div className="bandbars" aria-hidden="true">
+                      {bands.map((b) => (
+                        <div key={b.edge}>
+                          <b>{b.count}</b>
+                          <i style={{ blockSize: `${Math.max(2, Math.round((b.count / bandMax) * 64))}px` }} />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="bandbars-x" aria-hidden="true">
+                      {bands.map((b, i) => <span key={b.edge}>{i === bands.length - 1 ? `${compact.format(b.edge)}+` : compact.format(b.edge)}</span>)}
+                    </div>
+                  </>
+                ) : null}
               </section>
 
             </div>

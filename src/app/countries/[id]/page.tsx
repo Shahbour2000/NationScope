@@ -75,6 +75,9 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const devPct = devDelta != null && devStart ? (devDelta / devStart) * 100 : null;
   const devPeak = hist.length ? Math.max(...hist.map((h) => h.value)) : null;
   const devAvg = hist.length ? Math.round(hist.reduce((a, h) => a + h.value, 0) / hist.length) : null;
+  // The API reports a few series per day; chart only the days it actually reported, so a gap is never drawn as a zero.
+  const popSeries = hist.filter((h) => h.citizens != null);
+  const regionSeries = hist.filter((h) => h.regions != null);
   const strip = hist.slice(-30);
   const stripMax = strip.length ? Math.max(...strip.map((h) => h.value)) : 0;
   const active = p.citizens?.active ?? null;
@@ -299,6 +302,12 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
             <div><dt>{c.revenueYesterday}</dt><dd><Money value={p.taxes?.revenueYesterday} d={d} /></dd></div>
           </dl>
           {active != null && total ? <span className="sbar" style={{ marginBlockStart: "0.6rem" }} aria-hidden="true"><i style={{ inlineSize: `${percent(active, total)}%` }} /></span> : null}
+          {popSeries.length > 1 ? (
+            <>
+              <AreaChart points={popSeries.map((h) => h.citizens as number)} labels={popSeries.map((h) => h.label)} tone="sec" height={120} format={(v) => nf.format(Math.round(v))} />
+              <p className="hint">{m.sectionNotes.popChart}</p>
+            </>
+          ) : null}
         </section>
       </div>
 
@@ -489,6 +498,12 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
               ))}
             </ul>
           </details>
+          {regionSeries.length > 1 ? (
+            <>
+              <AreaChart points={regionSeries.map((h) => h.regions as number)} labels={regionSeries.map((h) => h.label)} tone="sec" height={120} format={(v) => nf.format(Math.round(v))} />
+              <p className="hint">{m.sectionNotes.regionsChart}</p>
+            </>
+          ) : null}
         </section>
 
         <section className="scard">

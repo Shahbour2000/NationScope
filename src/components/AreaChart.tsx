@@ -38,8 +38,10 @@ export function AreaChart({
   const shown = labels && labels.length ? [labels[0], labels[Math.floor(labels.length / 2)], labels[labels.length - 1]] : [];
 
   return (
-    <figure className="chart" data-tone={tone} style={{ blockSize: `${height}px` }}>
-      <div className="chart-plot">
+    <figure className="chart" data-tone={tone}>
+      {/* The height belongs to the plot, not the figure: the axis labels are a row of their own, so they can never
+          spill out of the box and land on whatever follows the chart. */}
+      <div className="chart-plot" style={{ blockSize: `${height}px` }}>
         <div className="chart-y" aria-hidden="true">
           <span>{format(top)}</span>
           <span>{format(bottom)}</span>
