@@ -107,7 +107,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       <ProfileHeader
         d={d}
         crumbs={[{ href: "/players", label: m.nav.players }, { href: base, label: p.name }]}
-        kicker={s.player}
         countryId={p.countryId}
         meta={<>
           {p.rankCode ? <span className="spill">{humanizeCode(p.rankCode)}</span> : null}
