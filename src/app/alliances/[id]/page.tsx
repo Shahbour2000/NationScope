@@ -41,7 +41,7 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
         crumbs={[{ href: "/alliances", label: a.title }, { href: base, label: alliance.name }]}
         kicker={a.title}
         meta={alliance.status ? <StatusBadge value={alliance.status} d={d} /> : null}
-        image={<span className="img-fallback" aria-hidden="true"><Icon name="shield" size={24} /></span>}
+        image={<span className="phead-placeholder" aria-hidden="true"><Icon name="shield" size={38} /></span>}
         title={alliance.name}
         owner={alliance.leaderCountryId ? <><Flag id={alliance.leaderCountryId} d={d} />{a.leader}: {safe(alliance.leaderCountryId) ? <Link href={`/countries/${encodeURIComponent(alliance.leaderCountryId)}`}>{countryName(alliance.leaderCountryId, d.dir)}</Link> : countryName(alliance.leaderCountryId, d.dir)}</> : undefined}
         actions={<PinButton labels={m.pins} target={{ type: "alliance", id: alliance.id, name: alliance.name, image: null, href: base }} />}
@@ -96,24 +96,29 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
           <section className="scard" aria-label={a.activeWars}>
             <h2 className="scard-h"><span><Icon name="battle" size={14} />{a.activeWars}</span><small>{nf.format(agg.activeWars.length)}</small></h2>
             {agg.activeWars.length === 0 ? <p className="empty-mini">{a.noWars}</p> : (
-              <div className="table-scroll">
-                <table className="dtable">
-                  <thead><tr><th>{m.spy.match}</th></tr></thead>
-                  <tbody>
-                    {agg.activeWars.map((w) => (
-                      <tr key={w.id}>
-                        <td>
-                          <Link href={`/wars/${encodeURIComponent(w.id)}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
-                            <Flag id={w.countryA} d={d} />{countryName(w.countryA, d.dir)}
-                            <span style={{ color: "var(--dim-2)", fontSize: 11 }}>{m.warsPage.versus}</span>
-                            <Flag id={w.countryB} d={d} />{countryName(w.countryB, d.dir)}
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <>
+                <div className="table-scroll">
+                  <table className="dtable battles">
+                    <thead><tr><th>{m.spy.match}</th><th className="num">{m.warsPage.declared}</th><th className="num">{m.warsPage.battles}</th></tr></thead>
+                    <tbody>
+                      {agg.activeWars.slice(0, 10).map((w) => (
+                        <tr key={w.id}>
+                          <td>
+                            <Link href={`/wars/${encodeURIComponent(w.id)}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+                              <Flag id={w.countryA} d={d} />{countryName(w.countryA, d.dir)}
+                              <span style={{ color: "var(--dim-2)", fontSize: 11 }}>{m.warsPage.versus}</span>
+                              <Flag id={w.countryB} d={d} />{countryName(w.countryB, d.dir)}
+                            </Link>
+                          </td>
+                          <td className="num">{w.declaredAt ? new Date(w.declaredAt).toLocaleDateString(d.nl) : "—"}</td>
+                          <td className="num">{w.activeBattles != null || w.finishedBattles != null ? `${nf.format(w.activeBattles ?? 0)} / ${nf.format(w.finishedBattles ?? 0)}` : "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {agg.activeWars.length > 10 ? <p className="hint"><Link href="/wars">{m.countryProfile.viewAll} · {nf.format(agg.activeWars.length)}</Link></p> : null}
+              </>
             )}
           </section>
         </div>
