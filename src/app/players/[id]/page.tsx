@@ -117,7 +117,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         </>}
         image={<RemoteImage src={p.avatar} size={56} round fallback={<span aria-hidden="true"><Icon name="user" size={26} /></span>} />}
         title={p.name}
-        owner={<>
+        owner={(p.unit || p.party || p.homeRegionId) ? <>
           {p.unit ? (
             <Link href={`/units/${encodeURIComponent(p.unit.id)}`} title={p.unit.name} className="nm-link">
               {unitLogo ? <RemoteImage src={unitLogo} size={18} cls="nm-img" fallback={<Icon name="unit" size={13} />} /> : <Icon name="unit" size={13} />} {p.unit.name}{p.unit.role ? ` · ${humanizeCode(p.unit.role)}` : ""}
@@ -129,12 +129,12 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
             </Link>
           ) : null}
           {p.homeRegionId ? <RegionLink id={p.homeRegionId} d={d} /> : null}
-        </>}
+        </> : undefined}
         actions={<PinButton labels={m.pins} target={{ type: "player", id: p.id, name: p.name, image: p.avatar, href: base }} />}
         infoLabel={m.pagesUi.head.information}
         stats={[
-          { label: s.level, value: p.level ?? "—", tone: "sec" },
-          ...damageCells.map((x) => ({ label: x.label, value: small(x.v) })),
+          { label: s.level, value: p.level, tone: "sec" },
+          ...damageCells.map((x) => ({ label: x.label, value: x.v === null ? null : small(x.v) })),
           { label: s.offices, value: offices },
         ]}
       />

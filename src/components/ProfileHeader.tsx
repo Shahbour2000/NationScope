@@ -76,10 +76,10 @@ export function ProfileHeader({ crumbs, kicker, countryId, meta, image, imageFla
           {owner ? <div className="phead-owner">{owner}</div> : null}
         </div>
 
-        {stats && stats.length > 0 ? <div className="phead-info">
+        {stats && stats.some((x) => x.value !== null && x.value !== undefined && x.value !== "") ? <div className="phead-info">
           {infoLabel ? <span className="phead-kicker">{infoLabel}</span> : null}
           <div className="phead-stats">
-            {stats.map((x) => {
+            {stats.filter((x) => x.value !== null && x.value !== undefined && x.value !== "").map((x) => {
               const body = <><b>{x.value}</b><span>{x.icon ? <Icon name={x.icon} size={11} /> : null}{x.label}</span></>;
               return x.href
                 ? <Link className="phead-stat" key={x.label} data-tone={x.tone} href={x.href}>{body}</Link>
