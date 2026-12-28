@@ -46,6 +46,17 @@ export const statsEn = {
     note: "A pact links two countries that defend each other; a suspended pact still exists but is not in force. A truce is a non-aggression law. A sworn enemy is set by law and carries a damage bonus against that country. Wars are declared wars that have not ended.",
     snapshot: "Snapshot collected", loading: "The diplomacy snapshot has not been published yet.",
   },
+  marketSpread: {
+    title: "Market spread",
+    intro: "For every item: the cheapest price you can buy at, the best price you can sell to, and what sits between them.",
+    gap: "Each country has its own local market in the API, but every one of them is empty right now: no asks, no bids, no price history. The global gold market is the only one with orders, so this page reads it.",
+    item: "Item", buyAt: "Cheapest buy", sellAt: "Best sell", spread: "Spread", spreadPercent: "Spread %", volume: "24h volume",
+    high: "24h high", low: "24h low", depth: "Orders at the best prices", specialty: "Produced cheaply in",
+    withAsks: "Items on sale", withBids: "Items with buyers", volumeTotal: "24h volume (gold)", none: "No item matches.",
+    note: "Prices are gold per unit, from the global market. Spread is the gap between the cheapest ask and the best bid; a negative spread means nobody is buying above the cheapest seller.",
+    snapshot: "Snapshot collected", loading: "The market snapshot has not been published yet.",
+    search: "Search items",
+  },
 };
 
 export const statsAr: typeof statsEn = {
@@ -88,6 +99,17 @@ export const statsAr: typeof statsEn = {
     allWars: "الحروب النشطة", allAlliances: "التحالفات", noAllies: "مش في تحالف", suspended: "موقوف",
     note: "الاتفاق بيربط دولتين بيدافعوا عن بعض؛ الاتفاق الموقوف لسه موجود بس مش سارٍ. الهدنة قانون عدم اعتداء. العدو اللدود بيتحدد بقانون وبيدي بونص ضرر ضده. الحروب هي إعلانات حرب ما انتهتش.",
     snapshot: "السنابشوت متجمّع", loading: "سنابشوت العلاقات لسه ما اتنشرش.",
+  },
+  marketSpread: {
+    title: "فجوة السوق",
+    intro: "لكل مادة: أرخص سعر تشتري بيه، وأعلى سعر تبيع بيه، والفرق اللي بينهم.",
+    gap: "كل دولة عندها سوق محلي في الـAPI، بس كلهم فاضيين دلوقتي: مفيش عروض بيع ولا شراء ولا تاريخ أسعار. السوق العالمي بالذهب هو الوحيد اللي فيه أوامر، فالصفحة دي بتقراه.",
+    item: "المادة", buyAt: "أرخص شراء", sellAt: "أعلى بيع", spread: "الفرق", spreadPercent: "الفرق ٪", volume: "حجم ٢٤ ساعة",
+    high: "أعلى ٢٤ ساعة", low: "أقل ٢٤ ساعة", depth: "الأوامر على أفضل الأسعار", specialty: "بتنتج رخيص في",
+    withAsks: "مواد معروضة", withBids: "مواد عليها طلب", volumeTotal: "حجم ٢٤ ساعة (ذهب)", none: "مفيش مادة تطابق البحث.",
+    note: "الأسعار بالذهب للوحدة، من السوق العالمي. الفرق هو المسافة بين أرخص عرض بيع وأعلى عرض شراء؛ الفرق السالب معناه إن مفيش حد بيشتري فوق أرخص بائع.",
+    snapshot: "السنابشوت متجمّع", loading: "سنابشوت السوق لسه ما اتنشرش.",
+    search: "ابحث عن مادة",
   },
 };
 
