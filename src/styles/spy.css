@@ -858,71 +858,53 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
    Measured on the reference alliance page at 1280: image 96x96 with a 12px radius, 20px to the text column, name
    30px/600/36, the entity type above it in 11px caps with wide tracking, then INFORMATION and one inline row where each
    figure is a 24px/600 number with a 14px muted label 6px beside it and about 1rem between figures. Tabs follow at
-   14px/500 with a single rule under the whole row. No card, no border, no tint, no top gradient: spacing alone divides it,
-   which is why this block also clears the older tinted header it replaces. */
-.spy .phead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
-  padding: 0;
-  margin-block-end: 0.9rem;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  overflow: visible;
-  position: static;
-}
-.spy .phead::before { content: none; display: none; }
-.spy .phead-crumbs { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 11.5px; color: var(--dim-2); }
-.spy .phead-crumbs span { display: inline-flex; align-items: center; gap: 0.4rem; }
-.spy .phead-crumbs a { color: var(--dim-2); }
-.spy .phead-crumbs a:hover { color: var(--ink-2); text-decoration: none; }
-.spy .phead-main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6rem 1.25rem; }
-.spy .phead-tools { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-.spy .phead-minis { display: inline-flex; align-items: center; gap: 0.4rem; }
-.spy .pmini { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.45rem; border-radius: 5px; background: rgba(255, 255, 255, 0.05); color: var(--ink-2); font-size: 12px; }
-.spy .pmini .icon { color: var(--sec); }
-.spy .pmini b { font-weight: 700; font-variant-numeric: tabular-nums; }
-.spy .phead-img { display: inline-flex; align-items: center; justify-content: center; flex: none; inline-size: 96px; block-size: 96px; border-radius: 12px; background: none; box-shadow: none; color: inherit; overflow: hidden; }
-.spy .phead-img img, .spy .phead-img .img-fallback { inline-size: 96px; block-size: 96px; object-fit: cover; border-radius: 12px; }
-.spy .phead-img[data-flag="true"] { inline-size: auto; block-size: auto; }
-.spy .phead-img[data-flag="true"] img, .spy .phead-img[data-flag="true"] .cflag, .spy .phead-img[data-flag="true"] .cflag-img { inline-size: 96px; block-size: 72px; border-radius: 10px; object-fit: fill; }
-.spy .phead-id { display: grid; gap: 0.1rem; min-inline-size: 0; align-content: center; }
-.spy .phead-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim-2); }
-.spy .phead-infolabel { margin-block-start: 0.75rem; }
-.spy .phead-context { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin: 0.15rem 0 0; font-size: 12.5px; color: var(--dim); }
-.spy .phead-cname { font-size: 12.5px; color: var(--ink-2); }
-.spy .phead-context .cflag, .spy .phead-context .cflag-img { inline-size: 1.35rem; block-size: 1rem; border-radius: 2px; }
-.spy .phead .spy-title { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; min-inline-size: 0; color: #fff; }
-.spy .phead-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.2rem; }
-.spy .phead-owner { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; font-size: 12.5px; color: var(--dim-2); margin-block-start: 0.15rem; }
-.spy .phead-owner a { color: var(--dim); }
-.spy .phead-owner a:hover { color: var(--ink-2); text-decoration: none; }
-.spy .phead-owner .nm-img { inline-size: 18px; block-size: 18px; border-radius: 50%; }
-.spy .phead-desc { font-size: 13.5px; color: var(--dim); line-height: 1.6; margin: 0.15rem 0 0; }
-.spy .phead-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin-block-start: 0.3rem; border-block-start: 0; padding-block-start: 0; }
-.spy .phead-stat { display: inline-flex; align-items: baseline; gap: 6px; min-inline-size: 0; color: inherit; }
-.spy .phead-stat:hover { text-decoration: none; }
-.spy .phead-stat:hover > span { color: var(--ink-2); }
-.spy .phead-stat > b { font-size: 24px; font-weight: 600; line-height: 32px; font-variant-numeric: tabular-nums; color: #fff; }
-.spy .phead-stat > span { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 14px; font-weight: 400; color: var(--dim); white-space: nowrap; }
-.spy .phead-stat > span .icon { color: var(--dim-2); }
-.spy .phead-stat > small { font-size: 11.5px; color: var(--dim-2); }
-.spy .phead-stat[data-tone="good"] > b { color: var(--good); }
-.spy .phead-stat[data-tone="bad"] > b { color: var(--bad); }
-.spy .phead-stat[data-tone="sec"] > b { color: var(--sec); }
-.spy .phead-tabs { display: flex; margin-block-start: 0.55rem; }
-.spy .phead-tabs .tabs { margin: 0; inline-size: 100%; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07); }
+   14px/500 with a single rule under the whole row. No card, no border, no tint: spacing alone divides it. */
+.phead { display: grid; gap: 0.5rem; padding-block: 0.2rem 0; margin-block-end: 0.9rem; }
+.phead-crumbs { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 11.5px; color: var(--dim-2); }
+.phead-crumbs span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.phead-crumbs a { color: var(--dim-2); }
+.phead-crumbs a:hover { color: var(--ink-2); text-decoration: none; }
+.phead-main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6rem 1.25rem; }
+.phead-tools { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.phead-minis { display: inline-flex; align-items: center; gap: 0.4rem; }
+.pmini { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.45rem; border-radius: 5px; background: rgba(255, 255, 255, 0.05); color: var(--ink-2); font-size: 12px; }
+.pmini .icon { color: var(--sec); }
+.pmini b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.phead-img { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.phead-img img, .phead-img .img-fallback { inline-size: 96px; block-size: 96px; object-fit: cover; border-radius: 12px; }
+.phead-img[data-flag="true"] img, .phead-img[data-flag="true"] .cflag, .phead-img[data-flag="true"] .cflag-img { inline-size: 96px; block-size: 72px; border-radius: 10px; object-fit: fill; }
+.phead-id { display: grid; gap: 0.1rem; min-inline-size: 0; align-content: center; }
+.phead-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim-2); }
+.phead-infolabel { margin-block-start: 0.75rem; }
+.phead-context { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin: 0.15rem 0 0; font-size: 12.5px; color: var(--dim); }
+.phead-cname { font-size: 12.5px; color: var(--ink-2); }
+.phead-context .cflag, .phead-context .cflag-img { inline-size: 1.35rem; block-size: 1rem; border-radius: 2px; }
+.phead .spy-title { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; min-inline-size: 0; }
+.phead-owner { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; font-size: 12.5px; color: var(--dim-2); margin-block-start: 0.15rem; }
+.phead-owner a { color: var(--dim); }
+.phead-owner a:hover { color: var(--ink-2); text-decoration: none; }
+.phead-owner .nm-img { inline-size: 18px; block-size: 18px; border-radius: 50%; }
+.phead-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin-block-start: 0.3rem; }
+.phead-stat { display: inline-flex; align-items: baseline; gap: 6px; min-inline-size: 0; color: inherit; }
+.phead-stat:hover { text-decoration: none; }
+.phead-stat:hover > span { color: var(--ink-2); }
+.phead-stat > b { font-size: 24px; font-weight: 600; line-height: 32px; font-variant-numeric: tabular-nums; color: #fff; }
+.phead-stat > span { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 14px; font-weight: 400; color: var(--dim); white-space: nowrap; }
+.phead-stat > span .icon { color: var(--dim-2); }
+.phead-stat[data-tone="good"] > b { color: var(--good); }
+.phead-stat[data-tone="bad"] > b { color: var(--bad); }
+.phead-stat[data-tone="sec"] > b { color: var(--sec); }
+.phead-tabs { display: flex; margin-block-start: 0.55rem; }
+.phead-tabs .tabs { margin: 0; inline-size: 100%; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07); }
 @media (max-width: 60rem) {
-  .spy .phead-main { gap: 0.55rem 1rem; }
-  .spy .phead .spy-title { font-size: 26px; line-height: 32px; }
+  .phead-main { gap: 0.55rem 1rem; }
+  .phead .spy-title { font-size: 26px; line-height: 32px; }
 }
 @media (max-width: 40rem) {
-  .spy .phead { padding: 0; }
-  .spy .phead-img, .spy .phead-img img, .spy .phead-img .img-fallback { inline-size: 64px; block-size: 64px; border-radius: 10px; }
-  .spy .phead-img[data-flag="true"] img, .spy .phead-img[data-flag="true"] .cflag, .spy .phead-img[data-flag="true"] .cflag-img { inline-size: 64px; block-size: 48px; }
-  .spy .phead .spy-title { font-size: 22px; line-height: 28px; }
-  .spy .phead-stat > b { font-size: 20px; line-height: 26px; }
-  .spy .phead-stat > span { font-size: 12.5px; }
-  .spy .phead-stats { gap: 0.3rem 0.85rem; }
+  .phead-img img, .phead-img .img-fallback { inline-size: 64px; block-size: 64px; border-radius: 10px; }
+  .phead-img[data-flag="true"] img, .phead-img[data-flag="true"] .cflag, .phead-img[data-flag="true"] .cflag-img { inline-size: 64px; block-size: 48px; }
+  .phead .spy-title { font-size: 22px; line-height: 28px; }
+  .phead-stat > b { font-size: 20px; line-height: 26px; }
+  .phead-stat > span { font-size: 12.5px; }
+  .phead-stats { gap: 0.3rem 0.85rem; }
 }
