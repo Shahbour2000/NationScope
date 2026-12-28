@@ -7,7 +7,7 @@ import { Flag } from "@/features/entities/entities";
 
 export interface HeadCrumb { href: string; label: ReactNode }
 /** One figure in the inline INFORMATION row: a large number with its small label beside it. */
-export interface ProfileStat { label: string; value: ReactNode; hint?: ReactNode; tone?: "sec" | "good" | "bad"; href?: string; icon?: IconName }
+export interface ProfileStat { label: string; value: ReactNode; hint?: ReactNode; tone?: "sec" | "good" | "bad" | "war" | "eco" | "hybrid"; href?: string; icon?: IconName }
 /** A small icon-and-number badge beside the pin control, e.g. the headquarters and dormitory levels. */
 export interface HeadMini { icon: IconName; value: ReactNode; title: string }
 
