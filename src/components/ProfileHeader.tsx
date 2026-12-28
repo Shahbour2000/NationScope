@@ -19,7 +19,7 @@ export interface HeadMini { icon: IconName; value: ReactNode; title: string }
  * muted type. The right side carries INFORMATION and one inline row of large-number / small-label figures separated by
  * spacing alone. Tabs sit directly under the block with an underline and no container.
  */
-export function ProfileHeader({ crumbs, kicker, countryId, meta, image, title, owner, mini, actions, infoLabel, stats, tabs, d }: {
+export function ProfileHeader({ crumbs, kicker, countryId, meta, image, imageFlag, title, owner, mini, actions, infoLabel, stats, tabs, d }: {
   crumbs?: HeadCrumb[];
   /** The line above the name: a plain label, or JSX when the page puts flags and links in it. */
   kicker: ReactNode;
@@ -27,6 +27,8 @@ export function ProfileHeader({ crumbs, kicker, countryId, meta, image, title, o
   /** Small pills that belong with the country line (status, join policy, region). */
   meta?: ReactNode;
   image: ReactNode;
+  /** A country is its flag, which keeps its 4:3 rectangle instead of the square identity tile. */
+  imageFlag?: boolean;
   title: ReactNode;
   /** Small, muted line under the name: the owner, the ruler, the founder. */
   owner?: ReactNode;
@@ -68,7 +70,7 @@ export function ProfileHeader({ crumbs, kicker, countryId, meta, image, title, o
           </p>
 
           <div className="phead-titlerow">
-            <span className="phead-img">{image}</span>
+            <span className="phead-img" data-flag={imageFlag ? "true" : undefined}>{image}</span>
             <h1 className="spy-title">{title}</h1>
           </div>
 
