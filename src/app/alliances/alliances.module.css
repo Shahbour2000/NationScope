@@ -1,5 +1,5 @@
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); margin-block-start: 0.6rem; }
-.card { position: relative; display: flex; flex-direction: column; gap: 1rem; padding: 1.15rem 1.3rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); border-block-start: 3px solid var(--c, #19c8ff); min-inline-size: 0; transition: border-color 0.15s; }
+.card { position: relative; display: flex; flex-direction: column; gap: 1rem; padding: 1.15rem 1.3rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid color-mix(in srgb, var(--c, #19c8ff) 55%, transparent); min-inline-size: 0; transition: border-color 0.15s; }
 .card:hover { border-color: rgba(148, 163, 184, 0.36); border-block-start-color: var(--c, #19c8ff); }
 .cover { position: absolute; inset: 0; border-radius: 0; z-index: 1; }
 .cover:focus-visible { outline: 2px solid #19c8ff; outline-offset: 2px; }
@@ -19,7 +19,7 @@
 .foot b { color: #f5c542; }
 .empty { color: #7b87a3; padding-block: 2.5rem; text-align: center; }
 /* detail */
-.hero { padding: 1.4rem 1.5rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid rgba(255, 255, 255, 0.07); border-block-start: 3px solid var(--c, #19c8ff); display: grid; gap: 1.2rem; }
+.hero { padding: 1.4rem 1.5rem; border-radius: 0; background: transparent; border: 0; border-block-start: 1px solid color-mix(in srgb, var(--c, #19c8ff) 55%, transparent); display: grid; gap: 1.2rem; }
 .row { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
 .row h1 { margin: 0; font-size: 1.7rem; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem 1.6rem; margin: 0; }

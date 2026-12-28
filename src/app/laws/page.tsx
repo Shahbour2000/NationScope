@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Provenance } from "@/components/Provenance";
 import { itemName } from "@/features/entities/display";
@@ -10,6 +9,7 @@ import { humanizeCode } from "@/lib/format";
 import type { LawDef } from "@/lib/domain/world";
 import s from "./laws.module.css";
 import { BannerIcon, PageBanner } from "@/components/PageBanner";
+import { Tabs } from "@/components/Tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -45,9 +45,7 @@ export default async function LawsPage({ searchParams }: { searchParams: Promise
         {res.answerHours != null && <div><dt>{t.answer}</dt><dd>{nf.format(res.answerHours)}{t.hours}</dd></div>}
         {res.maxTax != null && <div><dt>{t.maxTax}</dt><dd>{nf.format(res.maxTax)}%</dd></div>}
       </dl>
-      <nav className={s.tabs} aria-label={t.title}>
-        {tabs.map(([k, href, label]) => <Link key={k} href={href} aria-current={scope === k ? "page" : undefined}>{label}</Link>)}
-      </nav>
+      <Tabs items={tabs.map(([k, href, label]) => ({ href, label, current: scope === k }))} label={t.title} />
       {laws.length === 0 && <p className={s.empty}>{t.noLaws}</p>}
       {war && (
         <section className={s.spot} aria-label={t.featured}>
