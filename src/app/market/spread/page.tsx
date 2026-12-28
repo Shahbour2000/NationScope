@@ -3,7 +3,7 @@ import { CountryBadge, ItemChip } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import { getLocale } from "@/i18n";
 import { STATS } from "@/i18n/stats";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { getCountriesSnapshot, getMarketSnapshot } from "@/lib/data/snapshots";
 
 export const metadata = { title: "Market spread" };
@@ -59,9 +59,9 @@ export default async function MarketSpreadPage({ searchParams }: { searchParams:
               <thead>
                 <tr>
                   <th scope="col">{m.item}</th>
-                  <th scope="col" className="num">{m.buyAt}</th>
-                  <th scope="col" className="num">{m.sellAt}</th>
-                  <th scope="col" className="num">{m.spread}</th>
+                  <th scope="col" className="num">{m.buyAt} <span className="muted">{d.m.ui.gold}</span></th>
+                  <th scope="col" className="num">{m.sellAt} <span className="muted">{d.m.ui.gold}</span></th>
+                  <th scope="col" className="num">{m.spread} <span className="muted">{d.m.ui.gold}</span></th>
                   <th scope="col" className="num">{m.spreadPercent}</th>
                   <th scope="col" className="num">{m.volume}</th>
                   <th scope="col">{m.specialty}</th>
@@ -71,9 +71,9 @@ export default async function MarketSpreadPage({ searchParams }: { searchParams:
                 {rows.map((i) => (
                   <tr key={i.itemCode}>
                     <td data-label={m.item}><ItemChip code={i.itemCode} d={d} /></td>
-                    <td className="num" data-label={m.buyAt}>{i.bestAsk === null ? "—" : nf.format(i.bestAsk)} <span className="muted">{i.askQty !== null ? `(${nf.format(i.askQty)})` : ""}</span></td>
-                    <td className="num" data-label={m.sellAt}>{i.bestBid === null ? "—" : nf.format(i.bestBid)} <span className="muted">{i.bidQty !== null ? `(${nf.format(i.bidQty)})` : ""}</span></td>
-                    <td className="num" data-label={m.spread}>{i.spread === null ? "—" : nf.format(i.spread)}</td>
+                    <td className="num" style={{ whiteSpace: "nowrap" }} data-label={m.buyAt}>{i.bestAsk === null ? "—" : <>{formatMoney(String(i.bestAsk), d.nl) ?? "—"} <span className="muted">({nf.format(i.askQty ?? 0)} {m.units})</span></>}</td>
+                    <td className="num" style={{ whiteSpace: "nowrap" }} data-label={m.sellAt}>{i.bestBid === null ? "—" : <>{formatMoney(String(i.bestBid), d.nl) ?? "—"} <span className="muted">({nf.format(i.bidQty ?? 0)} {m.units})</span></>}</td>
+                    <td className="num" data-label={m.spread}>{i.spread === null ? "—" : formatMoney(String(Math.round(i.spread)), d.nl) ?? "—"}</td>
                     <td className="num" data-label={m.spreadPercent}>
                       {i.spreadPercent === null ? "—" : <span className="badge" data-tone={i.spreadPercent > 0 ? "good" : "bad"}>{i.spreadPercent.toFixed(1)}%</span>}
                     </td>
