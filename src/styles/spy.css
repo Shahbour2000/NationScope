@@ -650,3 +650,6 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 .spy .mover-name { color: var(--ink); text-decoration: none; font-weight: 550; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .spy .mover-name:hover { color: var(--sec); }
+
+/* Tighter cells keep a nine-column table inside 1280 without a scrollbar. */
+.spy .table th, .spy .table td { padding-inline: 0.6rem; }
