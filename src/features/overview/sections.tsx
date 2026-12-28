@@ -176,7 +176,8 @@ export async function MarketMoves({ ctx }: { ctx: Ctx }) {
       else { cur.last = p; cur.n += 1; }
     }
     const moves = [...by].map(([itemCode, v]) => ({ itemCode, change: v.first > 0n ? Number(((v.last - v.first) * 10000n) / v.first) / 100 : 0, last: v.last, n: v.n }))
-      .filter((m) => m.n > 1)
+      // A single trade is not a move: only goods with a few trades in the sample are ranked.
+      .filter((m) => m.n >= 5)
       .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
       .slice(0, 5);
     if (moves.length === 0) return <p className="empty-mini">{ctx.m.economyPage.noTrades}</p>;
