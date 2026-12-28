@@ -25,6 +25,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const groups: NavGroup[] = [
     { title: n.world, items: [
       { href: "/countries", label: n.countries, icon: "flag" },
+      { href: "/countries/compare", label: n.countryCompare, icon: "scale" },
+      { href: "/countries/damage", label: n.damagePerCitizen, icon: "war" },
       { href: "/alliances", label: n.alliances, icon: "shield" },
       { href: "/regions", label: n.regions, icon: "map" },
       { href: "/history", label: n.history, icon: "clock" },
@@ -34,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       ...(diagnosticsEnabled() ? [{ href: "/diagnostics", label: n.diagnostics, icon: "bug" as const }] : []),
     ] },
     { title: n.politics, items: [
+      { href: "/diplomacy", label: n.diplomacy, icon: "globe" },
       { href: "/parties", label: n.politicalParties, icon: "users" },
       { href: "/laws", label: n.laws, icon: "contract" },
     ] },
@@ -49,11 +52,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       { href: "/economy", label: n.economyOverview, icon: "trend" },
       { href: "/economy/engine", label: n.economyEngine, icon: "chart" },
       { href: "/market", label: n.market, icon: "chart" },
+      { href: "/market/spread", label: n.marketSpread, icon: "coins" },
       { href: "/equipment", label: n.equipment, icon: "box" },
       { href: "/equipment-floor", label: n.equipmentFloor, icon: "box" },
       { href: "/companies", label: n.companies, icon: "briefcase" },
       { href: "/company-stats", label: n.companyStats, icon: "chart" },
       { href: "/jobs", label: n.jobs, icon: "briefcase" },
+      { href: "/economy/citizens", label: n.citizens, icon: "users" },
+      { href: "/economy/employment", label: n.employment, icon: "briefcase" },
     ] },
   ];
   return (
