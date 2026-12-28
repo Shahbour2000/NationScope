@@ -66,7 +66,7 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
           { label: sp.council, value: x.councilSeats != null ? nf.format(x.councilSeats) : "—" },
           { label: sp.treasury, value: <Money value={x.treasury} d={d} /> },
           { label: sp.ethics, value: choices.length || (p.ethics?.length ?? 0) },
-          { label: sp.council, value: x.councilMotionHours != null ? `${nf.format(x.councilMotionHours)}${t.hours}` : "—" },
+          { label: t.motionHours, value: x.councilMotionHours != null ? `${nf.format(x.councilMotionHours)}${t.hours}` : "—" },
         ]}
       />
 

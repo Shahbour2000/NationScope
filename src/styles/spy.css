@@ -260,7 +260,8 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 }
 @media (max-width: 40rem) {
   .spy-badge { inline-size: 3rem; block-size: 3rem; border-radius: 9px; }
-  .spy-inds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem 0.5rem; }
+  .spy-inds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem 0.9rem; }
+  .spy-ind > span:first-child { font-size: 9px; letter-spacing: 0.06em; white-space: normal; }
   .spy-ind > b { font-size: 13.5px; }
   .spy-title { font-size: 1.3rem; }
   .spy-banner { padding: 0.85rem 0.9rem 0.9rem; }
