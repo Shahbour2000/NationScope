@@ -93,7 +93,10 @@ export default async function UnitProfilePage({ params, searchParams }: { params
   const countries = [...byCountry.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   const base = `/units/${encodeURIComponent(unit.id)}`;
 
-  const weekPct = unit.stats?.totalDamage && unit.stats.weeklyDamage ? Math.min(100, (Number(unit.stats.weeklyDamage) / Number(unit.stats.totalDamage)) * 100) : null;
+  const weeklyDamage = unit.stats?.weeklyDamage ?? null;
+  const totalDamage = unit.stats?.totalDamage ?? null;
+  const tournamentWins = unit.stats?.tournamentWins ?? null;
+  const weekPct = weeklyDamage !== null && totalDamage !== null && Number(totalDamage) > 0 ? Math.min(100, (Number(weeklyDamage) / Number(totalDamage)) * 100) : null;
   const hqPct = unit.hq.level !== null && unit.hq.max ? Math.min(100, (unit.hq.level / unit.hq.max) * 100) : null;
   const dormPct = unit.dorm.level !== null && unit.dorm.max ? Math.min(100, (unit.dorm.level / unit.dorm.max) * 100) : null;
   const pctOf = (v: number, max: number) => (max > 0 ? Math.min(100, Math.max(2, (v / max) * 100)) : 0);
@@ -142,13 +145,13 @@ export default async function UnitProfilePage({ params, searchParams }: { params
               {/* Potential damage -> our weekly damage, with its share of lifetime and the per-member average. */}
               <section className="scard" aria-label={u.weekly}>
                 <h2 className="scard-h"><span>{u.weekly}</span>{weekPct !== null ? <small>{weekPct.toFixed(0)}% {u.lifetime}</small> : null}</h2>
-                <div className="spy-bn">{unit.stats?.weeklyDamage ? compact.format(Number(unit.stats.weeklyDamage)) : "—"}</div>
-                <p className="hint">{unit.stats?.weeklyDamage ? `${nf.format(BigInt(unit.stats.weeklyDamage))} ${s.damage}` : u.notProvided}</p>
+                <div className="spy-bn">{weeklyDamage !== null ? compact.format(Number(weeklyDamage)) : "—"}</div>
+                <p className="hint">{weeklyDamage !== null ? `${nf.format(BigInt(weeklyDamage))} ${s.damage}` : u.notProvided}</p>
                 {weekPct !== null ? <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${weekPct}%` }} /></span> : null}
                 <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
                   <div><dt>{s.avgPerMember}</dt><dd>{avgMember == null ? "—" : nf.format(avgMember)}</dd></div>
                   <div><dt>{s.active}</dt><dd>{withDamage} / {sum.count}</dd></div>
-                  <div><dt>{u.lifetime}</dt><dd>{unit.stats?.totalDamage ? compact.format(Number(unit.stats.totalDamage)) : "—"}</dd></div>
+                  <div><dt>{u.lifetime}</dt><dd>{totalDamage !== null ? compact.format(Number(totalDamage)) : "—"}</dd></div>
                 </dl>
               </section>
 
@@ -185,9 +188,9 @@ export default async function UnitProfilePage({ params, searchParams }: { params
               <section className="scard" aria-label={s.damage}>
                 <h2 className="scard-h"><span>{s.damage}</span></h2>
                 <div className="tilegrid">
-                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.weekly}</span><span className="kpi-val">{unit.stats?.weeklyDamage ? compact.format(Number(unit.stats.weeklyDamage)) : "—"}</span></span></div>
-                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.lifetime}</span><span className="kpi-val">{unit.stats?.totalDamage ? compact.format(Number(unit.stats.totalDamage)) : "—"}</span></span></div>
-                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{u.wins}</span><span className="kpi-val">{unit.stats?.tournamentWins ?? "—"}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.weekly}</span><span className="kpi-val">{weeklyDamage !== null ? compact.format(Number(weeklyDamage)) : "—"}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.lifetime}</span><span className="kpi-val">{totalDamage !== null ? compact.format(Number(totalDamage)) : "—"}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label">{u.wins}</span><span className="kpi-val">{tournamentWins ?? "—"}</span></span></div>
                 </div>
               </section>
 
