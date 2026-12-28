@@ -632,3 +632,18 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .spy .leader, .spy .seat-card { border: 0; border-block-start: 1px solid var(--edge); border-radius: 0; background: transparent; }
 .spy .info { border: 0; border-block-start: 1px solid var(--edge); border-radius: 0; background: transparent; padding-block-start: 0.6rem; }
 .spy .battle-live { gap: 0.9rem 1.4rem; }
+
+/* ---------- market intel ---------- */
+.spy .movers { margin: 0; padding: 0; list-style: none; }
+.spy .mover { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 0.9rem; padding: 0.62rem 0; border-block-start: 1px solid rgba(255, 255, 255, 0.055); }
+.spy .mover:first-child { border-block-start: 0; }
+.spy .mover-px { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.spy .mover-chg { font-variant-numeric: tabular-nums; font-weight: 650; }
+.spy .mover-vol { color: var(--dim-2); font-variant-numeric: tabular-nums; font-size: 12px; }
+.spy .up { color: #4ade80; }
+.spy .down { color: #f87171; }
+.spy .dim { color: var(--dim-2); }
+.spy .regcell { display: inline-flex; align-items: center; gap: 0.45rem; min-inline-size: 0; }
+.spy .regcell small { color: var(--dim-2); font-size: 11px; }
+.spy .rng { color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 560px) { .spy .mover { grid-template-columns: minmax(0, 1fr) auto auto; } .spy .mover-vol { display: none; } }

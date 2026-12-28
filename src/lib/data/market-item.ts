@@ -18,3 +18,12 @@ export async function getItemTrades(item: string, limit = 50) {
   const { data, meta } = await get(endpoints.marketTrades(item, { limit }));
   return { ...readTrades(data), raw: data, meta };
 }
+
+/**
+ * A 30-day price history for the market board. Same endpoint the item pages use, but with a long
+ * revalidate so a cold miss costs one request per item per few hours rather than one per visit.
+ */
+export async function getItemHistoryLong(item: string, hours = 720) {
+  const { data, meta } = await getApiClient().get(endpoints.marketHistory(item, { hours }), { schema: anyJson, query: endpoints.marketHistory(item, { hours }).query, ttlMs: 6 * 60 * 60 * 1000 });
+  return { history: readHistory(data), meta };
+}

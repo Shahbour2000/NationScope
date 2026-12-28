@@ -7,8 +7,12 @@ import { marketInsights, marketView, type MarketView } from "@/features/economy/
 import { ItemChip, Source } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import { MarketTable } from "@/features/market/MarketTable";
+import { Movers, Opportunities, PriceTrend } from "@/features/market/MarketIntel";
+import { depositIndex, itemIntel, movers24, opportunity, type ItemIntel } from "@/features/market/intel";
 import { getLocale, getMessages } from "@/i18n";
 import { getMarket } from "@/lib/data/economy";
+import { getItemHistoryLong } from "@/lib/data/market-item";
+import { getRegionsMap } from "@/lib/data/world";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +26,22 @@ export default async function MarketPage() {
   const pct = (bps: number) => `${new Intl.NumberFormat(d.nl, { maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(bps / 100)}%`;
   const view = marketView(res.rows);
   const ins = marketInsights(view);
+  /** A history sweep is one cached request per good, so it covers the most traded goods only. */
+  const sweep = [...view].filter((v) => v.last !== null).sort((a, b) => b.askQty + b.bidQty - (a.askQty + a.bidQty)).slice(0, 12);
+  const histories: ItemIntel[] = await Promise.all(sweep.map(async (v) => {
+    try { const { history } = await getItemHistoryLong(v.itemCode); return itemIntel(v.itemCode, history); } catch { return itemIntel(v.itemCode, null); }
+  }));
+  let regions: Awaited<ReturnType<typeof getRegionsMap>>["regions"] = [];
+  try { regions = (await getRegionsMap()).regions; } catch { regions = []; }
+  const deposits = depositIndex(regions);
+  const prices = new Map<string, bigint>();
+  for (const v of view) { const p = v.ask ?? v.last; if (p !== null) prices.set(v.itemCode, p); }
+  const opps = view
+    .map((v) => opportunity(v.itemCode, v.ask ?? v.last, deposits, prices))
+    .filter((o) => o.kind !== "unmodelled")
+    .sort((a, b) => (b.marginPct ?? -1e6) - (a.marginPct ?? -1e6))
+    .slice(0, 10);
+  const moves = movers24(histories, Date.now());
   /** One shared scale for both panels so a small gap never looks as large as a big one. */
   const gapMax = Math.max(1, ...[...ins.askAbove, ...ins.askBelow].map((v) => Math.abs(v.askVsLastBps!)));
   const gapRows = (rows: MarketView[]) => rows.map((v) => ({ key: v.itemCode, label: <ItemChip code={v.itemCode} d={d} href={`/market/${encodeURIComponent(v.itemCode)}`} />, value: Math.abs(v.askVsLastBps!), display: pct(v.askVsLastBps!) }));
@@ -36,6 +56,24 @@ export default async function MarketPage() {
           { icon: "coins", label: u.withBuyers, value: nf.format(ins.withBid), tone: "gold" },
           { icon: "scale", label: u.medianSpread, value: ins.medianSpreadBps === null ? "—" : `${nf.format(ins.medianSpreadBps / 100)}%`, tone: "purple" },
         ]} />
+
+      <section className="panel" aria-label={e.moversTitle}>
+        <header><h2>{e.moversTitle}</h2><Source kind="calc" d={d} /></header>
+        <Movers rows={moves} d={d} t={e} />
+        <p className="hint">{e.moversNote}</p>
+      </section>
+
+      <section className="panel" aria-label={e.intelTitle}>
+        <header><h2>{e.intelTitle}</h2><Source kind="calc" d={d} /></header>
+        <PriceTrend rows={histories} d={d} t={e} />
+        <p className="hint">{e.intelNote.replace("{n}", nf.format(histories.length))}</p>
+      </section>
+
+      <section className="panel" aria-label={e.oppTitle}>
+        <header><h2>{e.oppTitle}</h2><Source kind="calc" d={d} /></header>
+        <Opportunities rows={opps} d={d} t={e} />
+        <p className="hint">{e.oppNote}</p>
+      </section>
 
       <div className="grid-2">
         <section className="panel" aria-label={u.askAbove}>
