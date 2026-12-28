@@ -1,22 +1,115 @@
-.wrap { position: relative; }
-.plot { position: relative; inline-size: 100%; direction: ltr; }
-.axis { position: absolute; inset-inline: 0; block-size: 1px; background: rgba(148, 163, 184, 0.4); }
-.end { position: absolute; inline-size: 1px; block-size: 9px; background: rgba(148, 163, 184, 0.6); transform: translate(-50%, -4px); }
-.edge { position: absolute; font-size: 0.72rem; color: #7b87a3; white-space: nowrap; }
-.edge[data-end="end"] { transform: translateX(-100%); }
-.edgeLine { position: absolute; inline-size: 0; border-inline-start: 1px dashed rgba(148, 163, 184, 0.22); }
-.stem { position: absolute; inline-size: 1px; background: color-mix(in srgb, var(--c) 55%, transparent); }
-.chip { position: absolute; block-size: 28px; box-sizing: border-box; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: #0e1730; color: #e6ebf7; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; text-align: start; }
-.chip:hover, .chip[aria-expanded="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, #0e1730); }
-.chip:focus-visible { outline: 2px solid #19c8ff; outline-offset: 2px; }
-.chip[data-ongoing="true"] { border-style: dashed; }
-.icon { flex: none; inline-size: 24px; block-size: 24px; font-style: normal; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 22%, #0e1730); color: var(--c); }
-.chip span { overflow: hidden; text-overflow: ellipsis; }
-.pop { position: fixed; z-index: 60; padding: 0.7rem 0.85rem; background: #0f1830; border: 1px solid rgba(148, 163, 184, 0.3); border-block-start: 2px solid var(--c); border-radius: 12px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55); pointer-events: none; }
-.pop strong { display: flex; align-items: center; gap: 0.45rem; color: #fff; font-size: 0.92rem; }
-.pop strong svg { color: var(--c); }
-.pop dl { margin: 0.5rem 0 0; display: grid; gap: 0.25rem; font-size: 0.8rem; }
-.pop dl div { display: flex; justify-content: space-between; gap: 1rem; }
-.pop dt { color: #7b87a3; }
-.pop dd { margin: 0; color: #e6ebf7; text-align: end; }
-.cur { color: #5fd7ff; font-weight: 600; }
+/* Career timeline — horizontal event rail: one axis, icon markers on stems, hover/focus popover.
+   Restyled for the "spy" surface layer: flat chips on hairline borders, per-category accent from --c. */
+
+.wrap { position: relative; inline-size: 100%; min-inline-size: 0; }
+
+.plot { position: relative; inline-size: 100%; }
+
+.axis {
+  position: absolute;
+  inset-inline: 10px;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14) 6%, rgba(255, 255, 255, 0.14) 94%, transparent);
+}
+
+.end {
+  position: absolute;
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: var(--dim-2, #6d7d9c);
+  transform: translate(-50%, -50%);
+}
+
+.edgeLine {
+  position: absolute;
+  inline-size: 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.edge {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim-2, #6d7d9c);
+  white-space: nowrap;
+}
+.edge[data-end="start"] { transform: translateX(-8%); }
+
+.stem {
+  position: absolute;
+  inline-size: 1px;
+  background: linear-gradient(180deg, transparent, var(--c, #6d7d9c) 45%, transparent);
+  opacity: 0.55;
+}
+
+.chip {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--s2, #101828);
+  color: var(--c, #93a2c0);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.chip:hover,
+.chip:focus-visible,
+.chip[aria-expanded="true"] {
+  border-color: var(--c, #93a2c0);
+  background: color-mix(in srgb, var(--c, #93a2c0) 14%, var(--s2, #101828));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c, #93a2c0) 45%, transparent), 0 0 18px color-mix(in srgb, var(--c, #93a2c0) 35%, transparent);
+  transform: translateY(-1px);
+  outline: none;
+}
+.chip[data-ongoing="true"] {
+  background: color-mix(in srgb, var(--c, #93a2c0) 16%, var(--s2, #101828));
+  border-color: color-mix(in srgb, var(--c, #93a2c0) 55%, transparent);
+}
+.chip[data-ongoing="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-end: -3px;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--c, #93a2c0);
+  box-shadow: 0 0 8px var(--c, #93a2c0);
+}
+
+.icon { display: grid; place-items: center; line-height: 0; }
+
+.pop {
+  position: fixed;
+  z-index: 90;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0a1020;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+.pop strong {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  margin-block-end: 0.35rem;
+}
+.pop strong .icon { color: var(--c, #93a2c0); }
+.pop dl { margin: 0; display: grid; gap: 0.22rem; }
+.pop dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.7rem; }
+.pop dt { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim-2, #6d7d9c); }
+.pop dd { margin: 0; font-size: 12px; color: var(--ink-2, #eaf0fd); text-align: end; }
+.cur { color: var(--c, #19c8ff) !important; font-weight: 600; }
+
+@media (max-width: 40rem) {
+  .edge { font-size: 9px; }
+}

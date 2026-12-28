@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { DiscordButton } from "@/components/DiscordButton";
 import { Icon } from "@/components/Icon";
+import { PageBanner } from "@/components/PageBanner";
 import { Provenance } from "@/components/Provenance";
 import { Tabs } from "@/components/Tabs";
 import { ApiError, isApiError } from "@/lib/api/errors";
-import { LineChart } from "@/features/charts/charts";
 import { Suspense } from "react";
 import { BuildMixSkeleton, OrgBuildMix } from "@/features/builds/BuildMix";
 import { leadershipHolders } from "@/features/government/roles";
@@ -14,7 +14,7 @@ import { PinButton } from "@/features/pins/PinButton";
 import { flagSrc } from "@/lib/flags";
 import { countryTabs } from "@/features/countries/tabs";
 import { warDurationMs } from "@/features/economy/analytics";
-import { CountryBadge, Dt, ItemChip, Metric, Money, PlayerChip, RegionLink, Source, StatusBadge } from "@/features/entities/entities";
+import { CountryBadge, Dt, ItemChip, Money, PlayerChip, RegionLink, Source, StatusBadge } from "@/features/entities/entities";
 import { term } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
 import { getLocale, getMessages } from "@/i18n";
@@ -24,10 +24,14 @@ import { battleSchema } from "@/lib/domain/world";
 import { formatDuration, humanizeCode, percent } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+const RANGES = [7, 30, 90] as const;
 
-export default async function CountryPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CountryPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ range?: string }> }) {
   const { id } = await params;
+  const sp = await searchParams;
+  const range = RANGES.includes(Number(sp.range) as 7 | 30 | 90) ? Number(sp.range) : 30;
   const m = getMessages(await getLocale());
+  const s = m.spy;
   let res;
   try { res = await getCountrySummary(id); } catch (e) {
     if (isApiError(e) && e.kind === "http" && e.status === 404) notFound();
@@ -46,191 +50,316 @@ export default async function CountryPage({ params }: { params: Promise<{ id: st
   const now = Date.now();
 
   const coreRegions = p.coreRegions ?? [];
+  const controlled = p.controlledRegions ?? [];
   const coreHeld = coreRegions.filter((r) => !r.lost).length;
   const holders = leadershipHolders(p.government?.holders ?? []);
   const congress = (p.government?.holders ?? []).filter((h) => h.role === "congress").length;
   const battles = parseRows(summary.battles, battleSchema).rows;
-  const hist = (p.developmentHistory ?? []).map((h) => ({ label: h.dayKey, value: h.development }));
+  const full = (p.developmentHistory ?? []).map((h) => ({ label: h.dayKey, value: h.development, citizens: h.activeCitizens ?? null, regions: h.regionCount ?? null }));
+  const hist = full.slice(-range);
+  const devNow = p.development ?? (full.length ? full[full.length - 1].value : null);
+  const devStart = hist.length ? hist[0].value : null;
+  const devDelta = devNow != null && devStart != null ? devNow - devStart : null;
+  const devPct = devDelta != null && devStart ? (devDelta / devStart) * 100 : null;
+  const devPeak = hist.length ? Math.max(...hist.map((h) => h.value)) : null;
+  const devAvg = hist.length ? Math.round(hist.reduce((a, h) => a + h.value, 0) / hist.length) : null;
+  const strip = hist.slice(-30);
+  const stripMax = strip.length ? Math.max(...strip.map((h) => h.value)) : 0;
+  const active = p.citizens?.active ?? null;
+  const total = p.citizens?.total ?? null;
+  const taxTotal = [p.taxes?.income, p.taxes?.market, p.taxes?.selfWork, p.taxes?.production].reduce<number>((a, v) => a + (v ?? 0), 0);
+  const regionDev = controlled.filter((r) => r.development != null);
+  const avgRegionDev = regionDev.length ? Math.round(regionDev.reduce((a, r) => a + (r.development ?? 0), 0) / regionDev.length) : null;
+  const resources = Object.entries(p.treasury?.resources ?? {}).sort((a, b) => b[1] - a[1]);
+  const resourceMax = resources.length ? resources[0][1] : 0;
+  const activeWars = (p.wars ?? []).filter((w) => warDurationMs({ declaredAt: w.declaredAt, endedAt: null }, now) !== null).length;
+  const wonBattles = battles.filter((b) => b.winner === p.id).length;
+  const lostBattles = battles.filter((b) => b.winner && b.winner !== p.id).length;
+  const liveBattles = battles.filter((b) => b.status === "active").length;
+
   const base = `/countries/${encodeURIComponent(id)}`;
   const counts = await getCountryCounts(id);
   const tabs = countryTabs(id, m, "overview", { citizens: p.citizens?.total ?? null, wars: (p.wars ?? []).length, battles: battles.length, companies: counts.companies, units: counts.units });
   const pc = (k: string) => (d.m.t.effect as Record<string, string>)[k] ?? humanizeCode(k);
+  const devFmt = (v: number | null | undefined) => (v == null ? d.m.ui.missing : nf.format(v));
 
   return (
-    <>
-      <div className="page-head">
-        <h1><CountryBadge id={p.id} d={d} link={false} /></h1>
-        <PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: `/countries/${encodeURIComponent(p.id)}` }} />
-        {p.alliance && <Link className="badge" data-tone="neutral" href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}><Icon name="shield" size={13} /> {p.alliance.name}</Link>}
-        {p.discordUrl && /^https:\/\/discord\.(gg|com)\//.test(p.discordUrl) && <DiscordButton href={p.discordUrl} label={c.discord} />}
-      </div>
+    <div className="spy" data-sec="country">
+      <PageBanner
+        crumbs={[{ href: "/countries", label: m.nav.countries }, { href: base, label: p.name }]}
+        badge={<img src={flagSrc(p.id)} alt="" width={56} height={42} style={{ objectFit: "cover" }} />}
+        label={s.country}
+        title={<>{p.name}{p.alliance ? <Link className="spill" data-tone="sec" href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link> : null}</>}
+        desc={<>
+          <span>{c.regions}: <b>{nf.format(controlled.length)}</b></span>
+          <span>{c.coreHeld}: <b>{coreHeld}/{coreRegions.length}</b></span>
+          {p.enemy ? <span>{c.enemyCountry}: <CountryBadge id={p.enemy.countryId} d={d} /></span> : null}
+          {p.specializedItem ? <span>{humanizeCode(p.specializedItem)}</span> : null}
+        </>}
+        actions={<>
+          <PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />
+          {p.discordUrl && /^https:\/\/discord\.(gg|com)\//.test(p.discordUrl) && <DiscordButton href={p.discordUrl} label={c.discord} />}
+        </>}
+        inds={[
+          { label: c.development, value: devFmt(devNow), tone: "sec" },
+          { label: c.citizens, value: total == null ? "—" : nf.format(total) },
+          { label: c.treasury, value: <Money value={p.treasury?.money} d={d} /> },
+          { label: c.revenueToday, value: <Money value={p.taxes?.revenueToday} d={d} /> },
+          { label: c.wars, value: activeWars, tone: activeWars > 0 ? "bad" : undefined },
+          { label: c.battles, value: battles.length },
+        ]}
+      />
       <Tabs items={tabs} label={p.name} />
 
-      <div style={{ margin: "0.2rem 0 1rem" }}><Suspense fallback={<BuildMixSkeleton m={m.builds} nl={d.nl} />}><OrgBuildMix countryIds={[p.id]} m={m.builds} nl={d.nl} link={{ entity: "country", id: p.id }} /></Suspense></div>
-      <dl className="metrics">
-        <Metric icon="trend" label={c.development} value={p.development == null ? d.m.ui.missing : nf.format(p.development)} hint={p.worldSharePercent == null ? undefined : <>{p.worldSharePercent}% {c.worldShare} <Source kind="api" d={d} /></>} />
-        <Metric icon="users" label={c.citizens} value={p.citizens?.total == null ? d.m.ui.missing : nf.format(p.citizens.total)} hint={p.citizens?.active == null ? undefined : `${nf.format(p.citizens.active)} ${c.activeOf} ${nf.format(p.citizens.total ?? 0)}`} />
-        <Metric icon="map" label={c.regions} value={p.controlledRegions ? nf.format(p.controlledRegions.length) : d.m.ui.missing} hint={coreRegions.length ? `${coreHeld}/${coreRegions.length} ${c.coreHeld} (${percent(coreHeld, coreRegions.length)}%)` : undefined} />
-        <Metric icon="landmark" label={c.treasury} value={<Money value={p.treasury?.money} d={d} />} />
-        {p.enemy && <Metric icon="war" label={c.enemyCountry} value={<span className="rival"><CountryBadge id={p.enemy.countryId} d={d} /></span>} />}
-        <Metric icon="coins" label={c.revenueToday} value={<Money value={p.taxes?.revenueToday} d={d} />} hint={<>{c.revenueYesterday}: <Money value={p.taxes?.revenueYesterday} d={d} /></>} />
-      </dl>
-
-      {hist.length >= 2 && (
-        <section className="card">
-          <h2><Icon name="chart" size={18} />{c.developmentHistory}</h2>
-          <LineChart points={hist} ariaLabel={c.developmentHistory} format={(n) => nf.format(n)} />
+      {/* Development hero: the number, the range it is measured over, the day strip. */}
+      <div className="scols" data-2>
+        <section className="scard">
+          <div className="spy-hero">
+            <div>
+              <div className="spy-bn-label">{c.development}</div>
+              <div className="spy-bn">{devFmt(devNow)}</div>
+              <div className="spy-bn-sub">
+                {p.worldSharePercent != null ? <span><b>{p.worldSharePercent}%</b> {c.worldShare}</span> : null}
+                {devDelta != null ? <span className="spill" data-tone={devDelta >= 0 ? "good" : "bad"}>{devDelta >= 0 ? "+" : ""}{nf.format(devDelta)} · {devPct != null ? `${devPct >= 0 ? "+" : ""}${devPct.toFixed(1)}%` : "—"}</span> : null}
+                <Source kind="api" d={d} />
+              </div>
+            </div>
+            <div style={{ display: "grid", gap: "0.5rem" }}>
+              <div className="chips">
+                {RANGES.map((r) => (
+                  <Link key={r} className="chipx" data-on={r === range} href={`${base}?range=${r}`}>{r}{m.spy.dShort}</Link>
+                ))}
+              </div>
+              <div className="spy-days" aria-hidden="true">
+                {strip.map((h, i) => (
+                  <i key={h.label} data-cur={i === strip.length - 1} style={{ blockSize: stripMax ? `${Math.max(6, (h.value / stripMax) * 100)}%` : "6px" }} />
+                ))}
+              </div>
+              <dl className="kvg">
+                <div><dt>{s.average}</dt><dd>{devFmt(devAvg)}</dd></div>
+                <div><dt>{s.peak}</dt><dd>{devFmt(devPeak)}</dd></div>
+                <div><dt>{c.coreHeld}</dt><dd>{coreHeld} / {coreRegions.length}</dd></div>
+              </dl>
+            </div>
+          </div>
         </section>
-      )}
 
-      <div className="cols">
-        <section className="card">
-          <h2><Icon name="landmark" size={18} />{c.government}</h2>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="users" size={14} />{s.population}</span><small>{c.citizens}</small></h2>
+          <dl className="kvg">
+            <div><dt>{c.citizens}</dt><dd>{total == null ? "—" : nf.format(total)}</dd></div>
+            <div><dt>{s.active}</dt><dd>{active == null ? "—" : `${nf.format(active)} · ${total ? percent(active, total) : 0}%`}</dd></div>
+            <div><dt>{s.regionsAvgDev}</dt><dd>{devFmt(avgRegionDev)}</dd></div>
+            <div><dt>{s.taxBurden}</dt><dd>{taxTotal}%</dd></div>
+            <div><dt>{c.revenueYesterday}</dt><dd><Money value={p.taxes?.revenueYesterday} d={d} /></dd></div>
+          </dl>
+          {active != null && total ? <span className="sbar" style={{ marginBlockStart: "0.6rem" }} aria-hidden="true"><i style={{ inlineSize: `${percent(active, total)}%` }} /></span> : null}
+        </section>
+      </div>
+
+      <div style={{ margin: "0.75rem 0" }}><Suspense fallback={<BuildMixSkeleton m={m.builds} nl={d.nl} />}><OrgBuildMix countryIds={[p.id]} m={m.builds} nl={d.nl} link={{ entity: "country", id: p.id }} /></Suspense></div>
+
+      <div className="scols" data-2>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="landmark" size={14} />{c.government}</span><small>{congress > 0 ? `${congress} ${term("role", "congress", d)}` : null}</small></h2>
           {holders.length === 0 ? <p className="empty-mini">{c.noItems}</p> : (
-            <ul className="list">
-              {holders.map((h) => (
-                <li key={`${h.role}-${h.userId ?? h.username}`}>
-                  <PlayerChip id={h.userId} name={h.username ?? d.m.ui.missing} avatar={h.avatarUrl} d={d} />
-                  <span className="badge" data-tone="neutral">{term("role", h.role, d)}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="table-scroll">
+              <table className="dtable">
+                <thead><tr><th>{s.role}</th><th>{c.player}</th><th>{s.since}</th></tr></thead>
+                <tbody>
+                  {holders.map((h) => (
+                    <tr key={`${h.role}-${h.userId ?? h.username}`}>
+                      <td><span className="spill">{term("role", h.role, d)}</span></td>
+                      <td><PlayerChip id={h.userId} name={h.username ?? d.m.ui.missing} avatar={h.avatarUrl} d={d} /></td>
+                      <td className="num"><Dt iso={h.startedAt} d={d} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           {congress > 0 && <p className="hint"><Link href={`${base}/members`}>{term("role", "congress", d)}: {congress}</Link></p>}
         </section>
 
-        <section className="card">
-          <h2><Icon name="flag" size={18} />{c.rulingParty}</h2>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="flag" size={14} />{c.rulingParty}</span></h2>
           {p.rulingParty ? (
             <>
-              <p style={{ margin: 0 }}><Link href={`/parties/${encodeURIComponent(p.rulingParty.id)}`}>{p.rulingParty.name}</Link></p>
-              <div className="stat-chips" style={{ marginBlock: "0.5rem" }}>
-                {(p.rulingParty.choices ?? []).map((ch) => <span key={ch} className="chip">{humanizeCode(ch.replace(":", " "))}</span>)}
+              <p style={{ margin: "0 0 0.5rem" }}><Link href={`/parties/${encodeURIComponent(p.rulingParty.id)}`}>{p.rulingParty.name}</Link></p>
+              <div className="chips" style={{ marginBlockEnd: "0.6rem" }}>
+                {(p.rulingParty.choices ?? []).map((ch) => <span key={ch} className="spill">{humanizeCode(ch.replace(":", " "))}</span>)}
               </div>
-              <ul className="list">
+              <dl className="kvg">
                 {Object.entries(p.rulingParty.effects ?? {}).filter(([, v]) => v !== 0).map(([k, v]) => (
-                  <li key={k}><span>{pc(k)}</span><b>{v > 0 ? "+" : ""}{v}%</b></li>
+                  <div key={k}><dt>{pc(k)}</dt><dd style={{ color: v > 0 ? "var(--good)" : "var(--bad)" }}>{v > 0 ? "+" : ""}{v}%</dd></div>
                 ))}
-              </ul>
+              </dl>
             </>
           ) : <p className="empty-mini">{c.noItems}</p>}
         </section>
 
-        <section className="card">
-          <h2><Icon name="coins" size={18} />{c.taxes}</h2>
-          <ul className="list">
-            <li><span>{c.taxIncome}</span><b>{p.taxes?.income ?? "—"}%</b></li>
-            <li><span>{c.taxMarket}</span><b>{p.taxes?.market ?? "—"}%</b></li>
-            <li><span>{c.taxSelfWork}</span><b>{p.taxes?.selfWork ?? "—"}%</b></li>
-            <li><span>{c.taxProduction}</span><b>{p.taxes?.production ?? "—"}%</b></li>
-            <li><span>{c.taxMax}</span><b>{p.taxes?.max ?? "—"}%</b></li>
-          </ul>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="coins" size={14} />{c.taxes}</span><small>{taxTotal}%</small></h2>
+          <dl className="kvg">
+            <div><dt>{c.taxIncome}</dt><dd>{p.taxes?.income ?? "—"}%</dd></div>
+            <div><dt>{c.taxMarket}</dt><dd>{p.taxes?.market ?? "—"}%</dd></div>
+            <div><dt>{c.taxSelfWork}</dt><dd>{p.taxes?.selfWork ?? "—"}%</dd></div>
+            <div><dt>{c.taxProduction}</dt><dd>{p.taxes?.production ?? "—"}%</dd></div>
+            <div><dt>{c.taxMax}</dt><dd>{p.taxes?.max ?? "—"}%</dd></div>
+          </dl>
         </section>
 
-        <section className="card">
-          <h2><Icon name="box" size={18} />{c.resources}</h2>
-          {Object.keys(p.treasury?.resources ?? {}).length === 0 ? <p className="empty-mini">{c.noItems}</p> : (
-            <ul className="list">
-              {Object.entries(p.treasury?.resources ?? {}).sort((a, b) => b[1] - a[1]).map(([code, qty]) => (
-                <li key={code}><ItemChip code={code} d={d} /><b>{nf.format(qty)}</b></li>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="box" size={14} />{c.resources}</span><small>{resources.length}</small></h2>
+          {resources.length === 0 ? <p className="empty-mini">{c.noItems}</p> : (
+            <ul className="slist">
+              {resources.slice(0, 8).map(([code, qty]) => (
+                <li key={code}>
+                  <span style={{ display: "grid", gap: "0.25rem", flex: 1 }}>
+                    <ItemChip code={code} d={d} />
+                    <span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${resourceMax ? (qty / resourceMax) * 100 : 0}%` }} /></span>
+                  </span>
+                  <b>{nf.format(qty)}</b>
+                </li>
               ))}
             </ul>
           )}
         </section>
       </div>
 
-      <div className="cols">
-        <section className="card">
-          <h2><Icon name="war" size={18} />{c.wars} <span className="chip">{(p.wars ?? []).length}</span></h2>
+      <div className="scols" data-2>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="war" size={14} />{c.wars}</span><small>{(p.wars ?? []).length}</small></h2>
           {(p.wars ?? []).length === 0 ? <p className="empty-mini">{c.noWars}</p> : (
-            <ul className="list">
-              {(p.wars ?? []).map((w) => (
-                <li key={w.id}>
-                  <CountryBadge id={w.otherCountryId} d={d} />
-                  <span className="kv"><span>{c.declaredBy}: <CountryBadge id={w.declaredBy} d={d} link={false} /></span><span><Dt iso={w.declaredAt} d={d} /></span>
-                    {warDurationMs({ declaredAt: w.declaredAt, endedAt: null }, now) !== null && <span>{formatDuration(warDurationMs({ declaredAt: w.declaredAt, endedAt: null }, now)!, d.m.time)} <Source kind="calc" d={d} /></span>}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="table-scroll">
+              <table className="dtable">
+                <thead><tr><th>{s.against}</th><th>{c.declaredBy}</th><th>{s.duration}</th></tr></thead>
+                <tbody>
+                  {(p.wars ?? []).map((w) => {
+                    const dur = warDurationMs({ declaredAt: w.declaredAt, endedAt: null }, now);
+                    return (
+                      <tr key={w.id}>
+                        <td><CountryBadge id={w.otherCountryId} d={d} /></td>
+                        <td><CountryBadge id={w.declaredBy} d={d} link={false} /></td>
+                        <td className="num">{dur != null ? formatDuration(dur, d.m.time) : <Dt iso={w.declaredAt} d={d} />}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
 
-        <section className="card">
-          <h2><Icon name="battle" size={18} />{c.battles} <span className="chip">{battles.length}</span></h2>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="battle" size={14} />{c.battles}</span><small>{wonBattles}–{lostBattles}{liveBattles ? ` · ${liveBattles} ${s.live}` : ""}</small></h2>
           {battles.length === 0 ? <p className="empty-mini">{c.noBattles}</p> : (
-            <ul className="list">
-              {battles.map((b) => (
-                <li key={b.id}>
-                  <span className="compare"><CountryBadge id={b.attackerCountryId} d={d} /><span className="vs">{m.warsPage.versus}</span><CountryBadge id={b.defenderCountryId} d={d} /></span>
-                  <span className="kv"><RegionLink id={b.regionId} d={d} /><StatusBadge value={b.status} d={d} /><StatusBadge value={b.type} group="battleType" d={d} />
-                    {b.round?.attackerPoints != null && <span>{b.round.attackerPoints} – {b.round.defenderPoints ?? 0}</span>}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="table-scroll">
+              <table className="dtable">
+                <thead><tr><th>{s.match}</th><th>{s.status}</th><th className="num">{s.score}</th></tr></thead>
+                <tbody>
+                  {battles.slice(0, 8).map((b) => (
+                    <tr key={b.id}>
+                      <td>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", flexWrap: "wrap" }}>
+                          <CountryBadge id={b.attackerCountryId} d={d} /><span style={{ color: "var(--dim-2)", fontSize: 11 }}>{m.warsPage.versus}</span><CountryBadge id={b.defenderCountryId} d={d} />
+                        </span>
+                        <div style={{ marginBlockStart: "0.2rem" }}><RegionLink id={b.regionId} d={d} /></div>
+                      </td>
+                      <td><StatusBadge value={b.status} d={d} /></td>
+                      <td className="num">{b.round?.attackerPoints != null ? `${b.round.attackerPoints} – ${b.round.defenderPoints ?? 0}` : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
 
-        <section className="card">
-          <h2><Icon name="shield" size={18} />{c.allianceAndPacts}</h2>
-          {p.alliance ? <p style={{ marginTop: 0 }}><Link href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link> <StatusBadge value={p.alliance.status} d={d} /> <span className="hint">{c.joined}: <Dt iso={p.alliance.joinedAt} d={d} /></span></p> : null}
-          <h3 style={{ fontSize: "0.9rem", color: "var(--muted)" }}>{c.pacts}</h3>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="shield" size={14} />{c.allianceAndPacts}</span></h2>
+          {p.alliance ? (
+            <dl className="kvg" style={{ marginBlockEnd: "0.6rem" }}>
+              <div><dt>{s.alliance}</dt><dd><Link href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link></dd></div>
+              <div><dt>{s.status}</dt><dd><StatusBadge value={p.alliance.status} d={d} /></dd></div>
+              <div><dt>{c.joined}</dt><dd><Dt iso={p.alliance.joinedAt} d={d} /></dd></div>
+            </dl>
+          ) : null}
+          <h3 className="scard-h" style={{ marginBlockStart: "0.4rem" }}><span>{c.pacts}</span></h3>
           {(p.pacts ?? []).length === 0 ? <p className="empty-mini">{c.noItems}</p> : (
-            <ul className="list">{(p.pacts ?? []).map((x) => <li key={x.id}><CountryBadge id={x.otherCountryId} d={d} /><span className="kv"><StatusBadge value={x.status} d={d} /><Dt iso={x.startsAt} d={d} /></span></li>)}</ul>
+            <ul className="slist">{(p.pacts ?? []).map((x) => <li key={x.id}><CountryBadge id={x.otherCountryId} d={d} /><span style={{ display: "inline-flex", gap: "0.5rem", alignItems: "center" }}><StatusBadge value={x.status} d={d} /><Dt iso={x.startsAt} d={d} /></span></li>)}</ul>
           )}
         </section>
 
-        <section className="card">
-          <h2><Icon name="globe" size={18} />{c.embassies}</h2>
-          <h3 style={{ fontSize: "0.9rem", color: "var(--muted)" }}>{c.abroad}</h3>
-          <div className="stat-chips">{(summary.embassies?.abroad ?? []).map((e) => <span key={e.countryId} className="ichip"><CountryBadge id={e.countryId} d={d} />{e.mutual ? <span className="badge" data-tone="good">{c.mutual}</span> : null}</span>)}{(summary.embassies?.abroad ?? []).length === 0 && <span className="empty-mini">{c.noItems}</span>}</div>
-          <h3 style={{ fontSize: "0.9rem", color: "var(--muted)" }}>{c.hosted}</h3>
-          <div className="stat-chips">{(summary.embassies?.hosted ?? []).map((e) => <span key={e.countryId} className="ichip"><CountryBadge id={e.countryId} d={d} />{e.mutual ? <span className="badge" data-tone="good">{c.mutual}</span> : null}</span>)}{(summary.embassies?.hosted ?? []).length === 0 && <span className="empty-mini">{c.noItems}</span>}</div>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="globe" size={14} />{c.embassies}</span><small>{(summary.embassies?.abroad ?? []).length + (summary.embassies?.hosted ?? []).length}</small></h2>
+          <h3 className="scard-h"><span>{c.abroad}</span><small>{(summary.embassies?.abroad ?? []).length}</small></h3>
+          <div className="chips" style={{ marginBlockEnd: "0.6rem" }}>
+            {(summary.embassies?.abroad ?? []).map((e) => <span key={e.countryId} className="spill"><CountryBadge id={e.countryId} d={d} />{e.mutual ? ` · ${c.mutual}` : ""}</span>)}
+            {(summary.embassies?.abroad ?? []).length === 0 && <span className="empty-mini">{c.noItems}</span>}
+          </div>
+          <h3 className="scard-h"><span>{c.hosted}</span><small>{(summary.embassies?.hosted ?? []).length}</small></h3>
+          <div className="chips">
+            {(summary.embassies?.hosted ?? []).map((e) => <span key={e.countryId} className="spill"><CountryBadge id={e.countryId} d={d} />{e.mutual ? ` · ${c.mutual}` : ""}</span>)}
+            {(summary.embassies?.hosted ?? []).length === 0 && <span className="empty-mini">{c.noItems}</span>}
+          </div>
         </section>
       </div>
 
-      <div className="cols">
-        <section className="card">
-          <h2><Icon name="flag" size={18} />{c.coreRegionsTitle}</h2>
-          <ul className="list">
+      <div className="scols" data-2>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="flag" size={14} />{c.coreRegionsTitle}</span><small>{coreHeld}/{coreRegions.length}</small></h2>
+          <ul className="slist">
             {coreRegions.map((r) => (
               <li key={r.id}>
-                <span><RegionLink id={r.id} d={d} />{r.isCapital ? <span className="chip" style={{ marginInlineStart: "0.4rem" }}>{c.capitalRegion}</span> : null}</span>
-                <span className="kv">{r.lost ? <span className="badge" data-tone="bad">{c.controlledBy} <CountryBadge id={r.controlledBy} d={d} link={false} /></span> : <span className="badge" data-tone="good">{m.countriesPage.held}</span>}{r.development != null && <span>{nf.format(r.development)}</span>}</span>
+                <span><RegionLink id={r.id} d={d} />{r.isCapital ? <span className="spill" style={{ marginInlineStart: "0.4rem" }}>{c.capitalRegion}</span> : null}</span>
+                <span style={{ display: "inline-flex", gap: "0.5rem", alignItems: "center" }}>
+                  {r.lost ? <span className="spill" data-tone="bad">{c.controlledBy} <CountryBadge id={r.controlledBy} d={d} link={false} /></span> : <span className="spill" data-tone="good">{m.countriesPage.held}</span>}
+                  {r.development != null && <b>{nf.format(r.development)}</b>}
+                </span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="card">
-          <h2><Icon name="map" size={18} />{c.controlledRegions} <span className="chip">{(p.controlledRegions ?? []).length}</span></h2>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="map" size={14} />{c.controlledRegions}</span><small>{controlled.length}</small></h2>
           <details>
             <summary>{c.viewAll}</summary>
-            <ul className="list" style={{ marginBlockStart: "0.5rem" }}>
-              {(p.controlledRegions ?? []).map((r) => (
-                <li key={r.id}><RegionLink id={r.id} d={d} /><span className="kv">{r.occupied ? <span className="badge" data-tone="muted">{c.occupied}: <CountryBadge id={r.coreCountryId} d={d} link={false} /></span> : null}{r.development != null && <span>{nf.format(r.development)}</span>}</span></li>
+            <ul className="slist" style={{ marginBlockStart: "0.5rem" }}>
+              {controlled.map((r) => (
+                <li key={r.id}>
+                  <RegionLink id={r.id} d={d} />
+                  <span style={{ display: "inline-flex", gap: "0.5rem", alignItems: "center" }}>
+                    {r.occupied ? <span className="spill" data-tone="bad">{c.occupied}: <CountryBadge id={r.coreCountryId} d={d} link={false} /></span> : null}
+                    {r.development != null && <b>{nf.format(r.development)}</b>}
+                  </span>
+                </li>
               ))}
             </ul>
           </details>
         </section>
 
-        <section className="card">
-          <h2><Icon name="scale" size={18} />{c.elections}</h2>
+        <section className="scard">
+          <h2 className="scard-h"><span><Icon name="scale" size={14} />{c.elections}</span><Link href={`${base}/elections`}>{c.moreTabs}</Link></h2>
           {(summary.elections?.finished ?? []).length === 0 ? <p className="empty-mini">{c.noItems}</p> : (
-            <ul className="list">
+            <ul className="slist">
               {(summary.elections?.finished ?? []).slice(0, 4).map((e) => (
                 <li key={e.id}>
                   <span><b>{e.label ?? humanizeCode(e.kind ?? "")}</b> <span className="hint"><Dt iso={e.finishedAt} d={d} /></span></span>
-                  <span className="kv">{e.seats != null && <span>{e.seats} {c.seats}</span>}<span className="stat-chips">{(e.winners ?? []).slice(0, 3).map((w) => <PlayerChip key={w.userId} id={w.userId} name={w.username} d={d} />)}</span></span>
+                  <span style={{ display: "inline-flex", gap: "0.4rem", alignItems: "center" }}>
+                    {e.seats != null && <span className="spill">{e.seats} {c.seats}</span>}
+                    {(e.winners ?? []).slice(0, 2).map((w) => <PlayerChip key={w.userId} id={w.userId} name={w.username} d={d} />)}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
-          <p className="hint"><Link href={`${base}/elections`}>{c.moreTabs}</Link></p>
         </section>
       </div>
 
       <Provenance meta={meta} m={m} note={`${m.ui.fromApi}: ${m.ui.live}. ${m.ui.calculated}: ${c.wars} / ${c.developmentHistory}.`} />
       {summary.generatedAt && <p className="provenance">{m.common.receivedAt}: <Dt iso={summary.generatedAt} d={d} /></p>}
-    </>
+    </div>
   );
 }

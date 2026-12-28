@@ -10,6 +10,7 @@ import { dirOf, getLocale, getMessages } from "@/i18n";
 import { diagnosticsEnabled } from "@/lib/diagnostics/probe";
 import "./globals.css";
 import "@/styles/polish.css";
+import "@/styles/spy.css";
 
 export const metadata: Metadata = {
   title: { default: "NationScope", template: "%s · NationScope" },
