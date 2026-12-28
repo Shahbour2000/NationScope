@@ -109,7 +109,6 @@ export default async function UnitProfilePage({ params, searchParams }: { params
       <ProfileHeader
         d={d}
         crumbs={[{ href: "/units", label: m.nav.units }, { href: base, label: unit.name }]}
-        kicker={s.unit}
         countryId={unit.countryId}
         meta={<>
           {unit.regionId ? <RegionLink id={unit.regionId} d={d} /> : null}
