@@ -174,6 +174,32 @@ def check(path: Path) -> str | None:
     for o, c in (("(", ")"), ("{", "}"), ("[", "]")):
         if src.count(o) != src.count(c):
             return f"{path}: unbalanced {o}{c}: {src.count(o)} vs {src.count(c)}"
+    # A name declared twice inside the same block is a duplicate binding: TypeScript refuses it, and a check that
+    # only counts brackets never sees it. A declaration's block is the nearest earlier line, less indented, that
+    # opens one.
+    lines = path.read_text(encoding="utf-8").split("\n")
+    owners = []
+    for n, raw in enumerate(lines, 1):
+        indent = len(raw) - len(raw.lstrip())
+        owner = None
+        for prev in range(n - 2, -1, -1):
+            prev_raw = lines[prev]
+            if not prev_raw.strip():
+                continue
+            prev_indent = len(prev_raw) - len(prev_raw.lstrip())
+            if prev_indent < indent and prev_raw.rstrip().endswith(("{", "=>", "(", ",")):
+                owner = prev + 1
+                break
+        owners.append(owner)
+    decls = {}
+    for n, raw in enumerate(lines, 1):
+        m = re.match(r"^(\s*)(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*[:=]", raw)
+        if not m:
+            continue
+        key = (owners[n - 1], m.group(2))
+        if key in decls:
+            return f"{path}:{n}: '{m.group(2)}' is declared twice in the same block (first at line {decls[key]})"
+        decls[key] = n
     return None
 
 
