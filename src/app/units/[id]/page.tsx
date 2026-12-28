@@ -126,9 +126,9 @@ export default async function UnitProfilePage({ params, searchParams }: { params
         infoLabel={m.pagesUi.head.information}
         stats={[
           { label: u.members, value: <>{sum.count}{unit.capacity !== null ? <> / {unit.capacity}</> : null}</>, tone: "sec" },
-          { label: m.builds.eco, value: ecoCount, href: `${base}?tab=members&build=eco` },
-          { label: m.builds.war, value: warCount, href: `${base}?tab=members&build=war` },
-          { label: m.builds.hybrid, value: hybridCount, href: `${base}?tab=members&build=hybrid` },
+          { label: m.builds.eco, value: ecoCount, href: `${base}?tab=members&build=eco`, icon: "coins", tone: "eco" },
+          { label: m.builds.war, value: warCount, href: `${base}?tab=members&build=war`, icon: "war", tone: "war" },
+          { label: m.builds.hybrid, value: hybridCount, href: `${base}?tab=members&build=hybrid`, icon: "shuffle", tone: "hybrid" },
           { label: u.buffs, value: buffKnown === 0 ? null : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill" },
           { label: u.debuffs, value: buffKnown === 0 ? null : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "skull" },
           { label: s.online, value: sum.onlineKnown > 0 ? sum.online : null, tone: sum.online > 0 ? "good" : undefined },

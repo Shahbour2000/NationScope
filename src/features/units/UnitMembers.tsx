@@ -8,6 +8,7 @@ import { CountryBadge } from "@/features/entities/entities";
 import type { Display } from "@/features/entities/display";
 import { RemoteImage } from "@/features/entities/RemoteImage";
 import type { Messages } from "@/i18n/messages";
+import { BuildMark } from "@/features/builds/BuildMark";
 import type { BuildKind } from "@/features/builds/classify";
 import type { UnitMember } from "@/lib/domain/unit-detail";
 import { barPercent, maxWeekly, sortMembers, type MemberSortKey } from "./profile";
@@ -61,7 +62,7 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                       </div>
                     </div>
                   </td>
-                  <td data-label={b.column}>{r.build ? <span className="bico" role="img" aria-label={buildLabel(r.build)} title={buildLabel(r.build)}><Icon name={r.build === "war" ? "battle" : r.build === "eco" ? "coins" : "shuffle"} size={15} /></span> : <span className="muted">—</span>}</td>
+                  <td data-label={b.column}>{r.build ? <BuildMark kind={r.build} size={15} label={buildLabel(r.build)} /> : <span className="muted">—</span>}</td>
                   <td data-label={m.buffCol}>
                     {!r.buffKnown
                       ? <span className="muted" title={m.buffPending}>—</span>
