@@ -752,8 +752,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .lb-crown[data-rank="3"] { color: #cd7f32; }
 .lb-top-name { font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-inline-size: 0; }
 .lb-top-foot { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; min-inline-size: 0; }
-.lb-top-val { font-size: 26px; font-weight: 900; color: var(--sec); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.02em; }
-.lb-topcard[data-rank="1"] .lb-top-val { color: #f5c542; }
+.lb-top-val { font-size: 26px; font-weight: 900; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.02em; }
 /* The subject's own image carries its country as a small flag on the corner; a country shows the flag itself. */
 .lb-av { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 0; }
 .lb-avflag { position: absolute; inset-block-end: -3px; inset-inline-end: -5px; display: inline-flex; border-radius: 2px; box-shadow: 0 0 0 2px var(--bg); }
@@ -1086,40 +1085,75 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .actioncard .ac-body span { font-size: 12px; color: var(--dim-2); }
 .actioncard > .icon { color: var(--dim-2); flex: none; }
 
-/* Damage block: the flame sits left of the figure, the share sits right, and one thin gradient pill
-   carries the share. No card wrapper, no border: air and a single hairline only. */
-.dmgblk .dmgblk-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block-start: 0.15rem; }
-.dmgblk .dmgblk-left { display: grid; gap: 0.25rem; }
+/* Damage block: the flame sits left of the figure, the week and the month sit beside it as rows,
+   and the week itself is a histogram. No card wrapper, no border: air and a single hairline only. */
+.dmgblk .dmgblk-top { display: flex; flex-direction: column; gap: 0.25rem; }
 .dmgblk .dmgblk-fig { display: inline-flex; align-items: center; gap: 0.6rem; }
 .dmgblk .dmgblk-flame { display: inline-flex; color: var(--build-war); filter: drop-shadow(1px 1px 0 #000); }
 .dmgblk .dmgblk-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 48px; line-height: 48px; letter-spacing: -1.2px; font-weight: 700; color: #ff637e; }
 .dmgblk .dmgblk-cap { font-size: 11.5px; letter-spacing: 0.275px; color: var(--dim-2); }
-.dmgblk .dmgblk-right { display: grid; justify-items: end; gap: 0.1rem; }
-.dmgblk .dmgblk-pct { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; line-height: 32px; font-weight: 700; color: #ff637e; }
-.dmgblk .dmgblk-of { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--dim-2); }
-.dmgblk .dmgblk-pill { block-size: 10px; margin-block-start: 1rem; border-radius: 9999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.dmgblk .dmgblk-pill > i { display: block; block-size: 100%; border-radius: 9999px; background: linear-gradient(to right, #ff2056 0%, #ffa1ad 100%); transition: inline-size 700ms ease-out; }
-.dmgblk .dmgblk-notes { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-block-start: 0.4rem; font-size: 11.5px; color: var(--dim-2); }
-.dmgblk .dmgblk-mid { text-align: center; }
-.dmgblk .dmgblk-best { text-align: end; }
-.dmgblk .dmgblk-best > b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink-2); }
+.dmgblk .dmgblk-sub { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin: 0.7rem 0 0; }
+.dmgblk .dmgblk-sub > div { display: grid; gap: 0.1rem; }
+.dmgblk .dmgblk-sub dt { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--dim-2); }
+.dmgblk .dmgblk-sub dd { margin: 0; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 600; color: var(--ink-2); }
+
+/* A daily histogram: bars from the baseline, a hairline under them, the last bar in the full accent. */
+.barhist { margin: 0.6rem 0 0; display: grid; gap: 0.35rem; }
+.barhist-plot { display: flex; align-items: flex-end; gap: 2px; border-block-end: 1px solid rgba(255, 255, 255, 0.12); }
+.barhist-plot > span { flex: 1; min-inline-size: 1px; border-radius: 2px 2px 0 0; background: linear-gradient(to top, var(--sec-45) 0%, var(--sec-12) 100%); }
+.barhist-plot > span[data-last="true"] { background: var(--sec); }
+.barhist-x { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim-2); }
+.barhist-x span[data-at="end"] { text-align: end; }
+.barhist-x span[data-at="mid"] { text-align: center; }
+
+/* The top three ranks are lit, not tinted: a real glow behind the numeral. */
+.dtable .rank[data-rank="1"], .lb-crown[data-rank="1"], .lb-list li[data-rank="1"] { color: #f5c542; text-shadow: 0 0 14px rgba(245, 197, 66, 0.85), 0 0 3px rgba(245, 197, 66, 0.9), 1px 1px 0 rgba(0, 0, 0, 0.65); }
+.dtable .rank[data-rank="2"], .lb-crown[data-rank="2"], .lb-list li[data-rank="2"] { color: #dfe6f2; text-shadow: 0 0 14px rgba(207, 216, 234, 0.8), 0 0 3px rgba(207, 216, 234, 0.85), 1px 1px 0 rgba(0, 0, 0, 0.65); }
+.dtable .rank[data-rank="3"], .lb-crown[data-rank="3"], .lb-list li[data-rank="3"] { color: #e08a3c; text-shadow: 0 0 14px rgba(205, 127, 50, 0.8), 0 0 3px rgba(205, 127, 50, 0.85), 1px 1px 0 rgba(0, 0, 0, 0.65); }
+
+/* One continuous glow around the whole wordmark. A text shadow is cut where the gradient half paints its own box,
+   which left a hard edge beside the first letter; a filter follows the rendered glyphs instead. */
+.spy .hero-title { text-shadow: none; filter: drop-shadow(0 0 22px var(--sec-30)); }
+
+
+/* ---------- tables on a phone ----------
+   A table stays a table on a narrow screen: the same columns, the same header row, one row per subject. It is fitted
+   by tightening the cell padding and dropping one type step, not by restacking cells into a list. Measured at 390, that
+   alone fits every table on the site, so no column is dropped anywhere today; if a future table still does not fit,
+   mark the least useful column data-drop and it leaves at this width, whole, rather than reflowing the others. */
+@media (max-width: 40rem) {
+  .spy .dtable { font-size: 12.5px; }
+  .spy .dtable th { font-size: 9.5px; letter-spacing: 0.06em; padding: 0 0.3rem 0.4rem; }
+  .spy .dtable td { padding: 0.38rem 0.3rem; }
+  .spy .dtable td.num, .spy .dtable th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* One type step down for the header figures, so a phone row breathes instead of wrapping mid-figure. */
+  .spy .phead-stat > b { font-size: 21px; line-height: 27px; }
+  .spy .phead-stat > span { font-size: 13px; }
+}
+/* A scrolling table says so: a fade and a shadow at the edge that still has more, and none where it ends. */
+.table-scroll {
+  background:
+    linear-gradient(to right, var(--s1) 40%, rgba(11, 17, 32, 0)) left center / 20px 100% no-repeat local,
+    linear-gradient(to left, var(--s1) 40%, rgba(11, 17, 32, 0)) right center / 20px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)) left center / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)) right center / 10px 100% no-repeat scroll;
+}
 
 /* Banded bar strip: real counts in even columns, the bar rising from the baseline with a dim gradient fill. */
 .bandbars { display: flex; align-items: flex-end; gap: 6px; block-size: 92px; margin-block-start: 0.5rem; }
 .bandbars > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; block-size: 100%; min-inline-size: 0; }
-.bandbars > div > i { max-block-size: 64px; }
 .bandbars > div > b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
-.bandbars > div > i { display: block; inline-size: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(to top, rgba(255, 90, 110, 0.5) 0%, rgba(255, 90, 110, 0.1) 100%); }
+.bandbars > div > i { display: block; inline-size: 100%; max-block-size: 64px; border-radius: 3px 3px 0 0; background: linear-gradient(to top, rgba(255, 90, 110, 0.5) 0%, rgba(255, 90, 110, 0.1) 100%); }
 .bandbars-x { display: flex; gap: 6px; margin-block-start: 0.3rem; }
 .bandbars-x > span { flex: 1; min-inline-size: 0; text-align: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 10.5px; color: var(--dim-2); }
 
-/* A table that fits keeps its columns; a narrow screen steps the last column under the figure it belongs to
-   instead of letting the header run off the edge. */
-.dtable .tbl-under { display: none; }
-@media (max-width: 40rem) {
-  .dtable .tbl-lifetime { display: none; }
-  .dtable .tbl-under { display: block; margin-block-start: 0.1rem; font-size: 11.5px; font-weight: 400; color: var(--dim-2); letter-spacing: 0; text-transform: none; }
-}
-
 /* Whatever follows a chart starts below its axis labels, never on the same line. */
 .chart + .hint, .chart + .sec-note { margin-block-start: 0.55rem; }
+
+/* A stat whose glyph is a direct child, like the online dot, takes the figure's tone too. */
+.spy .phead-stat[data-tone="good"] > .icon { color: var(--good); }
+/* A pinned Watch button is amber all the way through, glyph included. */
+.spy .phead-tools .pinbtn[data-pinned="true"] .icon { color: #f5c542; }
+/* The tab strip scrolls without a scrollbar or arrow buttons: light, smooth, nothing heavy taking space. */
+.spy .tabs { scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
+.spy .tabs::-webkit-scrollbar { display: none; block-size: 0; }

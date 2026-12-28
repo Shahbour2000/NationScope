@@ -24,7 +24,16 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
   const period = (PERIODS as readonly string[]).includes(sp.period ?? "") ? (sp.period as (typeof PERIODS)[number]) : "all";
   const periodKey = period !== "all" && typeof sp.periodKey === "string" && /^[A-Za-z0-9-]{1,20}$/.test(sp.periodKey) ? sp.periodKey : undefined;
   let res;
-  try { res = await getRanking(board, { period, periodKey, limit: 100 }); } catch (e) { return <ApiErrorState error={e} retryLabel={m.common.retry} />; }
+  try { res = await getRanking(board, { period, periodKey, limit: 100 }); }
+  catch (e) {
+    // A board that carries only a current standing rejects every period it does not have. Ask it for its own default
+    // before giving up, so a tab never lands on an error page for a period the board simply does not publish.
+    try { res = await getRanking(board, { limit: 100 }); } catch { return <ApiErrorState error={e} retryLabel={m.common.retry} />; }
+  }
+  /** The periods this board actually publishes, straight from the API: offering one it does not have is what broke the tabs. */
+  const boardPeriods = (Array.isArray(res.board.periods) ? (res.board.periods as string[]) : []).filter((p) => (PERIODS as readonly string[]).includes(p));
+  const shownPeriods = boardPeriods;
+  const activePeriod = typeof res.period === "string" ? res.period : shownPeriods[0] ?? "all";
   const boards = await getGameLeaderboards().then((b) => b.rows).catch(() => []);
   const d = await getDisplay();
   const nf = new Intl.NumberFormat(d.nl);
@@ -90,7 +99,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
       ) : null}
 
       <nav className="lb-periods" aria-label={r.period}>
-        {PERIODS.map((p) => <Link key={p} href={`/rankings/${encodeURIComponent(board)}${p === "all" ? "" : `?period=${p}`}`} aria-current={p === period ? "page" : undefined}>{r.periods[p]}</Link>)}
+        {shownPeriods.length > 1 ? shownPeriods.map((p) => <Link key={p} href={`/rankings/${encodeURIComponent(board)}${p === "all" ? "" : `?period=${p}`}`} aria-current={p === activePeriod ? "page" : undefined}>{r.periods[p as (typeof PERIODS)[number]]}</Link>) : null}
       </nav>
 
       {periodKey ? <p className="res-note">{m.rankingArchive.viewing.replace("{key}", periodKey)} <Link href={`/rankings/${encodeURIComponent(board)}/archive`}>{m.rankingArchive.backToArchive}</Link></p> : null}

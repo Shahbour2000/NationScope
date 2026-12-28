@@ -17,7 +17,8 @@ import { getPlayerCompanies } from "@/lib/data/economy";
 import { getPlayerProfile } from "@/lib/data/players";
 import { getUnits } from "@/lib/data/units";
 import { DamageBlock } from "@/features/damage/DamageBlock";
-import { getGovernmentHistory, getPartyLogo, getRanking } from "@/lib/data/world";
+import { damageSeries } from "@/features/damage/series";
+import { getGovernmentHistory, getPartyLogo } from "@/lib/data/world";
 import { CareerTimeline, type CareerCategory, type CareerEvent } from "@/features/players/CareerTimeline";
 import { buildTimeline } from "@/features/players/timeline";
 import { formatDateTime, formatDuration, humanizeCode } from "@/lib/format";
@@ -46,12 +47,9 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   /** Message label for a build kind (the messages block nests objects, so the value is read as unknown first). */
   const buildName = (k: string) => { const v = (b as Record<string, unknown>)[k]; return typeof v === "string" ? v : k; };
   const groupTitle: Record<SkillGroup["key"], string> = { war: pp.combatSkills, eco: pp.ecoSkills, shared: pp.neutralSkills, other: pp.otherSkills };
-  // Damage today: both numbers come from the game's own player damage board, so neither is derived.
-  const damageBoard = await getRanking("playerDamage", { period: "daily", limit: 100 }).catch(() => null);
-  const damageRows = damageBoard?.rows ?? [];
-  const damageRow = damageRows.find((r) => r.subjectId === p.id) ?? null;
-  const damageBest = damageRows[0] ?? null;
-  const showDamage = !!damageRow && !!damageBest && Number(damageBest.value) > 0;
+  // Damage: every figure and every bar comes from the game's own player damage board, read per period and per archived day.
+  const damage = await damageSeries("playerDamage", p.id, d.nl);
+  const showDamage = !!damage;
 
   const companies = await getPlayerCompanies(p.id, { limit: 6 }).catch(() => null);
   const history = p.countryId ? await getGovernmentHistory(p.countryId).catch(() => null) : null;
@@ -172,11 +170,13 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
               {showDamage ? (
                 <DamageBlock
                   embedded
-                  value={Number(damageRow!.value)}
-                  best={Number(damageBest!.value)}
-                  bestName={damageBest!.subjectId === p.id ? null : damageBest!.name}
+                  today={damage!.today}
+                  week={damage!.week}
+                  month={damage!.month}
+                  all={totalDamage}
+                  days={damage!.days}
                   format={(v) => compact.format(v)}
-                  labels={{ heading: m.damageBlock.heading, note: m.damageBlock.notePlayer, figure: m.damageBlock.figure, ofBest: m.damageBlock.ofBest, bestToday: m.damageBlock.bestToday, behind: m.damageBlock.behind, top: m.damageBlock.top }}
+                  labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.notePlayer }}
                 />
               ) : null}
               <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
@@ -198,18 +198,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
                 </>
               ) : null}
             </section>
-            <div className="actioncards">
-              <Link className="actioncard" href="/rankings/playerDamage?period=daily">
-                <span className="ac-icon"><Icon name="trend" size={22} /></span>
-                <span className="ac-body"><b>{pp.dailyStats}</b><span>{pp.dailyStatsDesc}</span></span>
-                <Icon name="chevronr" size={16} />
-              </Link>
-              <Link className="actioncard" href="/rankings">
-                <span className="ac-icon"><Icon name="chart" size={22} /></span>
-                <span className="ac-body"><b>{pp.hof}</b><span>{pp.hofDesc}</span></span>
-                <Icon name="chevronr" size={16} />
-              </Link>
-            </div>
         </div>
       </div>
 

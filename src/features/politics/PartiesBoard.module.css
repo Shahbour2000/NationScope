@@ -28,3 +28,8 @@
 .foot b { font-size: 1.4rem; color: #fff; font-variant-numeric: tabular-nums; }
 .eth { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; font-size: 0.76rem; color: #8b97b3; }
 .empty { color: #7b87a3; padding-block: 2.5rem; text-align: center; }
+/* A party's name is the one thing on the card that must never be cut in half; on a narrow screen it wraps
+   instead of ending in an ellipsis. */
+@media (max-width: 40rem) {
+  .name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+}

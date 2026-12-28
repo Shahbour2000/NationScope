@@ -11,6 +11,9 @@ import { ApiError, isApiError } from "@/lib/api/errors";
 import { summarizeBuilds } from "@/features/builds/classify";
 import { getMixMembers } from "@/features/builds/members";
 import { DamageBlock } from "@/features/damage/DamageBlock";
+import { damageSeries } from "@/features/damage/series";
+import { BarHistogram } from "@/components/BarHistogram";
+import { RangeSwitch } from "@/features/countries/RangeSwitch";
 import { leadershipHolders } from "@/features/government/roles";
 import { PinButton } from "@/features/pins/PinButton";
 import { flagSrc } from "@/lib/flags";
@@ -22,7 +25,7 @@ import { getBattleRules } from "@/lib/data/world";
 import { getDisplay } from "@/features/entities/display.server";
 import { loadBuilds } from "@/lib/data/players";
 import { getLocale, getMessages } from "@/i18n";
-import { getCountryCounts, getCountrySummary, getRanking } from "@/lib/data/world";
+import { getCountryCounts, getCountrySummary } from "@/lib/data/world";
 import { parseRows } from "@/lib/domain/parse";
 import { battleSchema } from "@/lib/domain/world";
 import { formatDuration, humanizeCode, percent } from "@/lib/format";
@@ -95,11 +98,9 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   // The round's cap: the game rule the battle page already prints. Read once, and never invented when it is missing.
   const rules = live.length > 0 ? await getBattleRules().catch(() => ({ roundsToWin: null, pointsToWinRound: null })) : { roundsToWin: null, pointsToWinRound: null };
 
-  // Damage today: both numbers come from the game's own damage board, so the figure and the share are given, never derived.
-  const damageBoard = await getRanking("countryDamage", { period: "daily", limit: 100 }).catch(() => null);
-  const damageRows = damageBoard?.rows ?? [];
-  const damageRow = damageRows.find((r) => r.subjectId === p.id) ?? null;
-  const damageBest = damageRows[0] ?? null;
+  // Damage: every figure and every bar comes from the game's own damage board, read per period and per archived day.
+  const damage = await damageSeries("countryDamage", p.id, d.nl);
+  const damageAll = p.rankings?.countryDamage != null ? Number(p.rankings.countryDamage) : null;
 
   const base = `/countries/${encodeURIComponent(id)}`;
   const counts = await getCountryCounts(id);
@@ -133,12 +134,45 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         statsNote={buildCounts && classified > 0 && classified < mixTotal ? m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal)) : undefined}
         stats={[
           { label: c.citizens, value: total == null ? null : nf.format(total) },
-          { label: m.builds.eco, value: buildCounts && classified > 0 ? nf.format(buildCounts.eco) : null, icon: "eco", tone: "eco" },
-          { label: m.builds.war, value: buildCounts && classified > 0 ? nf.format(buildCounts.war) : null, icon: "war", tone: "war" },
-          { label: m.builds.hybrid, value: buildCounts && classified > 0 ? nf.format(buildCounts.hybrid) : null, icon: "hybrid", tone: "hybrid" },
+          { label: m.builds.eco, value: buildCounts && classified > 0 ? nf.format(buildCounts.eco) : null, icon: "eco", tone: "eco", href: `/builds/country/${encodeURIComponent(p.id)}/eco` },
+          { label: m.builds.war, value: buildCounts && classified > 0 ? nf.format(buildCounts.war) : null, icon: "war", tone: "war", href: `/builds/country/${encodeURIComponent(p.id)}/war` },
+          { label: m.builds.hybrid, value: buildCounts && classified > 0 ? nf.format(buildCounts.hybrid) : null, icon: "hybrid", tone: "hybrid", href: `/builds/country/${encodeURIComponent(p.id)}/hybrid` },
         ]}
         tabs={<Tabs items={tabs} label={p.name} />}
       />
+
+      {/* Statistics: every figure the rest of the page is built on, first thing under the header. */}
+      <section className="scard" aria-label={c.statistics} style={{ marginBlockStart: "0.75rem" }}>
+        <h2 className="scard-h"><span><Icon name="chart" size={14} />{c.statistics}</span></h2>
+        <div className="tilegrid">
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.development}</span><span className="kpi-val">{devFmt(devNow)}</span></span></div>
+          {p.worldSharePercent != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.worldShare}</span><span className="kpi-val">{p.worldSharePercent}%</span></span></div> : null}
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.activeCitizens}</span><span className="kpi-val">{active == null ? "—" : nf.format(active)}<small style={{ color: "var(--dim-2)" }}> / {total == null ? "—" : nf.format(total)}</small></span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.treasury}</span><span className="kpi-val"><Money value={p.treasury?.money} d={d} /></span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.revenueToday}</span><span className="kpi-val"><Money value={p.taxes?.revenueToday} d={d} /></span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.taxes}</span><span className="kpi-val">{taxTotal}%</span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.regions}</span><span className="kpi-val">{nf.format(controlled.length)}</span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.coreHeld}</span><span className="kpi-val">{coreHeld}<small style={{ color: "var(--dim-2)" }}> / {coreRegions.length}</small></span></span></div>
+          {avgRegionDev != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.regionsAvgDev}</span><span className="kpi-val">{nf.format(avgRegionDev)}</span></span></div> : null}
+          {counts.companies != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.companies}</span><span className="kpi-val">{nf.format(counts.companies)}</span></span></div> : null}
+          {counts.units != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.units}</span><span className="kpi-val">{nf.format(counts.units)}</span></span></div> : null}
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.wars}</span><span className="kpi-val">{activeWars}</span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.battles}</span><span className="kpi-val">{wonBattles}-{lostBattles}</span></span></div>
+        </div>
+      </section>
+
+      {damage ? (
+        <DamageBlock
+          today={damage.today}
+          week={damage.week}
+          month={damage.month}
+          all={damageAll}
+          days={damage.days}
+          format={(v) => compact.format(v)}
+          labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.noteCountry }}
+        />
+      ) : null}
+
 
       {/* Live battles: what this country is fighting right now, one card per battle. */}
       <section className="scard" aria-label={c.liveBattles}>
@@ -226,36 +260,6 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         )}
       </section>
 
-      {damageRow && damageBest && Number(damageBest.value) > 0 ? (
-        <DamageBlock
-          value={Number(damageRow.value)}
-          best={Number(damageBest.value)}
-          bestName={damageBest.subjectId === p.id ? null : damageBest.name}
-          format={(v) => compact.format(v)}
-          labels={{ heading: m.damageBlock.heading, note: m.damageBlock.noteCountry, figure: m.damageBlock.figure, ofBest: m.damageBlock.ofBest, bestToday: m.damageBlock.bestToday, behind: m.damageBlock.behind, top: m.damageBlock.top }}
-        />
-      ) : null}
-
-      {/* Statistics: every figure the rest of the page is built on, in one block under the live battles. */}
-      <section className="scard" aria-label={c.statistics} style={{ marginBlockStart: "0.75rem" }}>
-        <h2 className="scard-h"><span><Icon name="chart" size={14} />{c.statistics}</span></h2>
-        <div className="tilegrid">
-          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.development}</span><span className="kpi-val">{devFmt(devNow)}</span></span></div>
-          {p.worldSharePercent != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.worldShare}</span><span className="kpi-val">{p.worldSharePercent}%</span></span></div> : null}
-          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.activeCitizens}</span><span className="kpi-val">{active == null ? "—" : nf.format(active)}<small style={{ color: "var(--dim-2)" }}> / {total == null ? "—" : nf.format(total)}</small></span></span></div>
-          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.treasury}</span><span className="kpi-val"><Money value={p.treasury?.money} d={d} /></span></span></div>
-          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.revenueToday}</span><span className="kpi-val"><Money value={p.taxes?.revenueToday} d={d} /></span></span></div>
-          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.taxes}</span><span className="kpi-val">{taxTotal}%</span></span></div>
-          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.regions}</span><span className="kpi-val">{nf.format(controlled.length)}</span></span></div>
-          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.coreHeld}</span><span className="kpi-val">{coreHeld}<small style={{ color: "var(--dim-2)" }}> / {coreRegions.length}</small></span></span></div>
-          {avgRegionDev != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.regionsAvgDev}</span><span className="kpi-val">{nf.format(avgRegionDev)}</span></span></div> : null}
-          {counts.companies != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.companies}</span><span className="kpi-val">{nf.format(counts.companies)}</span></span></div> : null}
-          {counts.units != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.units}</span><span className="kpi-val">{nf.format(counts.units)}</span></span></div> : null}
-          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.wars}</span><span className="kpi-val">{activeWars}</span></span></div>
-          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.battles}</span><span className="kpi-val">{wonBattles}-{lostBattles}</span></span></div>
-        </div>
-      </section>
-
       {/* Development hero: the number, the range it is measured over, the day strip. */}
       <div className="scols" data-2>
         <section className="scard">
@@ -270,15 +274,10 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
               </div>
             </div>
             <div style={{ display: "grid", gap: "0.5rem" }}>
-              <div className="chips">
-                {RANGES.map((r) => (
-                  <Link key={r} className="chipx" data-on={r === range} href={`${base}?range=${r}`}>{r}{m.spy.dShort}</Link>
-                ))}
-              </div>
-              <AreaChart
+              <RangeSwitch base={base} current={range} ranges={RANGES} dShort={m.spy.dShort} />
+              <BarHistogram
                 points={strip.map((h) => h.value)}
                 labels={strip.map((h) => h.label)}
-                tone="sec"
                 height={150}
                 format={(v) => nf.format(Math.round(v))}
               />

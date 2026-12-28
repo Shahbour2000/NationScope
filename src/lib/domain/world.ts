@@ -75,6 +75,8 @@ export const profileSchema = z.object({
   controlledRegions: z.array(z.object({ id: s, name: s, coreCountryId: s.nullish(), occupied: z.boolean().nullish(), isCapital: z.boolean().nullish(), development: n.nullish() }).passthrough()).nullish(),
   citizens: z.object({ active: n.nullish(), total: n.nullish(), inactiveAfterDays: n.nullish(), activeMinLevel: n.nullish() }).passthrough().nullish(),
   development: n.nullish(), worldDevelopment: n.nullish(), worldSharePercent: n.nullish(),
+  /** The country's own row on the damage board, all time; the periods are read from the board itself. */
+  rankings: z.object({ countryDamage: s.nullish(), topCitizensByDamage: z.array(z.unknown()).nullish() }).passthrough().nullish(),
   developmentHistory: z.array(z.object({ dayKey: s, development: n, activeCitizens: n.nullish(), regionCount: n.nullish() }).passthrough()).nullish(),
   taxes: z.object({ income: n.nullish(), market: n.nullish(), selfWork: n.nullish(), production: n.nullish(), max: n.nullish(), revenueToday: s.nullish(), revenueYesterday: s.nullish() }).passthrough().nullish(),
   treasury: z.object({ money: s.nullish(), resources: z.record(s, n).nullish() }).passthrough().nullish(),

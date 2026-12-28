@@ -1,34 +1,31 @@
 import { Icon } from "@/components/Icon";
+import { BarHistogram } from "@/components/BarHistogram";
 
-/** The damage block: damage today against the most any subject of the same kind has dealt today.
- *  Both numbers come from the game's own damage board, so neither is derived or guessed. `embedded`
- *  drops the section wrapper so the block can sit inside a page's existing damage panel. */
-export type DamageLabels = { heading: string; note: string; figure: string; ofBest: string; bestToday: string; behind: string; top: string };
+/** The damage block: today against this week and this month, all time beside it, and the week as a histogram.
+ *  Every figure and every bar is read from the game's own damage board, so nothing here is derived or guessed. */
+export type DamageLabels = { heading: string; figure: string; week: string; month: string; all: string; weekNote: string; note: string };
 
-export function DamageBlock({ value, best, bestName, format, labels, embedded }: { value: number; best: number; bestName: string | null; format: (n: number) => string; labels: DamageLabels; embedded?: boolean }) {
-  const share = best > 0 ? Math.max(0, Math.min(100, Math.round((value / best) * 100))) : 0;
-  const gap = Math.max(0, best - value);
+export function DamageBlock({ today, week, month, all, days, format, labels, embedded }: { today: number; week: number; month: number; all: number | null; days: { label: string; value: number; future: boolean }[]; format: (n: number) => string; labels: DamageLabels; embedded?: boolean }) {
   const body = (
     <div className="dmgblk">
-      <div className="dmgblk-row">
-        <div className="dmgblk-left">
-          <span className="dmgblk-fig">
-            <span className="dmgblk-flame" aria-hidden="true"><Icon name="war" size={36} /></span>
-            <b className="dmgblk-num">{format(value)}</b>
-          </span>
-          <span className="dmgblk-cap">{labels.figure}</span>
-        </div>
-        <div className="dmgblk-right">
-          <b className="dmgblk-pct">{share}%</b>
-          <span className="dmgblk-of">{labels.ofBest}</span>
-        </div>
+      <div className="dmgblk-top">
+        <span className="dmgblk-fig">
+          <span className="dmgblk-flame" aria-hidden="true"><Icon name="war" size={36} /></span>
+          <b className="dmgblk-num">{format(today)}</b>
+        </span>
+        <span className="dmgblk-cap">{labels.figure}</span>
       </div>
-      <div className="dmgblk-pill" aria-hidden="true"><i style={{ inlineSize: `${share}%` }} /></div>
-      <div className="dmgblk-notes">
-        <span className="dmgblk-zero">0</span>
-        <span className="dmgblk-mid">{gap > 0 && bestName ? labels.behind.replace("{gap}", format(gap)).replace("{name}", bestName) : labels.top}</span>
-        <span className="dmgblk-best"><b>{format(best)}</b> {labels.bestToday}</span>
-      </div>
+      <dl className="dmgblk-sub">
+        <div><dt>{labels.week}</dt><dd>{format(week)}</dd></div>
+        <div><dt>{labels.month}</dt><dd>{format(month)}</dd></div>
+        {all != null ? <div><dt>{labels.all}</dt><dd>{format(all)}</dd></div> : null}
+      </dl>
+      {days.length ? (
+        <>
+          <BarHistogram points={days.map((d) => d.value)} labels={days.map((d) => d.label)} height={110} format={(v) => format(v)} />
+          <p className="hint">{labels.weekNote}</p>
+        </>
+      ) : null}
     </div>
   );
   if (embedded) return body;
