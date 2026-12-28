@@ -27,6 +27,15 @@ export const statsEn = {
     note: "Only countries that have dealt damage are ranked. Citizens is the country's population, active citizens the ones that played today.",
     snapshot: "Snapshot collected",
   },
+  record: {
+    title: "30-day record",
+    intro: "What the country did in the last thirty complete days: damage its citizens dealt, damage it took in battles, and how many battles it won or lost.",
+    dealt: "Damage dealt", taken: "Damage taken", wins: "Battles won", losses: "Battles lost", battles: "Battles fought",
+    perDay: "Damage dealt per day", mostDamaged: "Countries that took the most damage", mostDamageDealt: "Countries that dealt the most damage",
+    window: "Window", none: "No record for this country in the window.", pickCountry: "Country", view: "View",
+    note: "Damage dealt counts the country's citizens, wherever they fought. Damage taken is what the opposing side dealt in battles the country fought. Days are the game's UTC days, and the window ends yesterday.",
+    snapshot: "Snapshot collected", loading: "The 30-day record has not been published yet. It is collected once a day, out of band.",
+  },
 };
 
 export const statsAr: typeof statsEn = {
@@ -50,6 +59,15 @@ export const statsAr: typeof statsEn = {
     counted: "دول داخلة الترتيب", worldDamage: "الضرر في القائمة دي", leader: "الأعلى لكل مواطن",
     note: "بندخل في الترتيب الدول اللي عملت ضرر بس. «المواطنون» عدد سكان الدولة، و«نشط» اللي لعبوا النهاردة.",
     snapshot: "السنابشوت متجمّع",
+  },
+  record: {
+    title: "سجل ٣٠ يوم",
+    intro: "اللي عملته الدولة في آخر تلاتين يوم كاملين: الضرر اللي مواطنيها عملوه، والضرر اللي خدته في المعارك، وكام معركة كسبت وخسرت.",
+    dealt: "ضرر اتعمل", taken: "ضرر اتاخد", wins: "معارك مكسوبة", losses: "معارك مخسورة", battles: "معارك خاضها",
+    perDay: "الضرر اليومي", mostDamaged: "أكتر دول خدت ضرر", mostDamageDealt: "أكتر دول عملت ضرر",
+    window: "الفترة", none: "مفيش سجل للدولة دي في الفترة.", pickCountry: "الدولة", view: "اعرض",
+    note: "«ضرر اتعمل» هو ضرر مواطني الدولة في أي مكان قاتلوا فيه. «ضرر اتاخد» هو اللي عملته الجهة المقابلة في المعارك اللي خاضتها الدولة. الأيام بأيام اللعبة (UTC) والفترة بتنتهي إمبارح.",
+    snapshot: "السنابشوت متجمّع", loading: "سجل الـ٣٠ يوم لسه ما اتنشرش. بيتجمع مرة في اليوم بره دورة الطلب.",
   },
 };
 
