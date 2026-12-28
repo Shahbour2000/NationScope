@@ -21,7 +21,7 @@ export function BuildMixView({ counts, m, nl, pending, lowerBound, link }: { cou
     <div className={s.wrap}>
       <ul className={s.mix} data-state={pending ? "pending" : known ? "ready" : "unavailable"} aria-busy={pending || undefined}>
         {KINDS.map((k: BuildKind) => {
-          const inner = <><b>{known && counts ? nf.format(counts[k]) : "\u2014"}</b><span><BuildMark kind={k} size={12} />{m[k]}</span></>;
+          const inner = <><b>{known && counts ? nf.format(counts[k]) : "\u2014"}</b><BuildMark kind={k} size={12} label={m[k]} /></>;
           return <li key={k} data-k={k}>{link && known ? <Link href={mixHref(link.entity, link.id, k)} className={s.hit} title={m.openList.replace("{kind}", m[k])}>{inner}</Link> : inner}</li>;
         })}
       </ul>

@@ -99,7 +99,7 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
               <>
                 <div className="table-scroll">
                   <table className="dtable battles">
-                    <thead><tr><th>{m.spy.match}</th><th className="num">{m.warsPage.declared}</th><th className="num">{m.warsPage.battles}</th></tr></thead>
+                    <thead><tr><th>{m.spy.match}</th><th className="num">{m.warsPage.declared}</th><th className="num">{m.warsPage.battles} ({m.warsPage.active} / {m.warsPage.finished})</th></tr></thead>
                     <tbody>
                       {agg.activeWars.slice(0, 10).map((w) => (
                         <tr key={w.id}>
