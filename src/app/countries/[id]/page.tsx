@@ -8,8 +8,6 @@ import { ProfileHeader } from "@/components/ProfileHeader";
 import { Provenance } from "@/components/Provenance";
 import { Tabs } from "@/components/Tabs";
 import { ApiError, isApiError } from "@/lib/api/errors";
-import { Suspense } from "react";
-import { BuildMixSkeleton, OrgBuildMix } from "@/features/builds/BuildMix";
 import { summarizeBuilds } from "@/features/builds/classify";
 import { getMixMembers } from "@/features/builds/members";
 import { leadershipHolders } from "@/features/government/roles";
@@ -212,7 +210,6 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
                     ) : (
                       <span className="bc-progress"><span className="bc-nocap">{m.battlePage.points}</span></span>
                     )}
-                    {b.round?.nextTickAt ? <span className="bc-tick">{m.battlePage.nextTick} <Dt iso={b.round.nextTickAt} d={d} /></span> : null}
                   </div>
                 </Link>
               );
@@ -289,7 +286,6 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         </section>
       </div>
 
-      <div style={{ margin: "0.75rem 0" }}><Suspense fallback={<BuildMixSkeleton m={m.builds} nl={d.nl} />}><OrgBuildMix countryIds={[p.id]} m={m.builds} nl={d.nl} link={{ entity: "country", id: p.id }} /></Suspense></div>
 
       <div className="scols" data-2>
         <section className="scard">
