@@ -653,3 +653,6 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 /* Tighter cells keep a nine-column table inside 1280 without a scrollbar. */
 .spy .table th, .spy .table td { padding-inline: 0.6rem; }
+
+/* A header may wrap instead of forcing its column wide: the nine-column jobs table then fits 1280. */
+.spy .table th { white-space: normal; overflow-wrap: anywhere; }
