@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Icon } from "@/components/Icon";
 import { PageBanner } from "@/components/PageBanner";
+import { Tabs } from "@/components/Tabs";
 import { Provenance } from "@/components/Provenance";
 import { StateMessage } from "@/components/StateMessage";
 import { BuildMixSkeleton, BuildMixView } from "@/features/builds/BuildMix";
@@ -43,14 +44,20 @@ async function UnitMembersSection({ unit, load, m, d }: { unit: UnitProfile; loa
       build: l.results.get(x.id)?.kind ?? null,
       agoText: Number.isFinite(ms) ? (ms < 60_000 ? m.unitPage.justNow : m.unitPage.ago.replace("{t}", formatDuration(ms, d.m.time))) : null,
       buffKnown: info !== undefined,
-      buff: stim ? { kind: stim.percent >= 0 ? "buff" : "debuff", text: `${stim.percent > 0 ? "+" : ""}${stim.percent}%${left !== null && left > 0 ? ` · ${formatDuration(left, d.m.time)}` : ""}` } : null,
+      buff: stim ? {
+        kind: stim.percent >= 0 ? "buff" : "debuff",
+        text: left !== null && left > 0 ? formatDuration(left, d.m.time) : "—",
+        label: `${stim.percent >= 0 ? m.unitPage.buffOne : m.unitPage.debuffOne} ${stim.percent > 0 ? "+" : ""}${stim.percent}%`,
+      } : null,
     };
   });
   return rows.length === 0 ? <p className="empty-mini">{m.unitPage.noMembers}</p> : <><UnitMembers rows={rows} d={d} m={m.unitPage} b={m.builds} /><p className="hint">{m.unitPage.buffNote}</p></>;
 }
 
-export default async function UnitProfilePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function UnitProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
+  const sp = await searchParams;
+  const tab = sp.tab === "members" ? "members" : "overview";
   const m = getMessages(await getLocale());
   const u = m.unitPage;
   const s = m.spy;
@@ -70,6 +77,9 @@ export default async function UnitProfilePage({ params }: { params: Promise<{ id
   const buffCount = unit.members.filter((x) => (stimOf(x.id)?.percent ?? 0) > 0).length;
   const debuffCount = unit.members.filter((x) => (stimOf(x.id)?.percent ?? 0) < 0).length;
   const buffKnown = unit.members.filter((x) => census.info.has(x.id)).length;
+  const kinds = unit.members.map((x) => census.results.get(x.id)?.kind ?? null);
+  const warCount = kinds.filter((k) => k === "war").length;
+  const ecoCount = kinds.filter((k) => k === "eco").length;
   const ranked = [...unit.members].filter((x) => x.weeklyDamage !== null).sort((a, b) => (BigInt(b.weeklyDamage!) > BigInt(a.weeklyDamage!) ? 1 : -1));
   const top = ranked.slice(0, 5);
   const topMax = Number(ranked[0]?.weeklyDamage ?? 0);
@@ -97,16 +107,27 @@ export default async function UnitProfilePage({ params }: { params: Promise<{ id
         actions={<PinButton labels={m.pins} target={{ type: "unit", id: unit.id, name: unit.name, image: unit.logoSrc, href: base }} />}
         inds={[
           { label: u.members, value: <>{sum.count}{unit.capacity !== null ? <small style={{ color: "var(--dim-2)", fontWeight: 500 }}> / {unit.capacity}</small> : null}</>, tone: "sec" },
-          { label: u.weekly, value: unit.stats?.weeklyDamage ? compact.format(Number(unit.stats.weeklyDamage)) : "—" },
-          { label: u.unitDamage, value: unit.stats?.totalDamage ? compact.format(Number(unit.stats.totalDamage)) : "—" },
+          { label: m.builds.eco, value: ecoCount },
+          { label: m.builds.war, value: warCount },
           { label: s.online, value: sum.onlineKnown > 0 ? sum.online : "—", tone: sum.online > 0 ? "good" : undefined },
-          { label: u.wins, value: unit.stats?.tournamentWins ?? "—" },
-          { label: u.hq, value: unit.hq.level ?? "—" },
           { label: u.buffs, value: buffKnown === 0 ? "—" : buffCount, tone: buffCount > 0 ? "good" : undefined },
           { label: u.debuffs, value: buffKnown === 0 ? "—" : debuffCount, tone: debuffCount > 0 ? "bad" : undefined },
         ]}
       />
 
+      <Tabs label={u.overview} items={[
+        { href: base, label: u.overview, current: tab === "overview" },
+        { href: `${base}?tab=members`, label: u.members, count: sum.count, current: tab === "members" },
+      ]} />
+
+      {tab === "members" ? (
+      <section className="scard" style={{ marginBlockStart: "0.75rem" }} aria-labelledby="members-h">
+        <h2 className="scard-h" id="members-h"><span><Icon name="users" size={14} />{u.members}</span><small>{sum.count}</small></h2>
+        <Suspense fallback={skeleton("14rem")}><UnitMembersSection unit={unit} load={load} m={m} d={d} /></Suspense>
+      </section>
+
+      ) : (
+      <>
       <div className="scols" data-2>
         <section className="scard">
           <div className="spy-hero">
@@ -189,10 +210,8 @@ export default async function UnitProfilePage({ params }: { params: Promise<{ id
         </section>
       </div>
 
-      <section className="scard" style={{ marginBlockStart: "0.75rem" }} aria-labelledby="members-h">
-        <h2 className="scard-h" id="members-h"><span><Icon name="users" size={14} />{u.members}</span><small>{sum.count}</small></h2>
-        <Suspense fallback={skeleton("14rem")}><UnitMembersSection unit={unit} load={load} m={m} d={d} /></Suspense>
-      </section>
+      </>
+      )}
 
       <div className="scols" data-2 style={{ marginBlockStart: "0.75rem" }}>
         <section className="scard">

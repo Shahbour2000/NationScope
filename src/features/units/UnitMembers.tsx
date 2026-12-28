@@ -7,12 +7,11 @@ import { CountryBadge } from "@/features/entities/entities";
 import type { Display } from "@/features/entities/display";
 import { RemoteImage } from "@/features/entities/RemoteImage";
 import type { Messages } from "@/i18n/messages";
-import { BuildBadge } from "@/features/builds/BuildBadge";
 import type { BuildKind } from "@/features/builds/classify";
 import type { UnitMember } from "@/lib/domain/unit-detail";
 import { barPercent, maxWeekly, sortMembers, type MemberSortKey } from "./profile";
 
-export interface MemberBuff { kind: "buff" | "debuff"; /** Signed percentage and time left, already formatted for display. */ text: string }
+export interface MemberBuff { kind: "buff" | "debuff"; /** Time left, already formatted for display (e.g. "11h 33m"). */ text: string; /** Full wording for the tooltip: buff/debuff and the signed percentage. */ label: string }
 export interface MemberRow extends UnitMember { agoText: string | null; build: BuildKind | null; buff: MemberBuff | null; /** False while the member's profile has not been loaded, so "no buff" is never shown as a fact. */ buffKnown: boolean }
 
 const COLS: { key: MemberSortKey; label: keyof Messages["unitPage"] }[] = [
@@ -59,12 +58,12 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
                       </div>
                     </div>
                   </td>
-                  <td data-label={b.column}><BuildBadge kind={r.build} m={b} /></td>
+                  <td data-label={b.column}>{r.build ? <span className="bemoji" role="img" aria-label={(b as Record<string, string>)[r.build] ?? r.build} title={(b as Record<string, string>)[r.build] ?? r.build}>{r.build === "war" ? "⚔️" : r.build === "eco" ? "💰" : "🔀"}</span> : <span className="muted">—</span>}</td>
                   <td data-label={m.buffCol}>
                     {!r.buffKnown
                       ? <span className="muted" title={m.buffPending}>—</span>
                       : r.buff
-                        ? <span className="buffcell" data-kind={r.buff.kind}>{r.buff.kind === "buff" ? m.buffOne : m.debuffOne}<b dir="ltr">{r.buff.text}</b></span>
+                        ? <span className="pillcell" data-kind={r.buff.kind} title={r.buff.label}><span aria-hidden="true">💊</span><b dir="ltr">{r.buff.text}</b></span>
                         : <span className="muted" title={m.buffNone}>—</span>}
                   </td>
                   <td data-label={m.country}>{r.countryId ? <CountryBadge id={r.countryId} d={d} /> : <span className="muted" title={m.notProvided}>—</span>}</td>
