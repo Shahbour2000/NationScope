@@ -95,7 +95,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
           <span>{c.regions}: <b>{nf.format(controlled.length)}</b></span>
           <span>{c.coreHeld}: <b>{coreHeld}/{coreRegions.length}</b></span>
           {p.enemy ? <span>{c.enemyCountry}: <CountryBadge id={p.enemy.countryId} d={d} /></span> : null}
-          {p.specializedItem ? <span>{humanizeCode(p.specializedItem)}</span> : null}
+          {p.specializedItem ? <span>{s.specialized}: <b>{humanizeCode(p.specializedItem)}</b></span> : null}
         </>}
         actions={<>
           <PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />

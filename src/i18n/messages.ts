@@ -152,7 +152,7 @@ export const en = {
     lifetime: "Lifetime", rank: "Rank", skills: "Skills", companies: "Companies", timeline: "Career timeline",
     offices: "Offices held", damage: "Damage", ethics: "Ethics", council: "Council seats",
     treasury: "Treasury", founded: "Founded", leader: "Leader", ruling: "Ruling", seats: "Seats",
-    noData: "No data", perMember: "per member", last30: "Last {n} days", avgDay: "Average per day",
+    noData: "No data", perMember: "per member", last30: "Last {n} days", avgDay: "Average per day", specialized: "Specialized item",
     overview: "Overview", details: "Details",
   },
   warsPage: {
@@ -660,7 +660,7 @@ export const ar: Messages = {
     lifetime: "الإجمالي", rank: "الرتبة", skills: "المهارات", companies: "الشركات", timeline: "المسار الزمني",
     offices: "المناصب", damage: "الضرر", ethics: "المبادئ", council: "مقاعد المجلس",
     treasury: "الخزانة", founded: "التأسيس", leader: "القائد", ruling: "حاكم", seats: "مقعد",
-    noData: "لا بيانات", perMember: "للعضو", last30: "آخر {n} يوم", avgDay: "المتوسط اليومي",
+    noData: "لا بيانات", perMember: "للعضو", last30: "آخر {n} يوم", avgDay: "المتوسط اليومي", specialized: "سلعة متخصصة",
     overview: "نظرة عامة", details: "التفاصيل",
   },
   warsPage: {
