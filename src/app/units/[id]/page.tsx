@@ -14,11 +14,11 @@ import { PinButton } from "@/features/pins/PinButton";
 import { summarizeMembers } from "@/features/units/profile";
 import { UnitMembers, type MemberRow } from "@/features/units/UnitMembers";
 import { getLocale, getMessages } from "@/i18n";
-import { getRanking } from "@/lib/data/world";
 import type { Messages } from "@/i18n/messages";
 import { loadBuilds, type BuildLoad } from "@/lib/data/players";
 import { getUnitDetail } from "@/lib/data/units";
 import { DamageBlock } from "@/features/damage/DamageBlock";
+import { damageSeries } from "@/features/damage/series";
 import type { UnitProfile } from "@/lib/domain/unit-detail";
 import { formatDuration, humanizeCode } from "@/lib/format";
 
@@ -104,12 +104,8 @@ export default async function UnitProfilePage({ params, searchParams }: { params
   const weeklyDamage = unit.stats?.weeklyDamage ?? null;
   const totalDamage = unit.stats?.totalDamage ?? null;
   const tournamentWins = unit.stats?.tournamentWins ?? null;
-  // Damage today: both numbers come from the game's own unit damage board, so neither is derived.
-  const damageBoard = await getRanking("muDamage", { period: "daily", limit: 100 }).catch(() => null);
-  const damageRows = damageBoard?.rows ?? [];
-  const damageRow = damageRows.find((r) => r.subjectId === unit.id) ?? null;
-  const damageBest = damageRows[0] ?? null;
-  const showDamage = !!damageRow && !!damageBest && Number(damageBest.value) > 0;
+  // Damage: every figure and every bar comes from the game's own unit damage board, read per period and per archived day.
+  const damage = await damageSeries("muDamage", unit.id, d.nl);
   const pctOf = (v: number, max: number) => (max > 0 ? Math.min(100, Math.max(2, (v / max) * 100)) : 0);
 
   return (
@@ -164,14 +160,16 @@ export default async function UnitProfilePage({ params, searchParams }: { params
               <section className="scard" aria-label={m.damageBlock.heading}>
                 <h2 className="scard-h"><span><Icon name="war" size={14} />{m.damageBlock.heading}</span></h2>
                 <p className="sec-note">{m.damageBlock.noteUnit}</p>
-                {showDamage ? (
+                {damage ? (
                   <DamageBlock
                     embedded
-                    value={Number(damageRow!.value)}
-                    best={Number(damageBest!.value)}
-                    bestName={damageBest!.subjectId === unit.id ? null : damageBest!.name}
+                    today={damage.today}
+                    week={damage.week}
+                    month={damage.month}
+                    all={totalDamage}
+                    days={damage.days}
                     format={(v) => compact.format(v)}
-                    labels={{ heading: m.damageBlock.heading, note: m.damageBlock.noteUnit, figure: m.damageBlock.figure, ofBest: m.damageBlock.ofBest, bestToday: m.damageBlock.bestToday, behind: m.damageBlock.behind, top: m.damageBlock.top }}
+                    labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.noteUnit }}
                   />
                 ) : <p className="empty-mini">{u.notProvided}</p>}
                 <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>

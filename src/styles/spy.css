@@ -1086,51 +1086,17 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .actioncard .ac-body span { font-size: 12px; color: var(--dim-2); }
 .actioncard > .icon { color: var(--dim-2); flex: none; }
 
-/* Damage block: the flame sits left of the figure, the share sits right, and one thin gradient pill
-   carries the share. No card wrapper, no border: air and a single hairline only. */
-.dmgblk .dmgblk-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block-start: 0.15rem; }
-.dmgblk .dmgblk-left { display: grid; gap: 0.25rem; }
+/* Damage block: the flame sits left of the figure, the week and the month sit beside it as rows,
+   and the week itself is a histogram. No card wrapper, no border: air and a single hairline only. */
+.dmgblk .dmgblk-top { display: flex; flex-direction: column; gap: 0.25rem; }
 .dmgblk .dmgblk-fig { display: inline-flex; align-items: center; gap: 0.6rem; }
 .dmgblk .dmgblk-flame { display: inline-flex; color: var(--build-war); filter: drop-shadow(1px 1px 0 #000); }
 .dmgblk .dmgblk-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 48px; line-height: 48px; letter-spacing: -1.2px; font-weight: 700; color: #ff637e; }
 .dmgblk .dmgblk-cap { font-size: 11.5px; letter-spacing: 0.275px; color: var(--dim-2); }
-.dmgblk .dmgblk-right { display: grid; justify-items: end; gap: 0.1rem; }
-.dmgblk .dmgblk-pct { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; line-height: 32px; font-weight: 700; color: #ff637e; }
-.dmgblk .dmgblk-of { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--dim-2); }
-.dmgblk .dmgblk-pill { block-size: 10px; margin-block-start: 1rem; border-radius: 9999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.dmgblk .dmgblk-pill > i { display: block; block-size: 100%; border-radius: 9999px; background: linear-gradient(to right, #ff2056 0%, #ffa1ad 100%); transition: inline-size 700ms ease-out; }
-.dmgblk .dmgblk-notes { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-block-start: 0.4rem; font-size: 11.5px; color: var(--dim-2); }
-.dmgblk .dmgblk-mid { text-align: center; }
-.dmgblk .dmgblk-best { text-align: end; }
-.dmgblk .dmgblk-best > b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink-2); }
-
-/* Banded bar strip: real counts in even columns, the bar rising from the baseline with a dim gradient fill. */
-.bandbars { display: flex; align-items: flex-end; gap: 6px; block-size: 92px; margin-block-start: 0.5rem; }
-.bandbars > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; block-size: 100%; min-inline-size: 0; }
-.bandbars > div > i { max-block-size: 64px; }
-.bandbars > div > b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
-.bandbars > div > i { display: block; inline-size: 100%; border-radius: 3px 3px 0 0; background: linear-gradient(to top, rgba(255, 90, 110, 0.5) 0%, rgba(255, 90, 110, 0.1) 100%); }
-.bandbars-x { display: flex; gap: 6px; margin-block-start: 0.3rem; }
-.bandbars-x > span { flex: 1; min-inline-size: 0; text-align: center; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 10.5px; color: var(--dim-2); }
-
-/* A table that fits keeps its columns; a narrow screen steps the last column under the figure it belongs to
-   instead of letting the header run off the edge. */
-.dtable .tbl-under { display: none; }
-@media (max-width: 40rem) {
-  .dtable .tbl-lifetime { display: none; }
-  .dtable .tbl-under { display: block; margin-block-start: 0.1rem; font-size: 11.5px; font-weight: 400; color: var(--dim-2); letter-spacing: 0; text-transform: none; }
-}
-
-/* Whatever follows a chart starts below its axis labels, never on the same line. */
-.chart + .hint, .chart + .sec-note { margin-block-start: 0.55rem; }
-
-/* A stat whose glyph is a direct child, like the online dot, takes the figure's tone too. */
-.spy .phead-stat[data-tone="good"] > .icon { color: var(--good); }
-/* A pinned Watch button is amber all the way through, glyph included. */
-.spy .phead-tools .pinbtn[data-pinned="true"] .icon { color: #f5c542; }
-/* The tab strip scrolls without a scrollbar or arrow buttons: light, smooth, nothing heavy taking space. */
-.spy .tabs { scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
-.spy .tabs::-webkit-scrollbar { display: none; block-size: 0; }
+.dmgblk .dmgblk-sub { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin: 0.7rem 0 0; }
+.dmgblk .dmgblk-sub > div { display: grid; gap: 0.1rem; }
+.dmgblk .dmgblk-sub dt { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--dim-2); }
+.dmgblk .dmgblk-sub dd { margin: 0; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 600; color: var(--ink-2); }
 
 /* A daily histogram: bars from the baseline, a hairline under them, the last bar in the full accent. */
 .barhist { margin: 0.6rem 0 0; display: grid; gap: 0.35rem; }

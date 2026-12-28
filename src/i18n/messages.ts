@@ -168,10 +168,11 @@ export const en = {
     unitBands: "Members grouped by the damage they dealt this week, lowest band to highest. The label under each bar is the band's lower edge.",
   },
   damageBlock: {
-    heading: "Damage today", figure: "damage today", ofBest: "of best today", bestToday: "best today", behind: "{gap} behind {name}", top: "the most dealt today",
-    noteCountry: "Damage this country's citizens dealt today, against the most any country has dealt today. The board resets at midnight UTC.",
-    notePlayer: "Damage this player dealt today, against the most any player has dealt today. The board resets at midnight UTC.",
-    noteUnit: "Damage this unit's members dealt today while in the unit, against the most any unit has dealt today. The board resets at midnight UTC.",
+    heading: "Damage", figure: "damage today", week: "this week", month: "this month", all: "all time",
+    weekNote: "One bar per day of this week, Monday to Sunday in UTC; days still to come stay empty.",
+    noteCountry: "Damage this country's citizens dealt, today against this week and this month, with all time beside it.",
+    noteUnit: "Damage this unit's members dealt while in the unit, today against this week and this month, with all time beside it.",
+    notePlayer: "Damage this player dealt, today against this week and this month, with all time beside it.",
   },
   spy: {
     country: "Country", unit: "Military unit", player: "Player", party: "Political party",
@@ -732,10 +733,11 @@ export const ar: Messages = {
     unitBands: "الأعضاء مجمعون حسب الضرر الذي أحدثوه هذا الأسبوع، من أدنى فئة إلى أعلاها. التسمية تحت كل عمود هي الحد الأدنى للفئة.",
   },
   damageBlock: {
-    heading: "الضرر اليوم", figure: "ضرر اليوم", ofBest: "من الأعلى اليوم", bestToday: "الأعلى اليوم", behind: "{gap} خلف {name}", top: "الأعلى اليوم",
-    noteCountry: "الضرر الذي أحدثه مواطنو هذه الدولة اليوم، مقابل أعلى ضرر أحدثته أي دولة اليوم. تُصفَّر اللوحة عند منتصف الليل بتوقيت UTC.",
-    notePlayer: "الضرر الذي أحدثه هذا اللاعب اليوم، مقابل أعلى ضرر أحدثه أي لاعب اليوم. تُصفَّر اللوحة عند منتصف الليل بتوقيت UTC.",
-    noteUnit: "الضرر الذي أحدثه أعضاء هذه الوحدة اليوم وهم فيها، مقابل أعلى ضرر أحدثته أي وحدة اليوم. تُصفَّر اللوحة عند منتصف الليل بتوقيت UTC.",
+    heading: "الضرر", figure: "ضرر اليوم", week: "هذا الأسبوع", month: "هذا الشهر", all: "إجمالي المسيرة",
+    weekNote: "عمود لكل يوم من هذا الأسبوع، من الاثنين إلى الأحد بتوقيت UTC؛ والأيام القادمة تبقى فارغة.",
+    noteCountry: "الضرر الذي أحدثه مواطنو هذه الدولة: اليوم مقابل هذا الأسبوع وهذا الشهر، وإجمالي المسيرة إلى جانبه.",
+    noteUnit: "الضرر الذي أحدثه أعضاء هذه الوحدة وهم فيها: اليوم مقابل هذا الأسبوع وهذا الشهر، وإجمالي المسيرة إلى جانبه.",
+    notePlayer: "الضرر الذي أحدثه هذا اللاعب: اليوم مقابل هذا الأسبوع وهذا الشهر، وإجمالي المسيرة إلى جانبه.",
   },
   spy: {
     country: "دولة", unit: "وحدة عسكرية", player: "لاعب", party: "حزب",
