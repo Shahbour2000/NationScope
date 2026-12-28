@@ -774,7 +774,8 @@ a.pod:hover { text-decoration: none; border-color: rgba(25,200,255,.45); }
 }
 
 /* The build mark: same icon, same colour, everywhere a build is named or counted. */
-.buildmark { display: inline-flex; align-items: center; gap: 0.35rem; }
+.buildmark { display: inline-flex; align-items: center; gap: 0.35rem; vertical-align: middle; }
+.buildmark .icon { position: static; inset: auto; flex: none; }
 .buildmark[data-kind="war"] { color: var(--build-war); }
 .buildmark[data-kind="eco"] { color: var(--build-eco); }
 .buildmark[data-kind="hybrid"] { color: var(--build-hybrid); }
