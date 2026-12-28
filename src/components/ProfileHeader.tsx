@@ -87,26 +87,27 @@ export function ProfileHeader({
           {badges ? <div className="phead-badges">{badges}</div> : null}
           {owner ? <div className="phead-owner">{owner}</div> : null}
           {description ? <p className="phead-desc" dir="auto">{description}</p> : null}
-          {shown.length > 0 ? (
-            <>
-              {infoLabel ? <span className="phead-kicker phead-infolabel">{infoLabel}</span> : null}
-              <div className="phead-stats" aria-label={statsLabel}>
-                {shown.map((x) => {
-                  const body = (
-                    <>
-                      <b>{x.value}</b>
-                      <span>{x.icon ? <Icon name={x.icon} size={12} /> : null}{x.label}</span>
-                      {x.hint ? <small>{x.hint}</small> : null}
-                    </>
-                  );
-                  return x.href
-                    ? <Link className="phead-stat" key={x.label} data-tone={x.tone} href={x.href}>{body}</Link>
-                    : <span className="phead-stat" key={x.label} data-tone={x.tone}>{body}</span>;
-                })}
-              </div>
-            </>
-          ) : null}
         </div>
+
+        {shown.length > 0 ? (
+          <div className="phead-info">
+            {infoLabel ? <span className="phead-kicker">{infoLabel}</span> : null}
+            <div className="phead-stats" aria-label={statsLabel}>
+              {shown.map((x) => {
+                const body = (
+                  <>
+                    <b>{x.value}</b>
+                    <span>{x.icon ? <Icon name={x.icon} size={12} /> : null}{x.label}</span>
+                    {x.hint ? <small>{x.hint}</small> : null}
+                  </>
+                );
+                return x.href
+                  ? <Link className="phead-stat" key={x.label} data-tone={x.tone} href={x.href}>{body}</Link>
+                  : <span className="phead-stat" key={x.label} data-tone={x.tone}>{body}</span>;
+              })}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {tabs ? <div className="phead-tabs">{tabs}</div> : null}
