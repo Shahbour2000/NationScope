@@ -28,6 +28,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The collector keeps every response it has already read. Restoring the cache
+      # means a daily run only fetches what changed, instead of the whole world again.
+      - uses: actions/cache@v4
+        with:
+          path: .snapshot-cache
+          key: snapshot-${{ github.run_id }}
+          restore-keys: |
+            snapshot-
       - name: Collect (resumes where the last pass stopped)
         run: |
           for part in countries records market companies citizens; do
