@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Icon } from "@/components/Icon";
 import { Provenance } from "@/components/Provenance";
+import { ProfileHeader } from "@/components/ProfileHeader";
 import { Tabs } from "@/components/Tabs";
 import { BuildMixSkeleton, OrgBuildMix } from "@/features/builds/BuildMix";
 import { allianceAggregate } from "@/features/economy/analytics";
@@ -36,8 +37,28 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
   const totalDev = members.reduce((n, c) => n + (c.development ?? 0), 0);
   return (
     <>
-      <div className="page-head"><h1><Icon name="shield" size={26} /><span dir="auto">{alliance.name}</span></h1><StatusBadge value={alliance.status} d={d} /><PinButton labels={m.pins} target={{ type: "alliance", id: alliance.id, name: alliance.name, image: null, href: base }} /></div>
-      <Tabs items={tabs} label={alliance.name} />
+      <ProfileHeader
+        d={d}
+        crumbs={[{ href: "/alliances", label: a.title }, { href: base, label: alliance.name }]}
+        kicker={a.title}
+        meta={alliance.status ? <StatusBadge value={alliance.status} d={d} /> : null}
+        image={<span className="img-fallback" aria-hidden="true"><Icon name="shield" size={24} /></span>}
+        title={alliance.name}
+        owner={alliance.leaderCountryId ? <><Flag id={alliance.leaderCountryId} d={d} />{a.leader}: {safe(alliance.leaderCountryId) ? <Link href={`/countries/${encodeURIComponent(alliance.leaderCountryId)}`}>{countryName(alliance.leaderCountryId, d.dir)}</Link> : countryName(alliance.leaderCountryId, d.dir)}</> : undefined}
+        actions={<PinButton labels={m.pins} target={{ type: "alliance", id: alliance.id, name: alliance.name, image: null, href: base }} />}
+        infoLabel={m.pagesUi.head.information}
+        stats={[
+          { label: a.development, value: alliance.development == null ? null : nf.format(alliance.development), tone: "sec" },
+          { label: a.share, value: alliance.sharePercent == null ? null : `${nf.format(alliance.sharePercent)}%` },
+          { label: a.damageBonus, value: alliance.damageBonusPercent == null ? null : `+${nf.format(alliance.damageBonusPercent)}%` },
+          { label: a.memberCountries, value: nf.format(members.length) },
+          { label: m.countriesPage.citizens, value: nf.format(agg.citizens) },
+          { label: a.regions, value: nf.format(agg.regions) },
+          { label: a.activeWars, value: nf.format(agg.activeWars.length), tone: agg.activeWars.length > 0 ? "bad" : undefined },
+        ]}
+        tabs={<Tabs items={tabs} label={alliance.name} />}
+      />
+
       <section className={s.hero} style={{ ["--c" as string]: schemeColor(alliance.scheme) }}>
         <Suspense fallback={<BuildMixSkeleton m={m.builds} nl={d.nl} />}><OrgBuildMix countryIds={agg.members.map((c) => c.id)} m={m.builds} nl={d.nl} link={{ entity: "alliance", id }} /></Suspense>
         {alliance.leaderCountryId && <div className={s.lead} style={{ marginBlockStart: 0 }}>{a.leader}<Flag id={alliance.leaderCountryId} d={d} />{countryName(alliance.leaderCountryId, d.dir)}</div>}
@@ -50,35 +71,52 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
       </section>
       <div className={s.layout} style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
         <div>
-          <section className={s.sec}>
-            <h2>{a.memberCountries} <small>{nf.format(members.length)}</small></h2>
-            <ul className={s.list}>
-              {members.map((c) => (
-                <li key={c.id} className={s.member}>
-                  <span className={s.who}>
-                    <Flag id={c.id} d={d} />
-                    {safe(c.id) ? <Link href={`/countries/${encodeURIComponent(c.id)}`} dir="auto">{countryName(c.id, d.dir)}</Link> : countryName(c.id, d.dir)}
-                    {c.id === alliance.leaderCountryId && <span className={s.tag}>{a.leader}</span>}
-                  </span>
-                  <span className={s.dev}>
-                    <span>{c.development == null ? "—" : nf.format(c.development)}</span>
-                    <span className={s.track}><i style={{ inlineSize: `${totalDev > 0 ? ((c.development ?? 0) / totalDev) * 100 : 0}%` }} /></span>
-                  </span>
-                  <span className={s.ppl}>{c.citizens == null ? "—" : `${nf.format(c.activeCitizens ?? 0)} / ${nf.format(c.citizens)}`}</span>
-                </li>
-              ))}
-            </ul>
-            {agg.unresolved.length > 0 && <p style={{ color: "#7b87a3", fontSize: "0.82rem" }}>{a.unresolved}: {agg.unresolved.length}</p>}
+          <section className="scard">
+            <h2 className="scard-h"><span><Icon name="flag" size={14} />{a.memberCountries}</span><small>{nf.format(members.length)}</small></h2>
+            <div className="table-scroll">
+              <table className="dtable">
+                <thead><tr><th>{m.spy.rank}</th><th>{a.memberCountries}</th><th className="num">{a.development}</th><th>{a.share}</th><th className="num">{m.countriesPage.citizens}</th></tr></thead>
+                <tbody>
+                  {members.map((c, i) => (
+                    <tr key={c.id}>
+                      <td className="rank" data-rank={i + 1}>{i + 1}</td>
+                      <td>
+                        <span className="who">
+                          <Flag id={c.id} d={d} />
+                          {safe(c.id) ? <Link href={`/countries/${encodeURIComponent(c.id)}`} dir="auto">{countryName(c.id, d.dir)}</Link> : countryName(c.id, d.dir)}
+                          {c.id === alliance.leaderCountryId ? <span className="spill" data-tone="sec">{a.leader}</span> : null}
+                        </span>
+                      </td>
+                      <td className="num"><b>{c.development == null ? "—" : nf.format(c.development)}</b></td>
+                      <td><span className="sbar" aria-hidden="true"><i style={{ inlineSize: `${totalDev > 0 ? ((c.development ?? 0) / totalDev) * 100 : 0}%` }} /></span></td>
+                      <td className="num">{c.citizens == null ? "—" : `${nf.format(c.activeCitizens ?? 0)} / ${nf.format(c.citizens)}`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {agg.unresolved.length > 0 && <p className="hint">{a.unresolved}: {agg.unresolved.length}</p>}
           </section>
-          <section className={s.sec} style={{ marginBlockStart: "1.6rem" }}>
-            <h2>{a.activeWars} <small>{nf.format(agg.activeWars.length)}</small></h2>
-            {agg.activeWars.length === 0 ? <p className={s.empty}>{a.noWars}</p> : (
-              <div className={s.list}>
-                {agg.activeWars.map((w) => (
-                  <Link key={w.id} className={s.war} href={`/wars/${encodeURIComponent(w.id)}`}>
-                    <span><Flag id={w.countryA} d={d} />{countryName(w.countryA, d.dir)}</span><span className={s.vs}>VS</span><span><Flag id={w.countryB} d={d} />{countryName(w.countryB, d.dir)}</span>
-                  </Link>
-                ))}
+          <section className="scard" style={{ marginBlockStart: "1rem" }}>
+            <h2 className="scard-h"><span><Icon name="battle" size={14} />{a.activeWars}</span><small>{nf.format(agg.activeWars.length)}</small></h2>
+            {agg.activeWars.length === 0 ? <p className="empty-mini">{a.noWars}</p> : (
+              <div className="table-scroll">
+                <table className="dtable">
+                  <thead><tr><th>{m.spy.match}</th></tr></thead>
+                  <tbody>
+                    {agg.activeWars.map((w) => (
+                      <tr key={w.id}>
+                        <td>
+                          <Link href={`/wars/${encodeURIComponent(w.id)}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+                            <Flag id={w.countryA} d={d} />{countryName(w.countryA, d.dir)}
+                            <span style={{ color: "var(--dim-2)", fontSize: 11 }}>{m.warsPage.versus}</span>
+                            <Flag id={w.countryB} d={d} />{countryName(w.countryB, d.dir)}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>
