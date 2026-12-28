@@ -115,12 +115,12 @@ export function parsePlayer(raw: unknown, origin: string): PlayerProfile | null 
     if (p.success) badges.push({ code: p.data.code, label: p.data.label?.trim() || p.data.code, count: p.data.count ?? 1, firstAt: p.data.firstAt ?? null, lastAt: p.data.lastAt ?? null });
   }
   badges.sort((a, b) => b.count - a.count);
-  const activity: PlayerActivity[] = [];
+  const feed: PlayerActivity[] = [];
   for (const a of v.history ?? []) {
     const p = activityEntry.safeParse(a);
-    if (p.success && p.data.summary?.trim()) activity.push({ id: p.data.id, kind: p.data.kind ?? null, summary: p.data.summary.trim(), at: p.data.createdAt ?? null });
+    if (p.success && p.data.summary?.trim()) feed.push({ id: p.data.id, kind: p.data.kind ?? null, summary: p.data.summary.trim(), at: p.data.createdAt ?? null });
   }
-  activity.sort((a, b) => Date.parse(b.at ?? "") - Date.parse(a.at ?? ""));
+  feed.sort((a, b) => Date.parse(b.at ?? "") - Date.parse(a.at ?? ""));
   const activity = (p: z.infer<typeof economyPeriod> | null | undefined): PlayerEconomyPeriod | null => p ? ({
     from: p.from ?? null, to: p.to ?? null, shiftsWorked: p.shiftsWorked ?? null, employeeShifts: p.employeeShifts ?? null,
     unitsProduced: p.unitsProduced ?? null, wagesEarned: p.wagesEarned ?? null,
@@ -139,7 +139,7 @@ export function parsePlayer(raw: unknown, origin: string): PlayerProfile | null 
       ? { xp: v.xp, levelStart: v.xpLevelStart ?? 0, next: v.xpNextLevel } : null,
     homeRegionId: idOk(v.homeRegionId) ? v.homeRegionId : null, regionId: idOk(v.regionId) ? v.regionId : null,
     stimulant: v.stimulant && Number.isFinite(v.stimulant.percent) ? { percent: v.stimulant.percent, endsAt: v.stimulant.endsAt ?? null } : null,
-    badges, activity, offices: (v.roles?.offices ?? []).filter((o) => typeof o === "string" && o.length > 0),
+    badges, activity: feed, offices: (v.roles?.offices ?? []).filter((o) => typeof o === "string" && o.length > 0),
     rankAttackBonusPercent: v.rank?.attackBonusPercent ?? null, rankMinDamage: v.rank?.minDamage ?? null,
     prestige: v.prestige ?? null,
     economy: v.economy ? { lifetime: activity(v.economy.lifetime), recent: activity(v.economy.recent), companies: v.economy.companies ?? null } : null,
