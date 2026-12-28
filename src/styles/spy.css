@@ -622,3 +622,13 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .spy .metric dt { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim-2); }
 .spy .metric dd { font-size: clamp(1.1rem, 2.2vw, 1.4rem); font-weight: 900; letter-spacing: -0.02em; color: #fff; }
 .spy .metric-icon { background: var(--sec-12); color: var(--sec); border-radius: 6px; }
+
+/* battle rows, member chips, leadership blocks and info boxes: hairlines, no rings */
+.spy .bl-row,
+.spy .complist li,
+.spy .roundlist li,
+.spy .mlist li { border: 0; border-block-start: 1px solid var(--edge); border-radius: 0; background: transparent; padding: 0.6rem 0 0.4rem; }
+.spy .bl-row:hover, .spy .bl-row:focus-visible { border-block-start-color: var(--sec-30); background: transparent; }
+.spy .leader, .spy .seat-card { border: 0; border-block-start: 1px solid var(--edge); border-radius: 0; background: transparent; }
+.spy .info { border: 0; border-block-start: 1px solid var(--edge); border-radius: 0; background: transparent; padding-block-start: 0.6rem; }
+.spy .battle-live { gap: 0.9rem 1.4rem; }
