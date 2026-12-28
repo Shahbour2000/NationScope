@@ -12,6 +12,7 @@ import { getLocale, getMessages } from "@/i18n";
 import { getBattlesBetween, getWar } from "@/lib/data/world";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import s from "./WarDetail.module.css";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 const fill = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
@@ -42,6 +43,16 @@ export default async function WarPage({ params }: { params: Promise<{ id: string
   };
   return (
     <>
+      <PageBanner
+        badge={<BannerIcon name="war" />}
+        label={live ? t.tabActive : t.tabEnded}
+        title={<>{countryName(w.countryA, d.dir)} <span className="spy-vs">vs</span> {countryName(w.countryB, d.dir)}</>}
+        inds={[
+          { label: t.active, value: w.activeBattles ?? 0, tone: "sec" as const },
+          { label: t.finished, value: w.finishedBattles ?? 0 },
+          ...(dur !== null ? [{ label: t.factDuration, value: formatDuration(dur, d.m.time) }] : []),
+        ]}
+      />
       <section className={`${s.hero} ${live ? "" : s.ended}`}>
         <span className={s.status} data-state={live ? "live" : "ended"}>{live ? t.tabActive : t.tabEnded}</span>
         <div className={s.versus}><Side cid={w.countryA} /><span className={s.vs} aria-label={t.versus}>VS</span><Side cid={w.countryB} /></div>

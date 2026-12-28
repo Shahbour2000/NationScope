@@ -579,3 +579,36 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
   .spy .phead { padding: 0.85rem 0.9rem 0.8rem; }
   .spy .phead-img { inline-size: 3rem; block-size: 3rem; border-radius: 8px; }
 }
+
+/* ---------- PageHero (economy, market, companies, equipment, rankings) ---------- */
+.spy .pagehero {
+  margin: 0 0 0.9rem;
+  padding: 0.95rem 1.05rem 0.9rem;
+  border: 0;
+  border-block-end: 1px solid var(--edge);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.018);
+  position: relative;
+  overflow: hidden;
+}
+.spy .pagehero::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--sec-45), transparent);
+  opacity: 0.7;
+}
+.spy .pagehero h1 { font-size: clamp(1.35rem, 3.4vw, 1.85rem); font-weight: 700; letter-spacing: -0.01em; color: #fff; margin: 0.1rem 0 0.25rem; }
+.spy .pagehero h1 .icon { color: var(--sec); }
+.spy .ph-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim-2); display: inline-flex; align-items: center; gap: 0.4rem; }
+.spy .ph-kicker::before { content: ""; inline-size: 6px; block-size: 6px; border-radius: 2px; background: var(--sec); box-shadow: 0 0 8px var(--sec-45); }
+.spy .ph-sub { color: var(--dim); font-size: 13.5px; line-height: 1.6; }
+.spy .pagehero .kpis { margin-block-start: 0.9rem; padding-block-start: 0.8rem; border-block-start: 1px solid var(--edge); }
+@media (max-width: 40rem) {
+  .spy .pagehero { padding: 0.85rem 0.9rem 0.85rem; }
+}
+
+/* "vs" between two countries in a war banner title */
+.spy-vs { font-size: 0.62em; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim-2); margin-inline: 0.1rem; }

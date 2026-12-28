@@ -12,6 +12,7 @@ import { getEditionBattles, getTournamentDetail } from "@/lib/data/tournaments";
 import { getUnitDetail } from "@/lib/data/units";
 import { getTournaments } from "@/lib/data/world";
 import s from "../tournaments.module.css";
+import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
 export const dynamic = "force-dynamic";
 const safe = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
@@ -53,11 +54,17 @@ export default async function TournamentDetailPage({ params }: { params: Promise
   return (
     <>
       <nav className={s.back}><Link href="/tournaments">← {t.back}</Link></nav>
+      <PageBanner
+        badge={<BannerIcon name="trophy" />}
+        label={kindLabel}
+        title={<span dir="auto">{ed.name ?? ed.periodKey ?? ed.id}</span>}
+        inds={[
+          { label: t.starts, value: stateLabel, tone: "sec" as const },
+          { label: t.entrants, value: nf.format(ed.entrants.length) },
+          ...(ed.totalRounds != null ? [{ label: t.rounds, value: nf.format(ed.totalRounds) }] : []),
+        ]}
+      />
       <section className={s.hero}>
-        <div className={s.row}>
-          <div><span className={s.kind}>{kindLabel}</span><h2 dir="auto">{ed.name ?? ed.periodKey ?? ed.id}</h2></div>
-          <span className={s.status} data-s={state}>{stateLabel}</span>
-        </div>
         <dl className={s.facts}>
           {ed.startsAt && <div><dt>{t.starts}</dt><dd><Dt iso={ed.startsAt} d={d} /></dd></div>}
           {ed.finishedAt && <div><dt>{t.finished}</dt><dd><Dt iso={ed.finishedAt} d={d} /></dd></div>}
