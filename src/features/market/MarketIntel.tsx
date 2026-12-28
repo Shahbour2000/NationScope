@@ -48,11 +48,11 @@ export function PriceTrend({ rows, d, t }: { rows: ItemIntel[]; d: Display; t: T
           {shown.map((r) => (
             <tr key={r.itemCode}>
               <td><ItemChip code={r.itemCode} d={d} href={`/market/${encodeURIComponent(r.itemCode)}/history`} /></td>
-              <td className="num">{gold(d.nl, r.points.length > 0 ? r.points[r.points.length - 1]!.price : null)}</td>
-              <td className="num">{gold(d.nl, r.d7.avg)}</td>
-              <td className="num">{gold(d.nl, r.d30.avg)}</td>
-              <td className="num"><span className={r.d30.changePct === null ? "" : r.d30.changePct >= 0 ? "up" : "down"}>{pct(d.nl, r.d30.changePct)}</span></td>
-              <td className="num rng">{gold(d.nl, r.d30.low)} – {gold(d.nl, r.d30.high)}</td>
+              <td className="num" data-label={t.last}>{gold(d.nl, r.points.length > 0 ? r.points[r.points.length - 1]!.price : null)}</td>
+              <td className="num" data-label={t.avg7}>{gold(d.nl, r.d7.avg)}</td>
+              <td className="num" data-label={t.avg30}>{gold(d.nl, r.d30.avg)}</td>
+              <td className="num" data-label={t.change30}><span className={r.d30.changePct === null ? "" : r.d30.changePct >= 0 ? "up" : "down"}>{pct(d.nl, r.d30.changePct)}</span></td>
+              <td className="num rng" data-label={t.range30}>{gold(d.nl, r.d30.low)} – {gold(d.nl, r.d30.high)}</td>
             </tr>
           ))}
         </tbody>
@@ -80,7 +80,7 @@ export function Opportunities({ rows, d, t }: { rows: Opportunity[]; d: Display;
           {rows.map((o) => (
             <tr key={o.itemCode}>
               <td><ItemChip code={o.itemCode} d={d} href={`/market/${encodeURIComponent(o.itemCode)}/history`} /></td>
-              <td>
+              <td data-label={t.bestRegion}>
                 {o.best === null ? <span className="dim">{t.noDeposit}</span> : (
                   <span className="regcell">
                     {o.best.countryId && <Flag id={o.best.countryId} d={d} />}
@@ -89,10 +89,10 @@ export function Opportunities({ rows, d, t }: { rows: Opportunity[]; d: Display;
                   </span>
                 )}
               </td>
-              <td className="num">{o.best === null ? "—" : pct(d.nl, o.best.bonus)}</td>
-              <td className="num">{gold(d.nl, o.price)}</td>
-              <td className="num">{o.kind === "raw" ? <span className="dim">{t.rawGood}</span> : gold(d.nl, o.cost)}</td>
-              <td className="num">{o.marginPct === null ? "—" : <span className={o.marginPct >= 0 ? "up" : "down"}>{pct(d.nl, o.marginPct)}</span>}</td>
+              <td className="num" data-label={t.bonus}>{o.best === null ? "—" : pct(d.nl, o.best.bonus)}</td>
+              <td className="num" data-label={t.last}>{gold(d.nl, o.price)}</td>
+              <td className="num" data-label={t.prodCost}>{o.kind === "raw" ? <span className="dim">{t.rawGood}</span> : gold(d.nl, o.cost)}</td>
+              <td className="num" data-label={t.margin}>{o.marginPct === null ? "—" : <span className={o.marginPct >= 0 ? "up" : "down"}>{pct(d.nl, o.marginPct)}</span>}</td>
             </tr>
           ))}
         </tbody>
