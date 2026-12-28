@@ -758,3 +758,24 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .lb-list li > :nth-child(3), .lb-list li > :nth-child(5) { display: none; }
   .lb-groups a { padding-inline: 0.6rem; font-size: 12.5px; }
 }
+
+/* ---------- desktop type scale ----------
+   Measured on the reference site at 1280 and matched here (see the numbers in the commit message):
+   container 1195px with 30px padding, h1 30px/600/36px, table 14px, cell padding 6px 12px,
+   column headers 10px with 1.6px tracking, icons 16px at 1.75 stroke. */
+.spy { max-inline-size: 1195px; margin-inline: auto; padding-inline: 30px; }
+.spy .spy-title { font-size: 30px; font-weight: 600; line-height: 36px; }
+.spy .table, .spy .dtable, .spy .members-table { font-size: 14px; }
+.spy .table th, .spy .dtable th { font-size: 10px; letter-spacing: 1.6px; padding-block-end: 8px; }
+.spy .table td, .spy .dtable td { padding-block: 6px; padding-inline: 12px; }
+/* Tabs read as a real tab strip: the open one is larger, white and underlined, the rest sit back. */
+.spy .tabs { gap: 0.45rem; }
+.spy .tab { padding: 0.6rem 0.9rem; font-size: 13px; color: var(--dim-2); }
+.spy .tab[aria-current="page"] { color: #fff; font-weight: 700; font-size: 14px; box-shadow: inset 0 -2px 0 var(--sec); }
+.spy .tab-count { font-size: 11px; }
+.spy .tab[aria-current="page"] .tab-count { color: var(--sec); font-weight: 700; }
+@media (max-width: 40rem) {
+  .spy { padding-inline: 16px; }
+  .spy .spy-title { font-size: 22px; line-height: 28px; }
+  .spy .table, .spy .dtable, .spy .members-table { font-size: 12.5px; }
+}

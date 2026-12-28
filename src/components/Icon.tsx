@@ -13,5 +13,5 @@ export type IconName = keyof typeof ICONS;
 /** Thin wrapper over lucide-react so icon names stay a closed, typed set. */
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const Cmp = ICONS[name];
-  return <Cmp className="icon" size={size} strokeWidth={1.8} aria-hidden="true" focusable="false" />;
+  return <Cmp className="icon" size={size} strokeWidth={1.75} aria-hidden="true" focusable="false" />;
 }
