@@ -26,6 +26,14 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
   const nf = new Intl.NumberFormat(d.nl);
   const label = boardLabel(board, typeof res.board.label === "string" ? res.board.label : null, d.locale);
   const grain = typeof res.board.grain === "string" ? res.board.grain : null;
+  /** Board id prefixes carry the subject: player* = players, mu* = units, country* = countries, alliance* = alliances. */
+  const groupOf = (id: string) => (id.startsWith("player") ? "user" : id.startsWith("mu") ? "mu" : id.startsWith("country") ? "country" : id.startsWith("alliance") ? "alliance" : "other");
+  const GROUP_LABEL: Record<string, string> = { user: m.nav.players, mu: m.nav.units, country: m.nav.countries, alliance: m.nav.alliances };
+  const GROUP_ORDER = ["user", "mu", "country", "alliance", "other"];
+  const grouped = GROUP_ORDER
+    .map((key) => ({ key, label: GROUP_LABEL[key] ?? key, boards: boards.filter((b) => groupOf(b.id) === key) }))
+    .filter((g) => g.boards.length > 0);
+  const activeGroup = grouped.find((g) => g.key === groupOf(board)) ?? grouped[0] ?? null;
   const isNum = (v: string) => /^\d+$/.test(v);
   const num = (v: string) => (isNum(v) ? nf.format(BigInt(v)) : v);
   const leader = res.rows[0] && isNum(res.rows[0].value) ? BigInt(res.rows[0].value) : 0n;
@@ -42,9 +50,18 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
         <p className="spy-desc">{label}{grain ? ` · ${grain}` : ""}</p>
       </header>
 
-      <ScrollNav className="lb-tabs" label={r.boards}>
-        {boards.map((b) => <Link key={b.id} href={`/rankings/${encodeURIComponent(b.id)}`} aria-current={b.id === board ? "page" : undefined}>{boardLabel(b.id, b.label, d.locale)}</Link>)}
-      </ScrollNav>
+      {grouped.length > 1 ? (
+        <ScrollNav className="lb-groups" label={r.boards}>
+          {grouped.map((g) => (
+            <Link key={g.key} href={`/rankings/${encodeURIComponent(g.boards[0]!.id)}`} aria-current={g.key === groupOf(board) ? "page" : undefined}>{g.label}</Link>
+          ))}
+        </ScrollNav>
+      ) : null}
+      {activeGroup && activeGroup.boards.length > 1 ? (
+        <ScrollNav className="lb-tabs" label={activeGroup.label}>
+          {activeGroup.boards.map((b) => <Link key={b.id} href={`/rankings/${encodeURIComponent(b.id)}`} aria-current={b.id === board ? "page" : undefined}>{boardLabel(b.id, b.label, d.locale)}</Link>)}
+        </ScrollNav>
+      ) : null}
 
       <nav className="lb-periods" aria-label={r.period}>
         {PERIODS.map((p) => <Link key={p} href={`/rankings/${encodeURIComponent(board)}${p === "all" ? "" : `?period=${p}`}`} aria-current={p === period ? "page" : undefined}>{r.periods[p]}</Link>)}
@@ -59,13 +76,15 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
               const href = hrefOf(x);
               const inner = (
                 <>
-                  <span className="lb-crown" aria-hidden="true">{x.rank === 1 ? "👑" : ""}</span>
-                  <span className="lb-top-id">
-                    <Avatar path={x.avatarUrl} d={d} icon={x.subjectType === "user" ? "user" : "flag"} size={38} />
-                    <span className="lb-top-name" dir="auto">{x.name}</span>
-                    {x.countryId ? <CountryBadge id={x.countryId} d={d} link={false} /> : null}
+                  <span className="lb-top-head">
+                    <span className="lb-crown" aria-hidden="true">{x.rank === 1 ? "👑" : `#${x.rank}`}</span>
+                    <Avatar path={x.avatarUrl} d={d} icon={x.subjectType === "user" ? "user" : "flag"} size={36} />
+                    <span className="lb-top-name" dir="auto" title={x.name}>{x.name}</span>
                   </span>
-                  <b className="lb-top-val">{num(x.value)}</b>
+                  <span className="lb-top-foot">
+                    {x.countryId ? <CountryBadge id={x.countryId} d={d} link={false} /> : <span />}
+                    <b className="lb-top-val">{num(x.value)}</b>
+                  </span>
                 </>
               );
               return href ? <Link key={`${x.subjectType}-${x.subjectId}`} className="lb-topcard" data-rank={x.rank} href={href}>{inner}</Link>
