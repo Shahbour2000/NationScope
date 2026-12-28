@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
 
 export interface Crumb { href: string; label: string }
-export interface BannerInd { label: string; value: ReactNode; tone?: "sec" | "good" | "bad" }
+export interface BannerInd { label: string; value: ReactNode; tone?: "sec" | "good" | "bad"; /** Optional icon shown before the label (Lucide, inherits colour). */ icon?: IconName; /** When set the whole indicator becomes a link (e.g. a filtered list of that group). */ href?: string }
 
 /**
  * Page banner for the "spy" layout: breadcrumb, identity badge, uppercase kicker, title, one-line description,
@@ -41,12 +41,17 @@ export function PageBanner({ crumbs, badge, flag, label, title, desc, actions, i
       </div>
       {inds && inds.length > 0 ? (
         <dl className="spy-inds">
-          {inds.map((x) => (
-            <div className="spy-ind" key={x.label} data-tone={x.tone}>
-              <span>{x.label}</span>
-              <b>{x.value}</b>
-            </div>
-          ))}
+          {inds.map((x) => {
+            const body = (
+              <>
+                <span>{x.icon ? <Icon name={x.icon} size={12} /> : null}{x.label}</span>
+                <b>{x.value}</b>
+              </>
+            );
+            return x.href
+              ? <Link className="spy-ind" key={x.label} data-tone={x.tone} data-link="true" href={x.href}>{body}</Link>
+              : <div className="spy-ind" key={x.label} data-tone={x.tone}>{body}</div>;
+          })}
         </dl>
       ) : null}
       {actions ? <div className="spy-actions">{actions}</div> : null}

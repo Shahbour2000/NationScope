@@ -409,6 +409,13 @@ export async function getPartyDetail(partyId: string) {
   return { ...parsePartyDetail(data), meta };
 }
 
+/** GET /parties/{id}, logo path only: for headers that link a party without loading its page. */
+export async function getPartyLogo(partyId: string) {
+  const { data } = await get(endpoints.party(partyId));
+  const url = data && typeof data === "object" ? (data as Record<string, unknown>).logoUrl : null;
+  return typeof url === "string" ? url : null;
+}
+
 /** Parses a laws response ({ proposals, hasMore }) as returned by both /countries/{id}/laws and /alliances/{id}/laws (verified against both captured samples). */
 export function parseLawResponse(data: unknown) {
   const obj = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;

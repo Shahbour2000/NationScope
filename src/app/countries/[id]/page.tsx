@@ -3,22 +3,26 @@ import { notFound } from "next/navigation";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { DiscordButton } from "@/components/DiscordButton";
 import { Icon } from "@/components/Icon";
-import { PageBanner } from "@/components/PageBanner";
+import { AreaChart } from "@/components/AreaChart";
+import { ProfileHeader } from "@/components/ProfileHeader";
 import { Provenance } from "@/components/Provenance";
 import { Tabs } from "@/components/Tabs";
 import { ApiError, isApiError } from "@/lib/api/errors";
-import { Suspense } from "react";
-import { BuildMixSkeleton, OrgBuildMix } from "@/features/builds/BuildMix";
+import { summarizeBuilds } from "@/features/builds/classify";
+import { getMixMembers } from "@/features/builds/members";
+import { DamageBlock } from "@/features/damage/DamageBlock";
 import { leadershipHolders } from "@/features/government/roles";
 import { PinButton } from "@/features/pins/PinButton";
 import { flagSrc } from "@/lib/flags";
 import { countryTabs } from "@/features/countries/tabs";
 import { warDurationMs } from "@/features/economy/analytics";
-import { CountryBadge, Dt, ItemChip, Money, PlayerChip, RegionLink, Source, StatusBadge } from "@/features/entities/entities";
-import { term } from "@/features/entities/display";
+import { CountryBadge, Dt, Flag, ItemChip, Money, PlayerChip, RegionLink, Source, StatusBadge } from "@/features/entities/entities";
+import { countryName, regionName, term } from "@/features/entities/display";
+import { getBattleRules } from "@/lib/data/world";
 import { getDisplay } from "@/features/entities/display.server";
+import { loadBuilds } from "@/lib/data/players";
 import { getLocale, getMessages } from "@/i18n";
-import { getCountryCounts, getCountrySummary } from "@/lib/data/world";
+import { getCountryCounts, getCountrySummary, getRanking } from "@/lib/data/world";
 import { parseRows } from "@/lib/domain/parse";
 import { battleSchema } from "@/lib/domain/world";
 import { formatDuration, humanizeCode, percent } from "@/lib/format";
@@ -47,6 +51,14 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const d = await getDisplay({ regionNames });
   const c = m.countryProfile;
   const nf = new Intl.NumberFormat(d.nl);
+  const compact = new Intl.NumberFormat(d.nl, { notation: "compact", maximumFractionDigits: 1 });
+  // The header's build counts: the same census the build mix block uses, so the two can never disagree. A country's
+  // citizens are read through a capped census, so the coverage line under the figures says how many were classified.
+  const mix = await getMixMembers("country", id).catch(() => null);
+  const census = mix ? await loadBuilds(mix.ids, { maxFetch: 60, concurrency: 6 }).catch(() => null) : null;
+  const buildCounts = mix && census ? summarizeBuilds(mix.ids, census.results) : null;
+  const classified = buildCounts ? buildCounts.classified : 0;
+  const mixTotal = buildCounts ? buildCounts.total : 0;
   const now = Date.now();
 
   const coreRegions = p.coreRegions ?? [];
@@ -76,6 +88,15 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const wonBattles = battles.filter((b) => b.winner === p.id).length;
   const lostBattles = battles.filter((b) => b.winner && b.winner !== p.id).length;
   const liveBattles = battles.filter((b) => b.status === "active").length;
+  const live = battles.filter((b) => b.status === "active");
+  // The round's cap: the game rule the battle page already prints. Read once, and never invented when it is missing.
+  const rules = live.length > 0 ? await getBattleRules().catch(() => ({ roundsToWin: null, pointsToWinRound: null })) : { roundsToWin: null, pointsToWinRound: null };
+
+  // Damage today: both numbers come from the game's own damage board, so the figure and the share are given, never derived.
+  const damageBoard = await getRanking("countryDamage", { period: "daily", limit: 100 }).catch(() => null);
+  const damageRows = damageBoard?.rows ?? [];
+  const damageRow = damageRows.find((r) => r.subjectId === p.id) ?? null;
+  const damageBest = damageRows[0] ?? null;
 
   const base = `/countries/${encodeURIComponent(id)}`;
   const counts = await getCountryCounts(id);
@@ -85,32 +106,152 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
   return (
     <div className="spy" data-sec="country">
-      <PageBanner
+      <ProfileHeader
+        d={d}
         crumbs={[{ href: "/countries", label: m.nav.countries }, { href: base, label: p.name }]}
-        flag
-        badge={flagSrc(p.id) ? <img src={flagSrc(p.id) as string} alt="" width={72} height={54} /> : <Icon name="flag" size={26} />}
-        label={s.country}
-        title={<>{p.name}{p.alliance ? <Link className="spill" data-tone="sec" href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link> : null}</>}
-        desc={<>
+        kicker={s.country}
+        meta={<>
+          {p.alliance ? <Link className="spill" data-tone="sec" href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link> : null}
+          {p.enemy ? <span className="spill" data-tone="bad">{c.enemyCountry}: {countryName(p.enemy.countryId, d.dir)}</span> : null}
+          {p.discordUrl && /^https:\/\/discord\.(gg|com)\//.test(p.discordUrl) ? <DiscordButton href={p.discordUrl} label={c.discord} /> : null}
+        </>}
+        image={flagSrc(p.id) ? <img src={flagSrc(p.id) as string} alt="" width={72} height={54} /> : <Icon name="flag" size={26} />}
+        imageFlag
+        title={p.name}
+        owner={<>
           <span>{c.regions}: <b>{nf.format(controlled.length)}</b></span>
           <span>{c.coreHeld}: <b>{coreHeld}/{coreRegions.length}</b></span>
-          {p.enemy ? <span>{c.enemyCountry}: <CountryBadge id={p.enemy.countryId} d={d} /></span> : null}
           {p.specializedItem ? <span>{s.specialized}: <b>{humanizeCode(p.specializedItem)}</b></span> : null}
+          {p.capitalRegionId ? <RegionLink id={p.capitalRegionId} d={d} /> : null}
         </>}
-        actions={<>
-          <PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />
-          {p.discordUrl && /^https:\/\/discord\.(gg|com)\//.test(p.discordUrl) && <DiscordButton href={p.discordUrl} label={c.discord} />}
-        </>}
-        inds={[
-          { label: c.development, value: devFmt(devNow), tone: "sec" },
-          { label: c.citizens, value: total == null ? "—" : nf.format(total) },
-          { label: c.treasury, value: <Money value={p.treasury?.money} d={d} /> },
-          { label: c.revenueToday, value: <Money value={p.taxes?.revenueToday} d={d} /> },
-          { label: c.wars, value: activeWars, tone: activeWars > 0 ? "bad" : undefined },
-          { label: c.battles, value: battles.length },
+        actions={<PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />}
+        infoLabel={m.pagesUi.head.information}
+        wideInfo
+        statsNote={buildCounts && classified > 0 && classified < mixTotal ? m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal)) : undefined}
+        stats={[
+          { label: c.citizens, value: total == null ? null : nf.format(total) },
+          { label: m.builds.eco, value: buildCounts && classified > 0 ? nf.format(buildCounts.eco) : null, icon: "eco", tone: "eco" },
+          { label: m.builds.war, value: buildCounts && classified > 0 ? nf.format(buildCounts.war) : null, icon: "war", tone: "war" },
+          { label: m.builds.hybrid, value: buildCounts && classified > 0 ? nf.format(buildCounts.hybrid) : null, icon: "hybrid", tone: "hybrid" },
         ]}
+        tabs={<Tabs items={tabs} label={p.name} />}
       />
-      <Tabs items={tabs} label={p.name} />
+
+      {/* Live battles: what this country is fighting right now, one card per battle. */}
+      <section className="scard" aria-label={c.liveBattles}>
+        <h2 className="scard-h"><span><Icon name="battle" size={14} />{c.liveBattles}</span><small>{liveBattles} / {battles.length}</small></h2>
+        <p className="sec-note">{c.battlesNote}</p>
+        {live.length === 0 ? <p className="empty-mini">{c.noLiveBattles}</p> : (
+          <div className="battlecards">
+            {live.map((b) => {
+              const aDmg = b.round?.attackerDamage ?? null;
+              const dDmg = b.round?.defenderDamage ?? null;
+              const aPts = b.round?.attackerPoints ?? null;
+              const dPts = b.round?.defenderPoints ?? null;
+              // The round's progress belongs to whoever is ahead; the cap is the game rule, never a guess.
+              // Both sides advance from their own end of the strip toward the middle, up to the round's cap; whoever
+              // reaches it first takes the round.
+              const cap = rules.pointsToWinRound;
+              const share = (pts: number | null) => (cap !== null && cap > 0 && pts !== null ? Math.min(100, Math.round((pts / cap) * 100)) : 0);
+              const aPct = share(aPts);
+              const dPct = share(dPts);
+              return (
+                <Link className="battlecard" key={b.id} href={`/battles/${encodeURIComponent(b.id)}`}>
+                  <div className="bc-main">
+                    <div className="bc-side">
+                      <span className="bc-top">
+                        {b.attackerCountryId ? <Flag id={b.attackerCountryId} d={d} /> : null}
+                        <b className="bc-country" dir="auto">{b.attackerCountryId ? countryName(b.attackerCountryId, d.dir) : "—"}</b>
+                      </span>
+                      <span className="bc-sub">
+                        <span className="bc-role">{m.battlePage.attacker}</span>
+                        {aDmg ? <span className="bc-dmg"><b>{compact.format(Number(aDmg))}</b> {c.dmg}</span> : null}
+                      </span>
+                    </div>
+
+                    <div className="bc-centre">
+                      <span className="bc-head">
+                        <span className="bc-state" data-live={b.status === "active" ? "true" : undefined}>
+                          {b.status === "active" ? <i className="bc-dot" aria-hidden="true" /> : null}{s.live}
+                        </span>
+                        <span className="bc-line">{m.battlePage.round} {b.round?.number ?? b.currentRound ?? "—"}</span>
+                      </span>
+                      <span className="bc-score">
+                        <Icon name="war" size={14} />
+                        <b>{aPts ?? "—"}</b>
+                        <span className="bc-dash" aria-hidden="true">·</span>
+                        <b>{dPts ?? "—"}</b>
+                        <Icon name="shield" size={14} />
+                      </span>
+                      {b.regionId ? <span className="bc-place">{regionName(b.regionId, d.dir)}</span> : null}
+                    </div>
+
+                    <div className="bc-side bc-side-r">
+                      <span className="bc-top">
+                        {b.defenderCountryId ? <Flag id={b.defenderCountryId} d={d} /> : null}
+                        <b className="bc-country" dir="auto">{b.defenderCountryId ? countryName(b.defenderCountryId, d.dir) : "—"}</b>
+                      </span>
+                      <span className="bc-sub">
+                        <span className="bc-role">{m.battlePage.defender}</span>
+                        {dDmg ? <span className="bc-dmg"><b>{compact.format(Number(dDmg))}</b> {c.dmg}</span> : null}
+                      </span>
+                    </div>
+
+                    <span className="bc-more" aria-hidden="true">
+                      <Icon name="chevronr" size={16} />
+                      <span className="bc-more-t">{m.ui.details}</span>
+                    </span>
+                  </div>
+
+                  <div className="bc-foot">
+                    {cap !== null && (aPts !== null || dPts !== null) ? (
+                      <span className="bc-progress">
+                        <span className="bc-track" aria-hidden="true">
+                          <span className="bc-half" data-side="attacker"><i style={{ inlineSize: `${aPct}%` }} /></span>
+                          <span className="bc-half" data-side="defender"><i style={{ inlineSize: `${dPct}%` }} /></span>
+                        </span>
+                        <small className="bc-cap">/ {cap}</small>
+                      </span>
+                    ) : (
+                      <span className="bc-progress"><span className="bc-nocap">{m.battlePage.points}</span></span>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {damageRow && damageBest && Number(damageBest.value) > 0 ? (
+        <DamageBlock
+          value={Number(damageRow.value)}
+          best={Number(damageBest.value)}
+          bestName={damageBest.subjectId === p.id ? null : damageBest.name}
+          format={(v) => compact.format(v)}
+          labels={{ heading: m.damageBlock.heading, note: m.damageBlock.noteCountry, figure: m.damageBlock.figure, ofBest: m.damageBlock.ofBest, bestToday: m.damageBlock.bestToday, behind: m.damageBlock.behind, top: m.damageBlock.top }}
+        />
+      ) : null}
+
+      {/* Statistics: every figure the rest of the page is built on, in one block under the live battles. */}
+      <section className="scard" aria-label={c.statistics} style={{ marginBlockStart: "0.75rem" }}>
+        <h2 className="scard-h"><span><Icon name="chart" size={14} />{c.statistics}</span></h2>
+        <div className="tilegrid">
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.development}</span><span className="kpi-val">{devFmt(devNow)}</span></span></div>
+          {p.worldSharePercent != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.worldShare}</span><span className="kpi-val">{p.worldSharePercent}%</span></span></div> : null}
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.activeCitizens}</span><span className="kpi-val">{active == null ? "—" : nf.format(active)}<small style={{ color: "var(--dim-2)" }}> / {total == null ? "—" : nf.format(total)}</small></span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.treasury}</span><span className="kpi-val"><Money value={p.treasury?.money} d={d} /></span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.revenueToday}</span><span className="kpi-val"><Money value={p.taxes?.revenueToday} d={d} /></span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.taxes}</span><span className="kpi-val">{taxTotal}%</span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.regions}</span><span className="kpi-val">{nf.format(controlled.length)}</span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.coreHeld}</span><span className="kpi-val">{coreHeld}<small style={{ color: "var(--dim-2)" }}> / {coreRegions.length}</small></span></span></div>
+          {avgRegionDev != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.regionsAvgDev}</span><span className="kpi-val">{nf.format(avgRegionDev)}</span></span></div> : null}
+          {counts.companies != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.companies}</span><span className="kpi-val">{nf.format(counts.companies)}</span></span></div> : null}
+          {counts.units != null ? <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.units}</span><span className="kpi-val">{nf.format(counts.units)}</span></span></div> : null}
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.wars}</span><span className="kpi-val">{activeWars}</span></span></div>
+          <div className="stat2"><span className="kpi-body"><span className="kpi-label">{c.battles}</span><span className="kpi-val">{wonBattles}-{lostBattles}</span></span></div>
+        </div>
+      </section>
 
       {/* Development hero: the number, the range it is measured over, the day strip. */}
       <div className="scols" data-2>
@@ -131,11 +272,13 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
                   <Link key={r} className="chipx" data-on={r === range} href={`${base}?range=${r}`}>{r}{m.spy.dShort}</Link>
                 ))}
               </div>
-              <div className="spy-days" aria-hidden="true">
-                {strip.map((h, i) => (
-                  <i key={h.label} data-cur={i === strip.length - 1} style={{ blockSize: stripMax ? `${Math.max(6, (h.value / stripMax) * 100)}%` : "6px" }} />
-                ))}
-              </div>
+              <AreaChart
+                points={strip.map((h) => h.value)}
+                labels={strip.map((h) => h.label)}
+                tone="sec"
+                height={150}
+                format={(v) => nf.format(Math.round(v))}
+              />
               <dl className="kvg">
                 <div><dt>{s.average}</dt><dd>{devFmt(devAvg)}</dd></div>
                 <div><dt>{s.peak}</dt><dd>{devFmt(devPeak)}</dd></div>
@@ -147,6 +290,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="users" size={14} />{s.population}</span><small>{c.citizens}</small></h2>
+          <p className="sec-note">{c.popNote}</p>
           <dl className="kvg">
             <div><dt>{c.citizens}</dt><dd>{total == null ? "—" : nf.format(total)}</dd></div>
             <div><dt>{s.active}</dt><dd>{active == null ? "—" : `${nf.format(active)} · ${total ? percent(active, total) : 0}%`}</dd></div>
@@ -158,7 +302,6 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         </section>
       </div>
 
-      <div style={{ margin: "0.75rem 0" }}><Suspense fallback={<BuildMixSkeleton m={m.builds} nl={d.nl} />}><OrgBuildMix countryIds={[p.id]} m={m.builds} nl={d.nl} link={{ entity: "country", id: p.id }} /></Suspense></div>
 
       <div className="scols" data-2>
         <section className="scard">
@@ -212,6 +355,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="box" size={14} />{c.resources}</span><small>{resources.length}</small></h2>
+          <p className="sec-note">{c.resourcesNote}</p>
           {resources.length === 0 ? <p className="empty-mini">{c.noItems}</p> : (
             <ul className="slist">
               {resources.slice(0, 8).map(([code, qty]) => (
@@ -231,6 +375,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
       <div className="scols" data-2>
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="war" size={14} />{c.wars}</span><small>{(p.wars ?? []).length}</small></h2>
+          <p className="sec-note">{c.warsTableNote}</p>
           {(p.wars ?? []).length === 0 ? <p className="empty-mini">{c.noWars}</p> : (
             <div className="table-scroll">
               <table className="dtable">
@@ -254,6 +399,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="battle" size={14} />{c.battles}</span><small>{wonBattles}–{lostBattles}{liveBattles ? ` · ${liveBattles} ${s.live}` : ""}</small></h2>
+          <p className="sec-note">{c.battlesTableNote}</p>
           {battles.length === 0 ? <p className="empty-mini">{c.noBattles}</p> : (
             <div className="table-scroll">
               <table className="dtable">
@@ -279,6 +425,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="shield" size={14} />{c.allianceAndPacts}</span></h2>
+          <p className="sec-note">{c.allianceNote}</p>
           {p.alliance ? (
             <dl className="kvg" style={{ marginBlockEnd: "0.6rem" }}>
               <div><dt>{s.alliance}</dt><dd><Link href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link></dd></div>
@@ -294,6 +441,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="globe" size={14} />{c.embassies}</span><small>{(summary.embassies?.abroad ?? []).length + (summary.embassies?.hosted ?? []).length}</small></h2>
+          <p className="sec-note">{c.embassiesNote}</p>
           <h3 className="scard-h"><span>{c.abroad}</span><small>{(summary.embassies?.abroad ?? []).length}</small></h3>
           <div className="chips" style={{ marginBlockEnd: "0.6rem" }}>
             {(summary.embassies?.abroad ?? []).map((e) => <span key={e.countryId} className="spill"><CountryBadge id={e.countryId} d={d} />{e.mutual ? ` · ${c.mutual}` : ""}</span>)}
@@ -310,6 +458,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
       <div className="scols" data-2>
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="flag" size={14} />{c.coreRegionsTitle}</span><small>{coreHeld}/{coreRegions.length}</small></h2>
+          <p className="sec-note">{c.coreRegionsNote}</p>
           <ul className="slist">
             {coreRegions.map((r) => (
               <li key={r.id}>
@@ -325,6 +474,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="map" size={14} />{c.controlledRegions}</span><small>{controlled.length}</small></h2>
+          <p className="sec-note">{c.controlledNote}</p>
           <details>
             <summary>{c.viewAll}</summary>
             <ul className="slist" style={{ marginBlockStart: "0.5rem" }}>
@@ -343,6 +493,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
         <section className="scard">
           <h2 className="scard-h"><span><Icon name="scale" size={14} />{c.elections}</span><Link href={`${base}/elections`}>{c.moreTabs}</Link></h2>
+          <p className="sec-note">{c.electionsNote}</p>
           {(summary.elections?.finished ?? []).length === 0 ? <p className="empty-mini">{c.noItems}</p> : (
             <ul className="slist">
               {(summary.elections?.finished ?? []).slice(0, 4).map((e) => (

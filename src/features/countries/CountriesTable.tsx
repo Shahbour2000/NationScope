@@ -40,7 +40,7 @@ export function CountriesTable({ rows, d, m }: { rows: Country[]; d: Display; m:
   const th = (key: SortKey, label: string, numeric = false) => (
     <th scope="col" className={numeric ? "num" : undefined} aria-sort={sort.key === key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
       <button type="button" className="sortbtn" onClick={() => setSort((s) => ({ key, dir: s.key === key && s.dir === "desc" ? "asc" : "desc" }))}>
-        {label}{sort.key === key ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}
+        {label}{sort.key === key ? <Icon name={sort.dir === "asc" ? "chevronup" : "chevrondown"} size={12} /> : null}
       </button>
     </th>
   );

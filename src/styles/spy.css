@@ -112,7 +112,7 @@
   min-inline-size: 0;
 }
 .spy-title > * { min-inline-size: 0; }
-.spy-desc { margin: 0; color: var(--dim); font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; }
+.spy-desc { margin: 0; color: var(--dim); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; }
 .spy-desc > span, .spy-desc > a { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 1.25rem; }
 .spy-desc .cflag, .spy-desc .cflag-img { block-size: 0.95rem; inline-size: 1.27rem; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
 .spy-desc .cname { line-height: 1.2; }
@@ -131,6 +131,7 @@
   justify-self: end;
 }
 .spy-ind { display: grid; gap: 0.1rem; min-inline-size: 0; text-align: end; }
+.spy-ind[data-link="true"]:hover > b { text-decoration: underline; }
 .spy-ind > span:first-child {
   font-size: 10.5px;
   font-weight: 600;
@@ -139,6 +140,7 @@
   color: var(--dim-2);
   white-space: nowrap;
 }
+.spy-ind > span:first-child .icon { margin-inline-end: 0.25rem; vertical-align: -1px; }
 .spy-ind > b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 .spy-ind[data-tone="good"] > b { color: var(--good); }
 .spy-ind[data-tone="bad"] > b { color: var(--bad); }
@@ -165,7 +167,7 @@
   justify-content: space-between;
   gap: 0.6rem;
   margin: 0 0 0.75rem;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -173,7 +175,7 @@
 }
 .scard-h > span { display: inline-flex; align-items: center; gap: 0.45rem; }
 .scard-h .icon { color: var(--sec); }
-.scard-h small { font-size: 10.5px; letter-spacing: 0.04em; color: var(--dim-2); text-transform: none; font-weight: 500; }
+.scard-h small { font-size: 11.5px; letter-spacing: 0.04em; color: var(--dim-2); text-transform: none; font-weight: 500; }
 .scard-h a { font-size: 11px; letter-spacing: 0.02em; text-transform: none; color: var(--sec); }
 
 .scols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem 2.25rem; margin-block: 1rem; align-items: start; }
@@ -217,7 +219,7 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .chipx b { font-variant-numeric: tabular-nums; }
 
 /* ---------- tables ---------- */
-.dtable { inline-size: 100%; border-collapse: collapse; font-size: 13.5px; }
+.dtable { inline-size: 100%; border-collapse: collapse; font-size: 15px; }
 .dtable th {
   text-align: start;
   font-size: 10.5px;
@@ -235,6 +237,16 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .dtable .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dtable td.num b { font-weight: 600; }
 .dtable .rank { color: var(--dim-2); font-variant-numeric: tabular-nums; inline-size: 1.6rem; }
+
+/* In a ranked table the numeral is the only lit thing: first yellow, second silver, third bronze, the rest muted.
+   Names and avatars stay plain - no glow, no medals, no crowns, no chips. */
+.dtable .rank[data-rank="1"] { color: #f5c542; text-shadow: 0 0 10px rgba(245, 197, 66, 0.55), 1px 1px 0 rgba(0, 0, 0, 0.6); }
+.dtable .rank[data-rank="2"] { color: #cfd8ea; text-shadow: 0 0 10px rgba(207, 216, 234, 0.45), 1px 1px 0 rgba(0, 0, 0, 0.6); }
+.dtable .rank[data-rank="3"] { color: #cd7f32; text-shadow: 0 0 10px rgba(205, 127, 50, 0.5), 1px 1px 0 rgba(0, 0, 0, 0.6); }
+
+/* A damage figure reads red and carries the flame, with the glyph on the right of the number. */
+.dmg-fig { display: inline-flex; align-items: center; gap: 4px; color: var(--build-war); font-variant-numeric: tabular-nums; }
+.dmg-fig .icon { color: inherit; }
 .dtable .who { display: flex; align-items: center; gap: 0.55rem; min-inline-size: 0; }
 .dtable .who img, .dtable .who .img-fallback { inline-size: 1.6rem; block-size: 1.6rem; border-radius: 6px; flex: none; }
 .dtable .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -244,8 +256,8 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .kvg { display: grid; gap: 0.05rem; margin: 0; }
 .kvg > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; padding-block: 0.34rem; border-block-end: 1px solid rgba(255, 255, 255, 0.04); }
 .kvg > div:last-child { border-block-end: 0; }
-.kvg dt { font-size: 12.5px; color: var(--dim); margin: 0; }
-.kvg dd { margin: 0; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
+.kvg dt { font-size: 13.5px; color: var(--dim); margin: 0; }
+.kvg dd { margin: 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
 
 /* list rows used inside cards */
 .slist { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -255,14 +267,14 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .slist b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* small pill used for counts and tags */
-.spill { font-size: 11px; font-weight: 600; padding: 0.12rem 0.5rem; border-radius: 999px; border: 1px solid var(--edge-2); color: var(--dim); white-space: nowrap; }
+.spill { font-size: 12px; font-weight: 600; padding: 0.12rem 0.5rem; border-radius: 999px; border: 1px solid var(--edge-2); color: var(--dim); white-space: nowrap; }
 .spill[data-tone="sec"] { border-color: var(--sec-30); color: var(--sec); background: var(--sec-08); }
 .spill[data-tone="good"] { border-color: rgba(52, 211, 153, 0.35); color: var(--good); background: rgba(52, 211, 153, 0.08); }
 .spill[data-tone="bad"] { border-color: rgba(251, 113, 133, 0.35); color: var(--bad); background: rgba(251, 113, 133, 0.08); }
 
 /* legend row (timeline categories, build mixes) */
 .legend { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin: 0; padding: 0; list-style: none; }
-.legend li { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 11.5px; color: var(--dim); }
+.legend li { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 12.5px; color: var(--dim); }
 .legend i { inline-size: 8px; block-size: 8px; border-radius: 2px; background: var(--c, var(--dim)); box-shadow: 0 0 8px color-mix(in srgb, var(--c, #888) 55%, transparent); }
 
 /* ---------- responsive ---------- */
@@ -288,7 +300,8 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
   .spy-badge { inline-size: 3rem; block-size: 3rem; border-radius: 9px; }
   .spy-badge[data-flag="true"] { inline-size: 3.4rem; block-size: 2.55rem; }
   .spy-inds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem 0.9rem; }
-  .spy-ind > span:first-child { font-size: 9px; letter-spacing: 0.06em; white-space: normal; }
+  .spy-ind[data-link="true"]:hover > b { text-decoration: underline; }
+.spy-ind > span:first-child { font-size: 9px; letter-spacing: 0.06em; white-space: normal; }
   .spy-ind > b { font-size: 13.5px; }
   .spy-title { font-size: 1.3rem; }
   .spy-banner { padding: 0.85rem 0.9rem 0.9rem; }
@@ -305,7 +318,7 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 /* Inside a spy page the sections are separated by rules, not by boxes: strip the nested containers. */
 .spy .panel, .spy .card { background: transparent; border: 0; border-radius: 0; padding: 0; }
 .spy .tablewrap { border: 0; background: transparent; border-radius: 0; }
-.spy .table { font-size: 13.5px; }
+.spy .table { font-size: 15px; }
 .spy .table th { background: transparent; }
 
 /* ============================================================================
@@ -419,7 +432,7 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 /* ---------- tables ---------- */
 .spy .tablewrap { border: 0; background: transparent; border-radius: 0; }
-.spy .table { font-size: 13.5px; }
+.spy .table { font-size: 15px; }
 .spy .table th {
   background: transparent;
   color: var(--dim-2);
@@ -558,7 +571,7 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
   opacity: 0.7;
 }
 .spy .phead-img { inline-size: 3.5rem; block-size: 3.5rem; border-radius: 10px; border: 0; background: var(--sec-12); box-shadow: inset 0 0 0 1px var(--sec-30); color: var(--sec); }
-.spy .phead-kicker { font-size: 11px; color: var(--dim-2); letter-spacing: 0.02em; }
+.spy .phead-kicker { font-size: 11.5px; color: var(--dim-2); letter-spacing: 0.02em; }
 .spy .phead h1 { font-size: clamp(1.35rem, 3.4vw, 1.85rem); font-weight: 700; letter-spacing: -0.01em; color: #fff; }
 .spy .phead-desc { font-size: 13.5px; color: var(--dim); line-height: 1.6; }
 .spy .phead-stats { border-block-start: 1px solid var(--edge); padding-block-start: 0.8rem; gap: 0.7rem 1.4rem; }
@@ -656,3 +669,437 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 /* A header may wrap instead of forcing its column wide: the nine-column jobs table then fits 1280. */
 .spy .table th { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- glow that follows the glyphs ----------
+   .kpi-val clips its text for the ellipsis, so a text-shadow on it was cut to a rectangle ("square" halo).
+   The halo now comes from the parent, which is never clipped, and the number keeps its ellipsis. */
+.spy .kpi-val { text-shadow: none; }
+.spy .kpi-body { filter: drop-shadow(0 0 12px var(--sec-30)); }
+.spy .spy-bn { text-shadow: none; }
+.spy .spy-hero { filter: drop-shadow(0 0 18px var(--sec-30)); }
+
+/* ---------- player profile additions ---------- */
+.p-bio { margin: 0 0 0.7rem; padding-inline-start: 0.7rem; border-inline-start: 2px solid var(--sec-30); color: var(--ink-2); font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; }
+.kv-sub { display: block; color: var(--dim-2); font-size: 10.5px; font-weight: 500; letter-spacing: 0.02em; }
+.kv-inline { font-weight: 800; }
+.spy .kvg dd { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.tilegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.55rem; }
+.spy .tilegrid .stat2 { border: 0; border-block-start: 1px solid var(--edge); border-radius: 0; background: transparent; padding: 0.5rem 0 0.25rem; }
+.badgelist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.badgelist li { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.22rem 0.5rem; border: 1px solid var(--edge); border-radius: 6px; font-size: 11.5px; color: var(--ink-2); }
+.badgelist .badge-n { color: var(--sec); font-weight: 800; font-size: 10.5px; }
+.eqgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; }
+.eq { display: grid; gap: 0.28rem; padding: 0.6rem 0.7rem; border-block-start: 1px solid var(--edge); min-inline-size: 0; }
+.eq-top { display: flex; align-items: center; gap: 0.5rem; }
+.eq-rar { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rc, var(--dim-2)); }
+.eq-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eq-slot { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim-2); }
+.eq-meta { font-size: 11px; color: var(--dim); }
+.eq-stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.15rem 0.55rem; font-size: 10.5px; color: var(--dim); }
+.feedlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.feedlist li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: baseline; gap: 0.5rem; font-size: 12.5px; }
+.feed-dot { inline-size: 5px; block-size: 5px; border-radius: 50%; background: var(--sec); margin-block-start: 0.4rem; }
+.feed-text { overflow-wrap: anywhere; }
+.feedlist small { color: var(--dim-2); font-size: 10.5px; white-space: nowrap; }
+.buffcell { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 0.1rem 0.4rem; border-radius: 5px; white-space: nowrap; }
+.buffcell[data-kind="buff"] { color: #4ade80; background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.4); }
+.buffcell[data-kind="debuff"] { color: #ef4444; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); }
+.buffcell b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.nm-img { inline-size: 18px; block-size: 18px; border-radius: 4px; object-fit: cover; flex: none; }
+
+/* Rarity frame around an item image (game palette). Set --rc per element. */
+.rar { display: inline-grid; place-items: center; border-radius: 8px; background: color-mix(in srgb, var(--rc, #9aa4b2) 18%, #0b1020); border: 1px solid color-mix(in srgb, var(--rc, #9aa4b2) 55%, transparent); flex: none; }
+.rar img, .rar .img-fallback { border-radius: 4px; }
+
+/* Name with a small face next to it (leader, proposer, owner) in lists. */
+.nm-with-avatar { display: inline-flex; align-items: center; gap: 0.3rem; min-inline-size: 0; }
+
+/* Members table: one glyph for the build, one capsule for the buff, as the reference site does. */
+.bico { display: inline-flex; color: var(--dim); }
+.pillcell { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pillcell[data-kind="buff"] { color: #4ade80; }
+.pillcell[data-kind="debuff"] { color: #ef4444; }
+/* No buff and no debuff is a state worth naming, not a gap in the cell. */
+.pillcell[data-kind="ready"] { color: var(--dim); font-weight: 600; }
+.pillcell b { font-weight: 700; }
+.pillcell .icon { color: inherit; }
+/* Tab counters are plain text, not bordered pills. */
+.spy .tab-count { border: 0; padding: 0; margin-inline-start: 0.35rem; font-size: 10.5px; color: var(--dim-2); }
+.spy .tab[aria-current="page"] .tab-count { border: 0; color: var(--sec); }
+
+/* ---------- leaderboards ---------- */
+.lb-head { margin-block: 0.6rem 0.4rem; display: grid; gap: 0.25rem; }
+/* Two levels: the four subjects, then the boards inside the selected subject. Plain text with an accent underline. */
+.lb-groups { display: flex; flex-wrap: wrap; gap: 0.1rem; margin-block: 0.5rem 0; border-block-end: 1px solid var(--edge); }
+.lb-groups a { padding: 0.6rem 0.9rem; font-size: 15px; font-weight: 600; color: var(--dim); white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; }
+.lb-groups a:hover { color: var(--ink-2); text-decoration: none; box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.1); }
+.lb-groups a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--sec); }
+.lb-tabs { display: flex; flex-wrap: wrap; gap: 0.1rem; margin-block: 0.35rem 1rem; }
+.lb-tabs a { padding: 0.45rem 0.75rem; font-size: 13.5px; letter-spacing: 0.01em; color: var(--dim-2); white-space: nowrap; }
+.lb-tabs a:hover { color: var(--ink-2); text-decoration: none; }
+.lb-tabs a[aria-current="page"] { color: var(--sec); font-weight: 700; }
+.lb-periods { display: flex; gap: 1.2rem; margin-block: 0.25rem 1.1rem; }
+.lb-periods a { font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim-2); }
+.lb-periods a[aria-current="page"] { color: var(--sec); font-weight: 700; }
+/* Top three: crown, subject image and name on one line, the value on its own. */
+.lb-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-block-end: 1.4rem; }
+.lb-topcard { display: grid; gap: 0.6rem; padding: 1rem 1.05rem; border-block-start: 1px solid var(--edge); color: inherit; text-decoration: none; min-inline-size: 0; }
+a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-30); }
+.lb-top-head { display: flex; align-items: center; gap: 0.75rem; min-inline-size: 0; }
+.lb-crown { display: inline-flex; align-items: center; justify-content: center; color: var(--dim-2); flex: none; min-inline-size: 1.5rem; }
+.lb-crown[data-rank="1"] { color: #f5c542; }
+.lb-crown[data-rank="2"] { color: #cfd8ea; }
+.lb-crown[data-rank="3"] { color: #cd7f32; }
+.lb-top-name { font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-inline-size: 0; }
+.lb-top-foot { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; min-inline-size: 0; }
+.lb-top-val { font-size: 26px; font-weight: 900; color: var(--sec); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.02em; }
+.lb-topcard[data-rank="1"] .lb-top-val { color: #f5c542; }
+/* The subject's own image carries its country as a small flag on the corner; a country shows the flag itself. */
+.lb-av { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; line-height: 0; }
+.lb-avflag { position: absolute; inset-block-end: -3px; inset-inline-end: -5px; display: inline-flex; border-radius: 2px; box-shadow: 0 0 0 2px var(--bg); }
+.lb-avflag .cflag-img, .lb-avflag .cflag { inline-size: 15px; block-size: 11px; border-radius: 2px; }
+.lb-avflag .cflag { font-size: 0; overflow: hidden; }
+.lb-av-flag .cflag-img, .lb-av-flag .cflag { inline-size: 32px; block-size: 22px; border-radius: 3px; }
+.lb-cols { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 9rem 6rem; gap: 0.8rem; padding: 0 0.15rem 0.45rem; font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--dim-2); }
+.lb-cols span:nth-child(3) { text-align: end; }
+.lb-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.lb-list li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 9rem 6rem; align-items: center; gap: 0.8rem; padding: 0.8rem 0.15rem; border-block-end: 1px solid rgba(255, 255, 255, 0.05); min-inline-size: 0; }
+.lb-list li[data-rank="1"] .lb-rank { color: #f5c542; }
+.lb-list li[data-rank="2"] .lb-rank { color: #cfd8ea; }
+.lb-list li[data-rank="3"] .lb-rank { color: #cd7f32; }
+.lb-rank { font-size: 17px; font-weight: 800; color: var(--dim-2); font-variant-numeric: tabular-nums; text-align: end; }
+.lb-id { display: flex; align-items: center; gap: 0.7rem; min-inline-size: 0; color: inherit; }
+.lb-name { font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-val { font-weight: 800; font-size: 16.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.lb-share { display: block; block-size: 4px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.lb-share > span { display: block; block-size: 100%; background: var(--sec-45); }
+@media (max-width: 40rem) {
+  .lb-cols { display: none; }
+  .lb-list li { grid-template-columns: 2.1rem minmax(0, 1fr) auto; gap: 0.6rem; padding: 0.7rem 0.1rem; }
+  .lb-cols { grid-template-columns: 2.1rem minmax(0, 1fr) auto; }
+  .lb-list li > :nth-child(4) { display: none; }
+  .lb-name { font-size: 15px; }
+  .lb-top-name { font-size: 16px; }
+  .lb-top-val { font-size: 23px; }
+  .lb-groups a { padding-inline: 0.65rem; font-size: 14px; }
+  .lb-tabs a { font-size: 12.5px; }
+  .lb-periods a { font-size: 12px; }
+}
+
+/* ---------- desktop type scale ----------
+   Measured on the reference site at 1280 and matched here (see the numbers in the commit message):
+   container 1195px with 30px padding, h1 30px/600/36px, table 14px, cell padding 6px 12px,
+   column headers 10px with 1.6px tracking, icons 16px at 1.75 stroke. */
+.spy { max-inline-size: 1195px; margin-inline: auto; padding-inline: 30px; }
+.spy .spy-title { font-size: 30px; font-weight: 600; line-height: 36px; }
+.spy .table, .spy .dtable, .spy .members-table { font-size: 14px; }
+.spy .table th, .spy .dtable th { font-size: 10px; letter-spacing: 1.6px; padding-block-end: 8px; }
+.spy .table td, .spy .dtable td { padding-block: 6px; padding-inline: 12px; }
+/* Tabs read as a real tab strip: the open one is larger, white and underlined, the rest sit back. */
+.spy .tabs { gap: 0.45rem; }
+.spy .tab { padding: 0.6rem 0.9rem; font-size: 13px; color: var(--dim-2); }
+.spy .tab[aria-current="page"] { color: #fff; font-weight: 700; font-size: 14px; box-shadow: inset 0 -2px 0 var(--sec); }
+.spy .tab-count { font-size: 11px; }
+.spy .tab[aria-current="page"] .tab-count { color: var(--sec); font-weight: 700; }
+@media (max-width: 40rem) {
+  .spy { padding-inline: 16px; }
+  .spy .spy-title { font-size: 22px; line-height: 28px; }
+  .spy .table, .spy .dtable, .spy .members-table { font-size: 12.5px; }
+}
+
+/* ---------- no borders ----------
+   Every bordered card, pill and panel loses its outline. Definition comes from spacing, a surface tint and a single
+   hairline (an inset shadow, never a border) where a separation is genuinely needed. */
+.spy .panel, .spy .state, .spy .stat, .spy .tile, .spy .card, .spy .metric, .spy .leader, .spy .seat-card,
+.spy .mlist li, .spy .roundlist li, .spy .info, .spy .tablewrap, .spy .phead, .spy .hero, .spy .versus,
+.spy .kpi, .spy .stat2, .spy .pin-panel, .spy .sugg, .spy .pre, .spy .seg, .spy .scard, .spy .lb-topcard,
+.spy .heat td, .spy .banner, .spy .provenance, .spy .spy-inds, .spy .bl-row, .spy .tile[data-empty="true"] {
+  border: 0;
+}
+.spy .panel, .spy .card, .spy .metric, .spy .leader, .spy .seat-card, .spy .mlist li, .spy .roundlist li,
+.spy .info, .spy .phead, .spy .hero, .spy .versus, .spy .kpi, .spy .stat2, .spy .scard, .spy .lb-topcard,
+.spy .bl-row {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.spy .scard, .spy .lb-topcard, .spy .tablewrap, .spy .phead, .spy .heat td, .spy .tile, .spy .stat2, .spy .kpi { border-radius: 0; }
+/* Pills become plain text on a faint tint: no outline, no capsule radius. */
+.spy .spill, .spy .badge, .spy .chip, .spy .keys li, .spy .pinbtn, .spy .env-badge, .spy .btn-ghost,
+.spy .src, .spy .bbadge, .spy .rk, .spy .tab-count, .spy .badgelist li, .spy .buffcell, .spy .rar,
+.spy .searchbox, .spy .field, .spy .pager a, .spy .pager span, .spy .sugg-type, .spy .lb-topcard {
+  border: 0;
+  border-radius: 5px;
+}
+.spy .pinbtn, .spy .btn-ghost, .spy .env-badge, .spy .searchbox, .spy .spill, .spy .badge, .spy .chip,
+.spy .keys li, .spy .rk, .spy .src, .spy .bbadge, .spy .tab-count, .spy .badgelist li {
+  background: rgba(255, 255, 255, 0.05);
+}
+.spy .pinbtn[data-pinned="true"] { background: rgba(224, 64, 251, 0.16); }
+/* The only rules that stay: one hairline under the top-three strip, and one above each profile section. */
+.spy .lb-top { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06); padding-block-end: 0.9rem; }
+
+/* ---------- unit overview ----------
+   Laid out in the reference order: potential damage, damage by day and combat readiness on the left; damage, bounty
+   and targets on the right; pill activity and contracts across the width below. Our equivalents keep every figure we
+   already showed and sit in the same slots. */
+.spy .ucol { display: grid; gap: 1.15rem; align-content: start; }
+.spy .barlist { list-style: none; margin: 0; padding: 0; display: grid; }
+.spy .barlist > li { display: grid; grid-template-columns: minmax(6.5rem, 36%) minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; padding-block: 0.42rem; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.04); }
+.spy .barlist > li:last-child { box-shadow: none; }
+.spy .bl-name { display: inline-flex; align-items: center; gap: 0.45rem; min-inline-size: 0; font-size: 13.5px; }
+.spy .bl-name a, .spy .bl-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spy .bl-name .img { border-radius: 50%; flex: none; }
+.spy .bl-bar { display: block; block-size: 7px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.spy .bl-bar > i { display: block; block-size: 100%; background: linear-gradient(90deg, var(--sec), #8b5cf6); }
+.spy .bl-val { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The user reads our unit page as smaller than the reference, so the tile values and label pairs run one step larger. */
+.spy .ucol .kpi-val { font-size: 22px; letter-spacing: -0.02em; }
+.spy .ucol .kpi-label { font-size: 10.5px; }
+.spy .ucol .kvg dt { font-size: 13.5px; }
+.spy .ucol .kvg dd { font-size: 15px; }
+.spy .ucol .hint { font-size: 12.5px; }
+.spy .ucol .scard-h { font-size: 12.5px; }
+@media (max-width: 40rem) {
+  .spy .barlist > li { grid-template-columns: minmax(0, 1fr) auto; }
+  .spy .bl-bar { grid-column: 1 / -1; order: 3; }
+  .spy .ucol .kpi-val { font-size: 20px; }
+}
+.spy .bl-val { display: grid; justify-items: end; line-height: 1.25; }
+.spy .bl-val small { font-size: 11px; font-weight: 500; color: var(--dim-2); }
+.spy .sbar > i { display: block; block-size: 100%; background: linear-gradient(90deg, var(--sec), #8b5cf6); }
+
+/* ---------- shared profile header ----------
+   Measured on the reference alliance page at 1280: image 96x96 with a 12px radius, 20px to the text column, name
+   30px/600/36, the entity type above it in 11px caps with wide tracking, then INFORMATION and one inline row where each
+   figure is a 24px/600 number with a 14px muted label 6px beside it and about 1rem between figures. Tabs follow at
+   14px/500 with a single rule under the whole row. No card, no border, no tint, no top gradient: spacing alone divides it,
+   which is why this block also clears the older tinted header it replaces. */
+.spy .phead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0;
+  margin-block-end: 0.9rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  position: static;
+}
+.spy .phead::before { content: none; display: none; }
+.spy .phead-crumbs { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 11.5px; color: var(--dim-2); }
+.spy .phead-crumbs span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.spy .phead-crumbs a { color: var(--dim-2); }
+.spy .phead-crumbs a:hover { color: var(--ink-2); text-decoration: none; }
+.spy .phead-main { display: grid; grid-template-columns: auto minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 0.6rem 1.25rem; }
+.spy .phead-tools { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.spy .phead-minis { display: inline-flex; align-items: center; gap: 0.4rem; }
+.spy .pmini { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.45rem; border-radius: 5px; background: rgba(255, 255, 255, 0.05); color: var(--ink-2); font-size: 12px; position: relative; }
+.spy details.pmini > summary { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; list-style: none; }
+.spy details.pmini > summary::-webkit-details-marker { display: none; }
+.spy details.pmini > summary:hover { color: #fff; }
+.spy .pmini-pop { position: absolute; inset-block-start: calc(100% + 0.4rem); inset-inline-start: 0; z-index: 30; min-inline-size: 15rem; display: grid; gap: 0.35rem; padding: 0.6rem 0.7rem; border-radius: 8px; background: #0d1424; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.spy .pmini-title { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim-2); }
+.spy .pmini-pop dl { display: grid; gap: 0.2rem; margin: 0; }
+.spy .pmini-pop dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.spy .pmini-pop dt { font-size: 12px; color: var(--dim); }
+.spy .pmini-pop dd { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-2); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+/* The Watch control, built the way the reference builds it: a quiet hairline chip that reads WATCH, and turns amber
+   and says WATCHING once the entity is on the watch list. */
+.spy .phead-tools .pinbtn { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 1.75rem; padding: 0.2rem 0.65rem; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); border-radius: 6px; transition: color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease; }
+.spy .phead-tools .pinbtn:hover { color: var(--ink-2); box-shadow: inset 0 0 0 1px rgba(245, 197, 66, 0.35); }
+.spy .phead-tools .pinbtn:active { transform: scale(0.98); }
+.spy .phead-tools .pinbtn[data-pinned="true"] { color: #f5c542; background: rgba(245, 197, 66, 0.12); box-shadow: inset 0 0 0 1px rgba(245, 197, 66, 0.4); }
+.spy .phead-tools .pinbtn .icon { inline-size: 13px; block-size: 13px; }
+.spy .pmini .icon { color: var(--sec); }
+.spy .pmini b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.spy .phead-img { display: inline-flex; align-items: center; justify-content: center; flex: none; inline-size: 96px; block-size: 96px; border-radius: 12px; background: none; box-shadow: none; color: inherit; overflow: hidden; }
+.spy .phead-img img, .spy .phead-img .img-fallback { inline-size: 96px; block-size: 96px; object-fit: cover; border-radius: 12px; }
+.spy .phead-img[data-flag="true"] { inline-size: auto; block-size: auto; }
+.spy .phead-img[data-flag="true"] img, .spy .phead-img[data-flag="true"] .cflag, .spy .phead-img[data-flag="true"] .cflag-img { inline-size: 96px; block-size: 72px; border-radius: 10px; object-fit: fill; }
+.spy .phead-id { display: grid; gap: 0.1rem; min-inline-size: 0; align-content: center; }
+.spy .phead-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim-2); }
+.spy .phead-info { display: grid; gap: 0.35rem; justify-items: start; align-content: start; margin-block-start: 1.15rem; min-inline-size: 0; }
+.spy .phead-context { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin: 0.15rem 0 0; font-size: 12.5px; color: var(--dim); }
+.spy .phead-cname { font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.spy .phead-context .cflag, .spy .phead-context .cflag-img { inline-size: 1.35rem; block-size: 1rem; border-radius: 2px; }
+.spy .phead .spy-title, .spy .phead h1 { font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; min-inline-size: 0; color: #fff; white-space: normal; overflow: visible; text-overflow: clip; }
+.spy .phead-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.2rem; }
+.spy .phead-owner { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; font-size: 12.5px; color: var(--dim-2); margin-block-start: 0.15rem; }
+.spy .phead-owner a { color: var(--dim); }
+.spy .phead-owner a:hover { color: var(--ink-2); text-decoration: none; }
+.spy .phead-owner .nm-img { inline-size: 18px; block-size: 18px; border-radius: 50%; }
+.spy .phead-desc { font-size: 13.5px; color: var(--dim); line-height: 1.6; margin: 0.15rem 0 0; }
+.spy .phead-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; border-block-start: 0; padding-block-start: 0; }
+/* Small print under the figures: how many players a census actually classified. */
+.spy .phead-note { margin: 0.35rem 0 0; font-size: 11px; color: var(--dim-2); }
+/* Where a page numbers its figures into rows, the grouping is deliberate: on a wide screen the information column
+   takes the width its rows need and each row holds one line, so the name column gets what is left. Single-row
+   headers keep wrapping, and under 60rem the figures span the header anyway. */
+@media (min-width: 80rem) {
+  .spy .phead-main { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .spy .phead-info[data-rows="true"] .phead-stats { flex-wrap: nowrap; gap: 0.3rem 0.9rem; }
+  /* A header whose figures are one long line takes the width of the header itself, under the name. */
+  .spy .phead[data-wide="true"] .phead-info { grid-column: 1 / -1; margin-block-start: 0.6rem; }
+  .spy .phead[data-wide="true"] .phead-stats { flex-wrap: nowrap; gap: 0.3rem 0.9rem; }
+}
+.spy .phead-stat { display: inline-flex; flex: none; align-items: baseline; gap: 6px; min-inline-size: 0; color: inherit; }
+.spy .phead-stat:hover { text-decoration: none; }
+.spy .phead-stat:hover > span { color: var(--ink-2); }
+.spy .phead-stat > b { font-size: 26px; font-weight: 600; line-height: 34px; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; }
+.spy .phead-stat > span { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 15px; font-weight: 400; color: var(--dim); white-space: nowrap; }
+.spy .phead-stat > span .icon { color: var(--dim-2); }
+.spy .phead-stat > small { font-size: 11.5px; color: var(--dim-2); }
+.spy .phead-stat[data-tone="good"] > b { color: var(--good); }
+.spy .phead-stat[data-tone="bad"] > b { color: var(--bad); }
+.spy .phead-stat[data-tone="sec"] > b { color: var(--sec); }
+.spy .phead-stat[data-tone="war"] > b { color: var(--build-war); }
+.spy .phead-stat[data-tone="eco"] > b { color: var(--build-eco); }
+.spy .phead-stat[data-tone="hybrid"] > b { color: var(--build-hybrid); }
+.spy .phead-stat[data-tone="war"] > span .icon { color: var(--build-war); }
+.spy .phead-stat[data-tone="eco"] > span .icon { color: var(--build-eco); }
+.spy .phead-stat[data-tone="hybrid"] > span .icon { color: var(--build-hybrid); }
+.spy .phead-stat[data-tone="good"] > span .icon { color: var(--good); }
+.spy .phead-stat[data-tone="bad"] > span .icon { color: var(--bad); }
+
+/* A solid glyph carries its meaning in its own colour, so a figure's tone never repaints it: a buffed pill stays
+   green at zero and a debuffed one stays red. */
+.spy .icon-solid[data-icon="eco"] { color: var(--build-eco) !important; }
+.spy .icon-solid[data-icon="war"] { color: var(--build-war) !important; }
+.spy .icon-solid[data-icon="hybrid"] { color: var(--build-hybrid) !important; }
+.spy .icon-solid[data-icon="buff"] { color: var(--good) !important; }
+.spy .icon-solid[data-icon="debuff"] { color: var(--bad) !important; }
+.spy .phead-tabs { display: flex; margin-block-start: 0.55rem; }
+.spy .phead-tabs .tabs { margin: 0; inline-size: 100%; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07); }
+.spy .phead-tabs .tab { font-size: 13.5px; padding: 0.5rem 0.65rem; }
+@media (max-width: 60rem) {
+  .spy .phead-main { grid-template-columns: auto minmax(0, 1fr); gap: 0.55rem 1rem; }
+  .spy .phead-info { grid-column: 1 / -1; }
+  .spy .phead .spy-title, .spy .phead h1 { font-size: 30px; line-height: 36px; }
+}
+@media (max-width: 40rem) {
+  .spy .phead { padding: 0; }
+  .spy .phead-img, .spy .phead-img img, .spy .phead-img .img-fallback { inline-size: 64px; block-size: 64px; border-radius: 10px; }
+  .spy .phead-img[data-flag="true"] img, .spy .phead-img[data-flag="true"] .cflag, .spy .phead-img[data-flag="true"] .cflag-img { inline-size: 64px; block-size: 48px; }
+  .spy .phead .spy-title, .spy .phead h1 { font-size: 24px; line-height: 30px; }
+  .spy .phead-stat > b { font-size: 22px; line-height: 28px; }
+  .spy .phead-stat > span { font-size: 13.5px; }
+  .spy .phead-stats { gap: 0.3rem 0.85rem; }
+}
+
+/* The match column carries two flags and two country names, so it takes the width it needs. */
+.dtable.battles th:first-child, .dtable.battles td:first-child { inline-size: 46%; }
+.dtable.battles th:not(:first-child) { white-space: nowrap; }
+
+/* A deliberate placeholder for an entity the API gives no image for: a tinted tile with the section's icon. */
+.spy .phead-placeholder { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: var(--sec); }
+@media (max-width: 40rem) { .spy .phead-placeholder { inline-size: 64px; block-size: 64px; border-radius: 10px; } }
+
+/* The Discord button keeps white type in every state; the brand blue is the surface, never the text. */
+.spy .btn-discord, .spy a.btn-discord, .spy .phead .btn-discord { color: #fff; }
+.spy .btn-discord:hover, .spy a.btn-discord:hover { color: #fff; background: #4752c4; }
+
+/* Charts: four dashed horizontal gridlines, no frame, no vertical rules, a soft area under the line, small axis
+   labels. The series colour is the block's tone, so a chart never introduces a colour of its own. */
+.chart { margin: 0.6rem 0 0; display: grid; gap: 0.35rem; }
+.chart-plot { position: relative; padding-inline-start: 2.4rem; block-size: 100%; }
+.chart-y { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 2.2rem; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-block: 0.1rem; font-size: 10.5px; color: var(--dim-2); font-variant-numeric: tabular-nums; }
+.chart-svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.chart-svg line { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
+.chart-area { fill: currentColor; opacity: 0.14; }
+.chart-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chart[data-tone="sec"] { color: var(--sec); }
+.chart[data-tone="good"] { color: var(--good); }
+.chart[data-tone="bad"] { color: var(--bad); }
+.chart[data-tone="warm"] { color: #f5a623; }
+.chart-x { display: flex; justify-content: space-between; padding-inline-start: 2.4rem; font-size: 10.5px; color: var(--dim-2); }
+.chart-x span[data-at="end"] { text-align: end; }
+.chart-x span[data-at="mid"] { text-align: center; }
+
+/* A live battle card: the attacker on the left, the score and the round in the middle, the defender on the right,
+   and a quiet strip under it carrying the ground and the next update. One card per battle, nothing overlapping. */
+/* One quiet line under a section heading: what the block shows, in a sentence. */
+.sec-note { margin: -0.15rem 0 0.7rem; font-size: 12.5px; line-height: 1.5; color: var(--dim); max-inline-size: 62rem; }
+.battlecards { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 34rem)); }
+.battlecard { display: block; max-inline-size: 34rem; background: rgba(255, 255, 255, 0.02); color: inherit; text-decoration: none; }
+.battlecard:hover { background: rgba(255, 255, 255, 0.035); text-decoration: none; }
+.bc-main { display: grid; grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 1fr) 2.4rem; align-items: center; gap: 0.75rem; padding: 0.8rem 0.85rem 0.7rem; }
+.bc-side { display: grid; gap: 0.25rem; min-inline-size: 0; }
+.bc-side-r { justify-items: end; text-align: end; }
+.bc-top { display: inline-flex; align-items: center; gap: 0.5rem; min-inline-size: 0; }
+.bc-side-r .bc-top { flex-direction: row-reverse; }
+.bc-top .cflag, .bc-top .cflag-img { inline-size: 1.6rem; block-size: 1.15rem; border-radius: 2px; flex: none; }
+.bc-country { font-size: 17px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-sub { display: inline-flex; align-items: baseline; gap: 0.45rem; font-size: 12px; color: var(--dim); }
+.bc-role { color: var(--dim-2); }
+.bc-dmg b { color: var(--ink-2); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.bc-centre { display: grid; justify-items: center; gap: 0.1rem; text-align: center; min-inline-size: 6.5rem; }
+.bc-state { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim-2); }
+.bc-state[data-live="true"] { color: var(--good); }
+.bc-dot { inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; }
+.bc-score { display: inline-flex; align-items: center; gap: 0.45rem; }
+.bc-score b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 23px; font-weight: 600; line-height: 1.2; color: #fff; }
+.bc-score .icon { color: var(--dim-2); }
+.bc-line { font-size: 12px; color: var(--dim); }
+.bc-place { font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-inline-size: 100%; }
+.bc-more { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--dim-2); }
+.bc-more-t { writing-mode: vertical-rl; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; }
+.bc-head { display: inline-flex; align-items: baseline; gap: 0.5rem; }
+.bc-dash { color: var(--dim-2); }
+/* The strip under a card is the round's progress: each side advances from its own end toward the middle, up to the
+   round's cap. The side that reaches the cap first takes the round. */
+.bc-foot { display: block; padding: 0.5rem 0.85rem 0.6rem; font-size: 12px; color: var(--dim); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.bc-progress { display: flex; align-items: center; gap: 0.45rem; min-inline-size: 0; inline-size: 100%; }
+.bc-track { display: flex; flex: 1; min-inline-size: 4rem; block-size: 6px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.bc-half { display: flex; inline-size: 50%; block-size: 100%; }
+.bc-half[data-side="attacker"] { justify-content: flex-start; background: rgba(255, 90, 110, 0.1); }
+.bc-half[data-side="defender"] { justify-content: flex-end; background: rgba(25, 200, 255, 0.1); }
+.bc-half > i { display: block; block-size: 100%; }
+.bc-half[data-side="attacker"] > i { background: var(--build-war); }
+.bc-half[data-side="defender"] > i { background: var(--sec); }
+.bc-cap { font-size: 11px; color: var(--dim-2); }
+.bc-nocap { font-size: 12px; color: var(--dim-2); }
+.bc-tick { color: var(--dim); }
+@media (max-width: 40rem) {
+  .bc-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.55rem 0.75rem; }
+  .bc-side { grid-column: 1; grid-row: 1; }
+  .bc-side-r { grid-column: 2; grid-row: 1; }
+  .bc-centre { grid-column: 1 / -1; grid-row: 2; justify-items: start; text-align: start; min-inline-size: 0; }
+  .bc-more { display: none; }
+  .bc-foot { display: grid; gap: 0.35rem; }
+  .bc-track { max-inline-size: none; }
+}
+
+/* Stacked variant: the reference player profile keeps everything in one column - image, name, then the figures
+   listed under each other with the value first and its label beside it. */
+.spy .phead[data-stack="true"] .phead-main { grid-template-columns: minmax(0, 1fr); }
+.spy .phead[data-stack="true"] .phead-info { grid-column: 1 / -1; margin-block-start: 0.7rem; }
+.spy .phead[data-stack="true"] .phead-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, max-content)); gap: 0.55rem 1.6rem; }
+.spy .phead[data-stack="true"] .phead-img, .spy .phead[data-stack="true"] .phead-img img, .spy .phead[data-stack="true"] .phead-img .img-fallback { inline-size: 84px; block-size: 84px; border-radius: 12px; }
+
+/* Two action cards under the player's damage block: icon, title, one line, chevron. */
+.actioncards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.6rem; margin-block-start: 0.8rem; }
+.actioncard { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.85rem; background: rgba(255, 255, 255, 0.025); color: inherit; text-decoration: none; }
+.actioncard:hover { background: rgba(255, 255, 255, 0.05); text-decoration: none; }
+.actioncard .ac-icon { display: inline-grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 8px; background: rgba(25, 200, 255, 0.12); color: var(--sec); flex: none; }
+.actioncard .ac-body { display: grid; gap: 0.1rem; min-inline-size: 0; }
+.actioncard .ac-body b { font-size: 14px; font-weight: 700; }
+.actioncard .ac-body span { font-size: 12px; color: var(--dim-2); }
+.actioncard > .icon { color: var(--dim-2); flex: none; }
+
+/* Damage block: the flame sits left of the figure, the share sits right, and one thin gradient pill
+   carries the share. No card wrapper, no border: air and a single hairline only. */
+.dmgblk .dmgblk-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block-start: 0.15rem; }
+.dmgblk .dmgblk-left { display: grid; gap: 0.25rem; }
+.dmgblk .dmgblk-fig { display: inline-flex; align-items: center; gap: 0.6rem; }
+.dmgblk .dmgblk-flame { display: inline-flex; color: var(--build-war); filter: drop-shadow(1px 1px 0 #000); }
+.dmgblk .dmgblk-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 48px; line-height: 48px; letter-spacing: -1.2px; font-weight: 700; color: #ff637e; }
+.dmgblk .dmgblk-cap { font-size: 11.5px; letter-spacing: 0.275px; color: var(--dim-2); }
+.dmgblk .dmgblk-right { display: grid; justify-items: end; gap: 0.1rem; }
+.dmgblk .dmgblk-pct { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; line-height: 32px; font-weight: 700; color: #ff637e; }
+.dmgblk .dmgblk-of { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--dim-2); }
+.dmgblk .dmgblk-pill { block-size: 10px; margin-block-start: 1rem; border-radius: 9999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.dmgblk .dmgblk-pill > i { display: block; block-size: 100%; border-radius: 9999px; background: linear-gradient(to right, #ff2056 0%, #ffa1ad 100%); transition: inline-size 700ms ease-out; }
+.dmgblk .dmgblk-notes { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-block-start: 0.4rem; font-size: 11.5px; color: var(--dim-2); }
+.dmgblk .dmgblk-mid { text-align: center; }
+.dmgblk .dmgblk-best { text-align: end; }
+.dmgblk .dmgblk-best > b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink-2); }

@@ -11,6 +11,7 @@ import { getLocale, getMessages } from "@/i18n";
 import { getEquipmentFloor, getEquipmentOffers } from "@/lib/data/economy";
 import type { EquipmentOffer } from "@/lib/domain/economy";
 import { humanizeCode } from "@/lib/format";
+import { rarityColor } from "@/lib/rarity";
 import s from "./floor.module.css";
 import { BannerIcon, PageBanner } from "@/components/PageBanner";
 
@@ -49,7 +50,7 @@ export default async function FloorPage({ searchParams }: { searchParams: Promis
     const t = q.toString();
     return t ? `/equipment-floor?${t}` : "/equipment-floor";
   };
-  const tierPips = (r: string) => { const k = rarityRank(r); return k < 0 ? null : <span className={s.pips} role="img" aria-label={`${e.floorTier} ${k + 1} / ${RARITY_ORDER.length}`}>{RARITY_ORDER.map((_, i) => <i key={i} data-on={i <= k} />)}</span>; };
+  const tierPips = (r: string) => { const k = rarityRank(r); return k < 0 ? null : <span className={s.pips} role="img" aria-label={`${e.floorTier} ${k + 1} / ${RARITY_ORDER.length}`} style={{ ["--rc" as string]: rarityColor(r) }}>{RARITY_ORDER.map((_, i) => <i key={i} data-on={i <= k} />)}</span>; };
   return (
     <>
       <PageBanner badge={<BannerIcon name="box" />}
@@ -81,7 +82,7 @@ export default async function FloorPage({ searchParams }: { searchParams: Promis
               return (
                 <Link key={c.rarity} className={s.tile} href={`/equipment?slot=${encodeURIComponent(c.slot)}&rarity=${encodeURIComponent(c.rarity)}`} style={style} title={`${e.floorView}: ${term("slot", c.slot, d)} · ${label}`}>
                   <div className={s.top}>
-                    <span className={s.img}>{o ? <ItemIcon code={o.itemCode} size={44} /> : <Icon name="box" size={22} />}</span>
+                    <span className={s.img} data-rarity={c.rarity} style={{ ["--rc" as string]: rarityColor(c.rarity) }}>{o ? <ItemIcon code={o.itemCode} rarity={c.rarity} size={44} /> : <Icon name="box" size={22} />}</span>
                     <span className={s.rar}>{label}{tierPips(c.rarity)}</span>
                   </div>
                   <div className={s.price}><Money value={c.low} d={d} /></div>

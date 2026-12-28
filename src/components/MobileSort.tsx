@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 /** Sort control for phones, where table headers (and their sort buttons) are replaced by stacked cards. */
 export function MobileSort({ label, options, value, dir, onKey, onDir }: {
   label: string;
@@ -15,7 +16,7 @@ export function MobileSort({ label, options, value, dir, onKey, onDir }: {
           {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
         </select>
       </label>
-      <button type="button" className="btn-ghost" onClick={onDir} aria-label={`${label}: ${dir === "asc" ? "ascending" : "descending"}`}>{dir === "asc" ? "▲" : "▼"}</button>
+      <button type="button" className="btn-ghost" onClick={onDir} aria-label={`${label}: ${dir === "asc" ? "ascending" : "descending"}`}><Icon name={dir === "asc" ? "chevronup" : "chevrondown"} size={14} /></button>
     </div>
   );
 }

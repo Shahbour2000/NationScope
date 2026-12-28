@@ -57,7 +57,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
             return (
               <li key={o.offerId} className="icard">
                 <div className="ic-head">
-                  <ItemChip code={o.itemCode} d={d} />
+                  <ItemChip code={o.itemCode} d={d} rarity={o.rarity} />
                   {o.rarity ? <StatusBadge value={o.rarity} group="rarity" d={d} /> : null}
                 </div>
                 <div className="ic-sub">{o.slot ? <span>{term("slot", o.slot, d)}</span> : null}<span>{u.durability}: <b>{o.durability ?? "—"}</b></span></div>

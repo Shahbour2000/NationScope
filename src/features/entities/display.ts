@@ -1,5 +1,5 @@
 import type { Directory } from "@/lib/domain/directory";
-import { countryName, schemeColor } from "@/lib/domain/directory";
+import { countryName, regionName, schemeColor } from "@/lib/domain/directory";
 import { humanizeCode } from "@/lib/format";
 import type { Locale, Messages } from "@/i18n/messages";
 
@@ -29,4 +29,4 @@ export function itemName(code: string, d: Display): string {
   return humanizeCode(code);
 }
 
-export { countryName, schemeColor };
+export { countryName, regionName, schemeColor };

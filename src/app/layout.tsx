@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
 import Link from "next/link";
 import { AppShell, type NavGroup } from "@/components/AppShell";
 import { EnvBadge } from "@/components/EnvBadge";
@@ -11,6 +12,9 @@ import { diagnosticsEnabled } from "@/lib/diagnostics/probe";
 import "./globals.css";
 import "@/styles/polish.css";
 import "@/styles/spy.css";
+
+/** The reference site sets its figures in Geist (Google Fonts, OFL) with tabular figures; we use the same face for numerals. */
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "NationScope", template: "%s · NationScope" },
@@ -57,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ] },
   ];
   return (
-    <html lang={locale} dir={dirOf(locale)}>
+    <html lang={locale} dir={dirOf(locale)} className={geist.variable}>
       <body>
         <AppShell
           groups={groups}

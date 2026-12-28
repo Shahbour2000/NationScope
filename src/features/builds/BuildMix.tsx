@@ -3,6 +3,7 @@ import { loadBuilds } from "@/lib/data/players";
 import type { Messages } from "@/i18n/messages";
 import { summarizeBuilds, type BuildCounts, type BuildKind } from "./classify";
 import { citizenIdsOfCountries, mixHref, type MixEntity } from "./members";
+import { BuildMark } from "./BuildMark";
 import s from "./BuildMix.module.css";
 
 const KINDS = ["war", "eco", "hybrid"] as const;
@@ -20,11 +21,11 @@ export function BuildMixView({ counts, m, nl, pending, lowerBound, link }: { cou
     <div className={s.wrap}>
       <ul className={s.mix} data-state={pending ? "pending" : known ? "ready" : "unavailable"} aria-busy={pending || undefined}>
         {KINDS.map((k: BuildKind) => {
-          const inner = <><b>{known && counts ? nf.format(counts[k]) : "\u2014"}</b><span>{m[k]}</span></>;
+          const inner = <><BuildMark kind={k} size={15} /><b>{known && counts ? nf.format(counts[k]) : "\u2014"}</b><span className={s.lbl}>{m[k]}</span></>;
           return <li key={k} data-k={k}>{link && known ? <Link href={mixHref(link.entity, link.id, k)} className={s.hit} title={m.openList.replace("{kind}", m[k])}>{inner}</Link> : inner}</li>;
         })}
       </ul>
-      {lowerBound && known ? <small className={s.cov}>{m.lowerBound}</small> : null}
+      {lowerBound && known && counts && counts.classified < counts.total ? <small className={s.cov}>{m.lowerBound}</small> : null}
       {partial && counts ? <small className={s.cov}>{m.classifiedOf.replace("{c}", nf.format(counts.classified)).replace("{n}", nf.format(counts.total))}</small> : null}
     </div>
   );

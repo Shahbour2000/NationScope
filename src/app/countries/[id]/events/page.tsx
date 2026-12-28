@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Provenance } from "@/components/Provenance";
 import { Tabs } from "@/components/Tabs";
@@ -57,8 +58,8 @@ export default async function CountryHistoryPage({ params, searchParams }: { par
                           <span className={s.refs}>
                             {others.map((c) => <Link key={c} href={`/countries/${encodeURIComponent(c)}`} title={countryName(c, d.dir)}><Flag id={c} d={d} />{countryName(c, d.dir)}</Link>)}
                             {g.regionId && <Link href={`/regions/${encodeURIComponent(g.regionId)}`}>{humanizeCode(g.regionId)}</Link>}
-                            {g.battleId && <Link href={`/battles/${encodeURIComponent(g.battleId)}`}>{types.battle ?? "Battle"} →</Link>}
-                            {g.lawId && <Link href={`/laws/${encodeURIComponent(g.lawId)}`}>{types.law ?? "Law"} →</Link>}
+                            {g.battleId && <Link href={`/battles/${encodeURIComponent(g.battleId)}`}>{types.battle ?? "Battle"} <Icon name="arrowright" size={13} /></Link>}
+                            {g.lawId && <Link href={`/laws/${encodeURIComponent(g.lawId)}`}>{types.law ?? "Law"} <Icon name="arrowright" size={13} /></Link>}
                           </span>
                         ) : null;
                       })()}

@@ -27,8 +27,8 @@ export default async function TournamentDetailPage({ params }: { params: Promise
     // Only a genuine 404 (or no error at all) means "not found"; a rate limit, timeout or network failure must be reported as such.
     const e = detail.error;
     const isMissing = !e || (isApiError(e) && e.kind === "http" && e.status === 404);
-    if (!isMissing) return <><nav className={s.back}><Link href="/tournaments">← {t.back}</Link></nav><ApiErrorState error={e} retryLabel={m.common.retry} /></>;
-    return <><nav className={s.back}><Link href="/tournaments">← {t.back}</Link></nav><p className={s.empty}>{t.notFound}</p></>;
+    if (!isMissing) return <><nav className={s.back}><Link href="/tournaments"><Icon name="arrowleft" size={14} /> {t.back}</Link></nav><ApiErrorState error={e} retryLabel={m.common.retry} /></>;
+    return <><nav className={s.back}><Link href="/tournaments"><Icon name="arrowleft" size={14} /> {t.back}</Link></nav><p className={s.empty}>{t.notFound}</p></>;
   }
   const ed = detail.edition;
   const d = await getDisplay();
@@ -53,7 +53,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
   const nf = new Intl.NumberFormat(d.nl);
   return (
     <>
-      <nav className={s.back}><Link href="/tournaments">← {t.back}</Link></nav>
+      <nav className={s.back}><Link href="/tournaments"><Icon name="arrowleft" size={14} /> {t.back}</Link></nav>
       <PageBanner
         badge={<BannerIcon name="trophy" />}
         label={kindLabel}
