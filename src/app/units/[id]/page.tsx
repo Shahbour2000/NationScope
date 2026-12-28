@@ -109,19 +109,19 @@ export default async function UnitProfilePage({ params, searchParams }: { params
         title={unit.name}
         owner={owner ? <>{owner.avatar ? <RemoteImage src={owner.avatar} size={18} cls="nm-img" fallback={<Icon name="user" size={12} />} /> : <Icon name="user" size={12} />}<Link href={`/players/${encodeURIComponent(owner.id)}`} title={owner.name}>{owner.name}</Link><span>· {roleOf(owner.role)}</span></> : undefined}
         mini={[
-          ...(unit.hq.level !== null ? [{ icon: "hotspot" as const, value: unit.hq.level, title: u.hq }] : []),
-          ...(unit.dorm.level !== null ? [{ icon: "bed" as const, value: unit.dorm.level, title: u.dorm }] : []),
+          ...(unit.hq.level !== null ? [{ icon: "hq" as const, value: unit.hq.level, title: u.hq }] : []),
+          ...(unit.dorm.level !== null ? [{ icon: "dorm" as const, value: unit.dorm.level, title: u.dorm }] : []),
         ]}
         actions={<PinButton labels={m.pins} target={{ type: "unit", id: unit.id, name: unit.name, image: unit.logoSrc, href: base }} />}
         infoLabel={m.pagesUi.head.information}
         stats={[
           { label: u.members, value: <>{sum.count}{unit.capacity !== null ? <> / {unit.capacity}</> : null}</>, tone: "sec" },
-          { label: m.builds.eco, value: ecoCount, href: `${base}?tab=members&build=eco`, icon: "coins", tone: "eco" },
+          { label: m.builds.eco, value: ecoCount, href: `${base}?tab=members&build=eco`, icon: "eco", tone: "eco" },
           { label: m.builds.war, value: warCount, href: `${base}?tab=members&build=war`, icon: "war", tone: "war" },
-          { label: m.builds.hybrid, value: hybridCount, href: `${base}?tab=members&build=hybrid`, icon: "shuffle", tone: "hybrid" },
-          { label: u.buffs, value: buffKnown === 0 ? null : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "pill", row: 2 },
-          { label: u.debuffs, value: buffKnown === 0 ? null : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "pill", row: 2 },
-          { label: s.online, value: sum.onlineKnown > 0 ? sum.online : null, tone: sum.online > 0 ? "good" : undefined, row: 2 },
+          { label: m.builds.hybrid, value: hybridCount, href: `${base}?tab=members&build=hybrid`, icon: "hybrid", tone: "hybrid" },
+          { label: u.buffs, value: buffKnown === 0 ? null : buffCount, tone: buffCount > 0 ? "good" : undefined, icon: "buff", row: 2 },
+          { label: u.debuffs, value: buffKnown === 0 ? null : debuffCount, tone: debuffCount > 0 ? "bad" : undefined, icon: "debuff", row: 2 },
+          { label: s.online, value: sum.onlineKnown > 0 ? sum.online : null, tone: sum.online > 0 ? "good" : undefined, icon: "online", row: 2 },
         ]}
         tabs={<Tabs label={u.overview} items={[
           { href: base, label: u.overview, current: tab === "overview" },
@@ -202,8 +202,8 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                 <h2 className="scard-h"><span>{u.members}</span><small>{sum.count}{unit.capacity !== null ? ` / ${unit.capacity}` : ""}</small></h2>
                 <div className="tilegrid">
                   <div className="stat2"><span className="kpi-body"><span className="kpi-label">{s.online}</span><span className="kpi-val">{sum.onlineKnown > 0 ? sum.online : "—"}</span></span></div>
-                  <div className="stat2"><span className="kpi-body"><span className="kpi-label"><Icon name="pill" size={11} /> {u.buffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : buffCount}</span></span></div>
-                  <div className="stat2"><span className="kpi-body"><span className="kpi-label"><Icon name="skull" size={11} /> {u.debuffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : debuffCount}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label"><Icon name="buff" size={12} /> {u.buffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : buffCount}</span></span></div>
+                  <div className="stat2"><span className="kpi-body"><span className="kpi-label"><Icon name="debuff" size={12} /> {u.debuffs}</span><span className="kpi-val">{buffKnown === 0 ? "—" : debuffCount}</span></span></div>
                 </div>
               </section>
 

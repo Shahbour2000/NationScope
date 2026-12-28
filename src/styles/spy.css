@@ -937,6 +937,14 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .spy .phead-stat[data-tone="hybrid"] > span .icon { color: var(--build-hybrid); }
 .spy .phead-stat[data-tone="good"] > span .icon { color: var(--good); }
 .spy .phead-stat[data-tone="bad"] > span .icon { color: var(--bad); }
+
+/* A solid glyph carries its meaning in its own colour, so a figure's tone never repaints it: a buffed pill stays
+   green at zero and a debuffed one stays red. */
+.spy .icon-solid[data-icon="eco"] { color: var(--build-eco) !important; }
+.spy .icon-solid[data-icon="war"] { color: var(--build-war) !important; }
+.spy .icon-solid[data-icon="hybrid"] { color: var(--build-hybrid) !important; }
+.spy .icon-solid[data-icon="buff"] { color: var(--good) !important; }
+.spy .icon-solid[data-icon="debuff"] { color: var(--bad) !important; }
 .spy .phead-tabs { display: flex; margin-block-start: 0.55rem; }
 .spy .phead-tabs .tabs { margin: 0; inline-size: 100%; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07); }
 .spy .phead-tabs .tab { font-size: 13.5px; padding: 0.5rem 0.65rem; }
