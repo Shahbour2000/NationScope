@@ -647,3 +647,6 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .spy .regcell small { color: var(--dim-2); font-size: 11px; }
 .spy .rng { color: var(--ink-2); white-space: nowrap; }
 @media (max-width: 560px) { .spy .mover { grid-template-columns: minmax(0, 1fr) auto auto; } .spy .mover-vol { display: none; } }
+
+.spy .mover-name { color: var(--ink); text-decoration: none; font-weight: 550; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spy .mover-name:hover { color: var(--sec); }

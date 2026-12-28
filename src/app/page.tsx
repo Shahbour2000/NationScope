@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { StateMessage } from "@/components/StateMessage";
 import { getDisplay } from "@/features/entities/display.server";
-import { ActiveBattles, HeroKpi, KpiSkeleton, LatestEvents, TopCountries, TopPlayers, WorldStats } from "@/features/overview/sections";
+import { ActiveBattles, BiggestBattles, HeroKpi, KpiSkeleton, LatestEvents, MarketMoves, TopCountries, TopPlayers, WorldStats } from "@/features/overview/sections";
 import { getLocale, getMessages } from "@/i18n";
 import { ConfigError, getConfig } from "@/lib/config/env";
 
@@ -28,7 +28,7 @@ export default async function OverviewPage() {
           <h1 id="hero-h" className="hero-title" dir="ltr">Nation<b>Scope</b></h1>
           <p className="hero-lead">{o.tagline}</p>
           <div className="kpis">
-            {(["countries", "alliances", "citizens"] as const).map((k) => <Suspense key={k} fallback={<KpiSkeleton />}><HeroKpi kind={k} ctx={ctx} /></Suspense>)}
+            {(["countries", "citizens", "regions", "alliances", "battles"] as const).map((k) => <Suspense key={k} fallback={<KpiSkeleton />}><HeroKpi kind={k} ctx={ctx} /></Suspense>)}
           </div>
         </div>
         {/* decorative; empty alt */}
@@ -43,6 +43,8 @@ export default async function OverviewPage() {
         <section className="panel p-players"><header><h2>{o.topPlayers}</h2>{more("/rankings/playerDamage")}</header><Suspense fallback={<Block />}><TopPlayers ctx={ctx} /></Suspense></section>
         <section className="panel p-events"><header><h2>{o.recentEvents}</h2>{more("/history")}</header><Suspense fallback={<Block />}><LatestEvents ctx={ctx} /></Suspense></section>
         <section className="panel p-stats"><header><h2>{o.worldStats}</h2></header><Suspense fallback={<Block />}><WorldStats ctx={ctx} /></Suspense></section>
+        <section className="panel p-allbattles"><header><h2>{o.biggestBattles}</h2>{more("/battles")}</header><Suspense fallback={<Block />}><BiggestBattles ctx={ctx} /></Suspense></section>
+        <section className="panel p-moves"><header><h2>{o.marketMoves}</h2>{more("/market")}</header><Suspense fallback={<Block />}><MarketMoves ctx={ctx} /></Suspense></section>
       </div>
     </div>
   );
