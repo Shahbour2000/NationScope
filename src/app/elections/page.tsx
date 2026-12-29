@@ -40,7 +40,12 @@ export default async function ElectionsIndex() {
             const visible = rows.filter((c) => !c.withdrawn && !c.disqualified).slice(0, 6);
             // The phone row carries the whole election in two lines: what it was, how it ended, when, and who led it.
             const statusText = e.status ? (m.electionPage.status as Record<string, string>)[e.status] ?? humanizeCode(e.status) : "";
-            const when = e.finishedAt ? new Date(e.finishedAt).toLocaleDateString(d.nl, { year: "numeric", month: "short", day: "numeric" }) : "";
+            // The closing date as three explicit parts: day, month, year. One formatted string lets the bidi algorithm
+            // reorder the number against the month, which reads as a scrambled date in Arabic.
+            const when = e.finishedAt
+              ? [new Intl.DateTimeFormat(d.nl, { day: "numeric" }), new Intl.DateTimeFormat(d.nl, { month: "long" }), new Intl.DateTimeFormat(d.nl, { year: "numeric" })]
+                .map((f) => f.format(new Date(e.finishedAt as string)))
+              : null;
             const leadC = winners[0] ?? visible[0];
             const leadShare = leadC ? voteSharePct(leadC, e) : null;
             const lead = leadC ? `${leadC.username}${leadShare != null ? ` · ${leadShare}%` : ""}` : e.partyName ?? "";
@@ -54,7 +59,7 @@ export default async function ElectionsIndex() {
                   </span>
                   <span className="ec-row-meta">
                     {statusText ? <span className="ec-pill">{statusText}</span> : null}
-                    {when ? <time className="ec-row-when" dir="ltr" dateTime={e.finishedAt ?? undefined}>{when}</time> : null}
+                    {when ? <time className="ec-row-when" dateTime={e.finishedAt ?? undefined}>{when.map((part) => <bdi key={part}>{part}</bdi>)}</time> : null}
                   </span>
                   <span className="ec-row-lead"><bdi>{lead}</bdi></span>
                 </label>

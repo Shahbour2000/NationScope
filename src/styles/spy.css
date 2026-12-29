@@ -1447,7 +1447,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .ec-sep { margin-inline: 0.4rem; color: var(--dim-2); }
   .ec-row-meta { grid-area: meta; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
   .ec-pill { font-size: 10.5px; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--dim); }
-  .ec-row-when { font-size: 11.5px; color: var(--dim-2); font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+  .ec-row-when { display: inline-flex; gap: 0.25rem; font-size: 11.5px; color: var(--dim-2); font-variant-numeric: tabular-nums; }
   .ec-row-lead {
     grid-area: lead;
     min-inline-size: 0;
