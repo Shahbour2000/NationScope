@@ -56,7 +56,7 @@ export default async function ElectionsIndex() {
                     {statusText ? <span className="ec-pill">{statusText}</span> : null}
                     {when ? <time className="ec-row-when" dir="ltr" dateTime={e.finishedAt ?? undefined}>{when}</time> : null}
                   </span>
-                  <span className="ec-row-lead" dir="auto">{lead}</span>
+                  <span className="ec-row-lead"><bdi>{lead}</bdi></span>
                 </label>
                 <div className="ec-body">
                 <h2 className="scard-h">

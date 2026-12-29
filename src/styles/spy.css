@@ -1448,6 +1448,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .ec-row-lead {
     grid-area: lead;
     min-inline-size: 0;
+    text-align: start;
     font-size: 12px;
     color: var(--dim);
     white-space: nowrap;
