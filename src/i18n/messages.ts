@@ -338,6 +338,11 @@ export const en = {
     back: "All articles", notFound: "This newspaper could not be found.", notRecognised: "The API answered, but the response is not a newspaper this page can read.", owner: "Published by", subscribers: "Subscribers", articles: "Articles", noArticles: "No articles are listed for this newspaper.",
     skipped: "{n} articles could not be read and were left out.", listNote: "Only the articles the API returned with the newspaper are shown.", noInfo: "The API returned no description for this newspaper.",
   },
+  electionsPage: {
+    kicker: "Politics", title: "Elections", note: "Every closed election, with the candidates, their votes and who took the seats.",
+    details: "Details", party: "Party", seats: "Seats", ballots: "Ballots cast", candidates: "Candidates", closed: "Closed", winner: "Winner",
+    none: "No election has closed yet.", noVotes: "The API does not publish the vote counts for this election.",
+  },
   electionPage: {
     back: "Country elections", notFound: "This election could not be found.", notRecognised: "The API answered, but the response is not an election this page can read.",
     status: { candidacy: "Candidacy open", voting: "Voting open", finished: "Finished", cancelled: "Cancelled" }, kind: { presidential: "Presidential election", congress: "Congress election" },
@@ -903,6 +908,11 @@ export const ar: Messages = {
   newspaperPage: {
     back: "كل المقالات", notFound: "تعذّر العثور على هذه الصحيفة.", notRecognised: "ردّ الخادم، لكن الاستجابة ليست صحيفة تستطيع هذه الصفحة قراءتها.", owner: "يصدرها", subscribers: "المشتركون", articles: "المقالات", noArticles: "لا توجد مقالات مدرجة لهذه الصحيفة.",
     skipped: "تعذّرت قراءة {n} مقالًا وتم استبعادها.", listNote: "تُعرض فقط المقالات التي أعادها الخادم مع الصحيفة.", noInfo: "لم يُعِد الخادم وصفًا لهذه الصحيفة.",
+  },
+  electionsPage: {
+    kicker: "السياسة", title: "الانتخابات", note: "كل انتخابات منتهية، مع المرشحين وأصواتهم ومن حصل على المقاعد.",
+    details: "التفاصيل", party: "الحزب", seats: "المقاعد", ballots: "أوراق التصويت", candidates: "المرشحون", closed: "أُغلقت", winner: "الفائز",
+    none: "لم تُغلق أي انتخابات بعد.", noVotes: "الواجهة لا تنشر عدد الأصوات لهذه الانتخابات.",
   },
   electionPage: {
     back: "انتخابات الدولة", notFound: "تعذّر العثور على هذه الانتخابات.", notRecognised: "ردّ الخادم، لكن الاستجابة ليست انتخابات تستطيع هذه الصفحة قراءتها.",

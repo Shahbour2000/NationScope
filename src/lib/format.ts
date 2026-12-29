@@ -5,11 +5,15 @@ export function formatMoney(value: string | null | undefined, locale = "en-US"):
   if (value === null || value === undefined) return null;
   let v: bigint;
   try { v = parseMoney(value); } catch { return null; }
+  // Money reads at two decimals: the API's four are rounded half-up, not cut, so 1.4199 is 1.42 and never 1.41.
   const raw = formatGold(v, { decimals: 4, group: false });
   const [whole = "0", frac = ""] = raw.split(".");
-  const trimmed = frac.replace(/0+$/, "").padEnd(2, "0");
-  const grouped = new Intl.NumberFormat(locale).format(BigInt(whole.replace("-", "") || "0"));
-  return `${whole.startsWith("-") ? "-" : ""}${grouped}.${trimmed}`;
+  const negative = whole.startsWith("-");
+  const scaled = BigInt(whole.replace("-", "") || "0") * 10000n + BigInt((frac + "0000").slice(0, 4));
+  const rounded = (scaled + 50n) / 100n;
+  const grouped = new Intl.NumberFormat(locale).format(rounded / 100n);
+  const cents = (rounded % 100n).toString().padStart(2, "0");
+  return `${negative ? "-" : ""}${grouped}.${cents}`;
 }
 
 /** Compact, locale-aware UTC timestamp. */

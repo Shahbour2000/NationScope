@@ -91,6 +91,12 @@ export const getHistory = cache(async () => {
   return { ...parseRows(asRecord(data).items, historyItemSchema), meta };
 });
 
+/** The world feed narrowed to one event type, newest first. */
+export const getHistoryByType = cache(async (type: "ownership" | "treaty" | "battle" | "election" | "law" | "tournament") => {
+  const { data, meta } = await get(endpoints.history({ type }));
+  return { ...parseRows(asRecord(data).items, historyItemSchema), meta };
+});
+
 export const getArticles = cache(async () => {
   const { data, meta } = await get(endpoints.articles());
   return { ...parseRows(asRecord(data).items, articleSchema), meta };

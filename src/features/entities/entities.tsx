@@ -65,7 +65,8 @@ export function StatusBadge({ value, d, group = "status" }: { value: string | nu
 export function Money({ value, d }: { value: string | null | undefined; d: Display }) {
   const f = formatMoney(value, d.nl);
   if (f === null) return <span className="chip">{d.m.ui.missing}</span>;
-  return <span className="money" title={`${d.m.ui.gold}`}><Icon name="coins" size={14} /> {f}</span>;
+  // The full value the API sent stays on the title, so rounding never hides what was actually there.
+  return <span className="money" title={value != null ? `${value} ${d.m.ui.gold}` : undefined}><Icon name="coins" size={14} /> {f}</span>;
 }
 
 export function Dt({ iso, d }: { iso: string | null | undefined; d: Display }) {
