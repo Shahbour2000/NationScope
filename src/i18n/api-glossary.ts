@@ -88,7 +88,7 @@ const EMBASSY: Record<string, string> = {
  */
 const PATTERNS: { re: RegExp; ar: (g: string[]) => string }[] = [
   // "Egypt and Spain: embassy.opened" - a code we do not know renders empty, so the English is kept
-  { re: /^(.+?) and (.+?): (\w+\.\w+)$/i, ar: (g) => (EMBASSY[(g[2] ?? "").toLowerCase()] ?? "").replace("{a}", g[0]).replace("{b}", g[1]) },
+  { re: /^(.+?) and (.+?): (\w+\.\w+)$/i, ar: (g) => (EMBASSY[(g[2] ?? "").toLowerCase()] ?? "").replace("{a}", g[0] ?? "").replace("{b}", g[1] ?? "") },
   // "An alliance enacted: Expel member" - the actor is a body, not a country
   { re: /^An alliance enacted: (.+)$/, ar: (g) => `سنّ تحالف: ${lawName(null, g[0]) ?? g[0]}` },
   // "Qatar: alliance.invited"
