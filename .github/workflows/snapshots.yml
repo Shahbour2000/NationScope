@@ -1,0 +1,58 @@
+name: snapshots
+
+# Collects the data the heavy pages read, outside any page render.
+# The results land on the `data` branch (never on main), so the site reads a static
+# file instead of calling the game API per visitor: no request cost, no rate-limit risk.
+on:
+  push:
+    paths:
+      - "scripts/snapshot.mjs"
+      - ".github/workflows/snapshots.yml"
+  schedule:
+    - cron: "17 1 * * *"   # daily, after the game's UTC day boundary
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshots
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The collector keeps every response it has already read. Restoring the cache
+      # means a daily run only fetches what changed, instead of the whole world again.
+      - uses: actions/cache@v4
+        with:
+          path: .snapshot-cache
+          key: snapshot-${{ github.run_id }}
+          restore-keys: |
+            snapshot-
+      - name: Collect (resumes where the last pass stopped)
+        run: |
+          for part in countries records market companies citizens; do
+            for attempt in 1 2 3 4 5; do
+              node scripts/snapshot.mjs --part=$part --pace=50 --max-seconds=600 && break
+              echo "$part pass $attempt finished early, continuing"
+            done
+          done
+      - name: Publish to the data branch
+        run: |
+          set -e
+          out=/tmp/data
+          rm -rf "$out" && mkdir -p "$out/snapshots"
+          cp snapshots/*.json "$out/snapshots/"
+          cd "$out"
+          git init -q
+          git checkout -q -b data
+          git add .
+          git -c user.name="nationscope-snapshot" -c user.email="actions@users.noreply.github.com" commit -q -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
