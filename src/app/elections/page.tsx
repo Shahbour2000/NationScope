@@ -17,7 +17,7 @@ const SHOWN = 10;
 
 export default async function ElectionsIndex() {
   const m = getMessages(await getLocale());
-  const t = m.electionsPage;
+  const t = m.electionsIndex;
   const d = await getDisplay();
   const nf = new Intl.NumberFormat(d.nl);
 
