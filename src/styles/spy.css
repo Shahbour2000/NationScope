@@ -480,8 +480,15 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 }
 .spy .btn:hover, .spy .btn-ghost:hover { border-color: var(--sec-30); color: #fff; }
 .spy .btn[data-tone="primary"] { background: var(--sec-12); border-color: var(--sec-30); color: var(--sec); }
-.spy .field { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--edge-2); border-radius: 7px; font-size: 13px; }
-.spy .field:focus-visible { border-color: var(--sec-30); box-shadow: none; }
+/* The filter box on this surface is the same box as everywhere else: a dark surface, one hairline, a 10px radius and
+   a single chevron, with the control inside it flat. Written here with the surface's own prefix so it outranks the
+   plain .field rule that would otherwise keep the old 7px box. */
+.spy .field { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge); border-radius: 10px; font-size: 13px; }
+.spy .field:hover { border-color: var(--edge-2); background: rgba(255, 255, 255, 0.06); }
+.spy .field:focus-within, .spy .field:focus-visible { border-color: var(--sec-45); box-shadow: 0 0 0 3px var(--sec-12); }
+.spy .field select, .spy .field input { appearance: none; -webkit-appearance: none; inline-size: 100%; min-block-size: 2rem; padding: 0 1.5rem 0 0; font: inherit; font-size: 13px; color: var(--ink-2); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b9ab5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.15rem center / 14px 14px; border: 0; border-radius: 0; outline: 0; cursor: pointer; }
+[dir="rtl"] .spy .field select, [dir="rtl"] .spy .field input { padding: 0 0 0 1.5rem; background-position: left 0.15rem center; }
+.spy .field option { background: #0b1120; color: var(--ink-2); }
 .spy .seg { border: 1px solid var(--edge); border-radius: 8px; background: transparent; gap: 0.15rem; padding: 0.15rem; }
 .spy .seg a { border-radius: 6px; font-size: 12.5px; }
 .spy .seg a[aria-current="page"] { background: var(--sec-12); box-shadow: inset 0 0 0 1px var(--sec-30); color: #fff; }
