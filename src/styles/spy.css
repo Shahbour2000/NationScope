@@ -1393,7 +1393,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   /* Four labels have to sit in 348px: the strip tightens its own type and padding rather than scrolling, so no tab
      is ever half-cut at the edge. */
   .econ-tabs { display: flex; gap: 0.2rem; margin-block: 0.6rem 0.2rem; }
-  .econ-tabs .tab { padding-inline: 0.45rem; font-size: 12px; white-space: nowrap; }
+  .econ-tabs .tab { padding-inline: 0.38rem; font-size: 12px; white-space: nowrap; }
   .econ-flow [data-hub] { display: none; }
   .econ-flow[data-tab="market"] [data-hub="market"],
   .econ-flow[data-tab="jobs"] [data-hub="jobs"],
