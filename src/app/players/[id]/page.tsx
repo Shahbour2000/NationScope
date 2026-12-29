@@ -179,11 +179,13 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
                   labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.notePlayer, date: m.damageBlock.date, damage: m.damageBlock.damage, ofWeek: m.damageBlock.ofWeek, notYet: m.damageBlock.notYet }}
                 />
               ) : null}
-              <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
-                {damageCells.filter((x) => !(showDamage && x.label === s.daily)).map((x) => (
-                  <div key={x.label}><dt>{x.label}</dt><dd title={x.v ?? undefined}>{x.v != null ? nf.format(BigInt(x.v)) : "—"}</dd></div>
-                ))}
-              </dl>
+              {showDamage ? null : (
+                <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
+                  {damageCells.map((x) => (
+                    <div key={x.label}><dt>{x.label}</dt><dd title={x.v ?? undefined}>{x.v != null ? nf.format(BigInt(x.v)) : "—"}</dd></div>
+                  ))}
+                </dl>
+              )}
               {eco || ecoRecent ? (
                 <>
                   <h3 className="scard-h" style={{ marginBlockStart: "0.9rem" }}><span><Icon name="coins" size={14} />{pp.economyTitle}</span>{eco?.from ? <small>{pp.since} {when(eco.from)}</small> : null}</h3>
