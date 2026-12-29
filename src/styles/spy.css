@@ -522,8 +522,6 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 
 /* ---------- rows and lists ---------- */
 .spy .ranklist li, .spy .eventlist li { border-block-end: 1px solid rgba(255, 255, 255, 0.04); padding-block: 0.45rem; }
-.spy .rk { background: transparent; border: 1px solid var(--edge-2); border-radius: 5px; font-size: 10.5px; color: var(--dim-2); }
-.spy .rk[data-top="true"] { background: rgba(245, 166, 35, 0.12); border-color: rgba(245, 166, 35, 0.3); color: #ffb938; }
 .spy .ev-title { font-size: 13px; }
 .spy .ev-text small { font-size: 11px; color: var(--dim-2); }
 .spy .tl-item { border-block-end: 1px solid rgba(255, 255, 255, 0.04); }
