@@ -490,6 +490,10 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 .spy .field input { inline-size: 100%; min-block-size: 2.625rem; padding: 0; font: inherit; font-size: 13px; color: var(--ink-2); background: transparent; border: 0; border-radius: 0; outline: 0; }
 [dir="rtl"] .spy .field select { padding: 0 0 0 1.5rem; background-position: left 0.15rem center; }
 .spy .field option { background: #0b1120; color: var(--ink-2); }
+/* A select that carries the class itself, rather than sitting inside a labelled box, keeps its chevron: the surface's
+   own .field rule sets the background shorthand, and a shorthand would wipe the arrow a plainer selector drew. */
+.spy select.field { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b9ab5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.15rem center; background-size: 14px 14px; padding: 0 1.5rem 0 0.2rem; min-block-size: 2.625rem; }
+[dir="rtl"] .spy select.field { background-position: left 0.15rem center; padding: 0 0.2rem 0 1.5rem; }
 .spy .seg { border: 1px solid var(--edge); border-radius: 8px; background: transparent; gap: 0.15rem; padding: 0.15rem; }
 .spy .seg a { border-radius: 6px; font-size: 12.5px; }
 .spy .seg a[aria-current="page"] { background: var(--sec-12); box-shadow: inset 0 0 0 1px var(--sec-30); color: #fff; }
