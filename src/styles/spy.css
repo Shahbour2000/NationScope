@@ -1251,7 +1251,9 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 }
 
 /* Elections index: one quiet block per closed election, the candidates as a vote list under it. */
-.eclist { display: grid; gap: 0.9rem; }
+.eclist { display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); }
+/* One track that can shrink: a row inside a card must not be able to widen the list past the page. */
+.eclist > * { min-inline-size: 0; }
 .eclist .scard { margin: 0; }
 .eclist-win { margin: 0.5rem 0 0; font-size: 12.5px; color: var(--dim); }
 .eclist-win b { color: var(--ink-2); }
@@ -1382,3 +1384,81 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .econhub > * { min-inline-size: 0; }
 .econhub > .tabs { margin-block: 0.1rem 0.2rem; }
 @media (max-width: 40rem) { .econhub { gap: 0.7rem; } }
+
+/* ---------- the economy hub on a phone ----------
+   Five sections stacked made a 5000px page. On a phone the hub carries a tab strip and one section shows at a time; on a
+   wide screen nothing changes, because the strip is hidden and every section is in the flow as before. */
+.econ-tabs { display: none; }
+@media (max-width: 48rem) {
+  /* Four labels have to sit in 348px: the strip tightens its own type and padding rather than scrolling, so no tab
+     is ever half-cut at the edge. */
+  .econ-tabs { display: flex; gap: 0.2rem; margin-block: 0.6rem 0.2rem; }
+  .econ-tabs .tab { padding-inline: 0.38rem; font-size: 12px; white-space: nowrap; }
+  .econ-flow [data-hub] { display: none; }
+  .econ-flow[data-tab="market"] [data-hub="market"],
+  .econ-flow[data-tab="jobs"] [data-hub="jobs"],
+  .econ-flow[data-tab="companies"] [data-hub="companies"],
+  .econ-flow[data-tab="equipment"] [data-hub="equipment"] { display: block; }
+  .econ-flow > [data-hub] { margin-block-end: 0.9rem; }
+}
+
+/* ---------- a wide data table keeps its first column ----------
+   The same rule the members table already had: while the box scrolls sideways the row keeps its identity. */
+@media (max-width: 48rem) {
+  .spy .tablewrap .dtable { border-collapse: separate; border-spacing: 0; }
+  .spy .tablewrap .dtable th:first-child, .spy .tablewrap .dtable td:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    background: var(--s1);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* ---------- the elections index on a phone ----------
+   Each election is two lines: what it was and where, with its state and closing date on the other end of that line, then
+   the leader and their share on a line of its own. Every cell is bounded and cuts at its end only, so nothing overlaps.
+   The closing date lives in the row on a phone, so the open card does not print it a second time. Above the phone the row
+   is not rendered and the card reads exactly as it did. */
+.ec-toggle { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
+.ec-row { display: none; }
+@media (max-width: 48rem) {
+  .ecard { position: relative; padding-block-start: 0.15rem; }
+  .ec-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "type meta" "lead lead";
+    align-items: center;
+    gap: 0.3rem 0.6rem;
+    padding-block: 0.55rem;
+    cursor: pointer;
+  }
+  .ec-row-main {
+    grid-area: type;
+    min-inline-size: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ec-row-main small { font-size: 11.5px; font-weight: 400; color: var(--dim-2); }
+  .ec-sep { margin-inline: 0.4rem; color: var(--dim-2); }
+  .ec-row-meta { grid-area: meta; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+  .ec-pill { font-size: 10.5px; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--dim); }
+  .ec-row-when { display: inline-flex; gap: 0.25rem; font-size: 11.5px; color: var(--dim-2); font-variant-numeric: tabular-nums; }
+  .ec-row-lead {
+    grid-area: lead;
+    min-inline-size: 0;
+    text-align: start;
+    font-size: 12px;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ec-body { display: none; }
+  .ec-toggle:checked ~ .ec-body { display: block; }
+  .ec-body .ec-dup { display: none; }
+}

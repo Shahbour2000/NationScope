@@ -100,7 +100,7 @@ export async function WorldStats({ ctx }: { ctx: Ctx }) {
   return (
     <div className="stats2">
       {cell("users", "blue", t.citizens, c.status === "fulfilled" ? nf.format(c.value.countries.reduce((n, x) => n + (x.citizens ?? 0), 0)) : null, "/countries")}
-      {cell("factory", "gold", t.companies, co.status === "fulfilled" && co.value.totals ? nf.format(co.value.totals.companies) : null, "/company-stats")}
+      {cell("factory", "gold", t.companies, co.status === "fulfilled" && co.value.totals ? nf.format(co.value.totals.companies) : null, "/economy/companies/stats")}
       {cell("unit", "purple", t.units, u.status === "fulfilled" ? nf.format(u.value.units.length) : null, "/units")}
     </div>
   );
