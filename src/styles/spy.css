@@ -1409,3 +1409,31 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
   }
 }
+
+/* ---------- the elections index on a phone ----------
+   Each election becomes two lines that carry the whole thing at a glance: what it was, how it ended, when it closed and
+   who led it. Tapping the row opens the same card the wide screen shows, with every figure and every vote still there.
+   Above the phone the row is not rendered at all and the card reads exactly as before. */
+.ec-toggle { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
+.ec-row { display: none; }
+@media (max-width: 48rem) {
+  .ecard { position: relative; padding-block-start: 0.15rem; }
+  .ec-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "type status icon" "when lead icon";
+    align-items: center;
+    gap: 0.15rem 0.55rem;
+    padding-block: 0.55rem;
+    cursor: pointer;
+  }
+  .ec-row-main { grid-area: type; font-size: 13.5px; font-weight: 600; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ec-row-main small { margin-inline-start: 0.35rem; font-size: 11.5px; font-weight: 400; color: var(--dim-2); }
+  .ec-row-status { grid-area: status; font-size: 11px; color: var(--dim-2); }
+  .ec-row-when { grid-area: when; font-size: 11.5px; color: var(--dim-2); font-variant-numeric: tabular-nums; }
+  .ec-row-lead { grid-area: lead; justify-self: end; max-inline-size: 12rem; font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ec-row > .icon { grid-area: icon; color: var(--dim-2); transition: transform 0.15s ease; }
+  .ec-toggle:checked ~ .ec-row > .icon { transform: rotate(180deg); }
+  .ec-body { display: none; }
+  .ec-toggle:checked ~ .ec-body { display: block; }
+}

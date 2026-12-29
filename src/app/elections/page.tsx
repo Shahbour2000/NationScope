@@ -38,8 +38,23 @@ export default async function ElectionsIndex() {
             const { rows } = readCandidates(e);
             const winners = rows.filter((c) => c.elected);
             const visible = rows.filter((c) => !c.withdrawn && !c.disqualified).slice(0, 6);
+            // The phone row carries the whole election in two lines: what it was, how it ended, when, and who led it.
+            const statusText = e.status ? (m.electionPage.status as Record<string, string>)[e.status] ?? humanizeCode(e.status) : "";
+            const when = e.finishedAt ? new Date(e.finishedAt).toLocaleDateString(d.nl, { year: "numeric", month: "short", day: "numeric" }) : "";
+            const leadC = winners[0] ?? visible[0];
+            const leadShare = leadC ? voteSharePct(leadC, e) : null;
+            const lead = leadC ? `${leadC.username}${leadShare != null ? ` · ${leadShare}%` : ""}` : e.partyName ?? "";
             return (
-              <section className="scard" key={e.id} aria-label={title(e)}>
+              <section className="scard ecard" key={e.id} aria-label={title(e)}>
+                <input type="checkbox" id={`ec-${e.id}`} className="ec-toggle" />
+                <label htmlFor={`ec-${e.id}`} className="ec-row">
+                  <span className="ec-row-main" dir="auto">{title(e)}{e.countryId ? <small>{countryName(e.countryId, d.dir)}</small> : null}</span>
+                  <span className="ec-row-status">{statusText}</span>
+                  <span className="ec-row-when">{when}</span>
+                  <span className="ec-row-lead" dir="auto">{lead}</span>
+                  <Icon name="chevrondown" size={16} />
+                </label>
+                <div className="ec-body">
                 <h2 className="scard-h">
                   <span><Icon name="scale" size={14} />{title(e)}{e.countryId ? <small>{countryName(e.countryId, d.dir)}</small> : null}</span>
                   <Link href={`/elections/${encodeURIComponent(e.id)}`}>{t.details}</Link>
@@ -68,6 +83,7 @@ export default async function ElectionsIndex() {
                   </ul>
                 ) : null}
                 {e.tallyHidden || e.ballotsCast == null ? <p className="hint">{t.noVotes}</p> : null}
+                </div>
               </section>
             );
           })}
