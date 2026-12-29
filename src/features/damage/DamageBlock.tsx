@@ -1,11 +1,25 @@
 import { Icon } from "@/components/Icon";
-import { BarHistogram } from "@/components/BarHistogram";
+import { BarHistogram, type BarTip } from "@/components/BarHistogram";
 
 /** The damage block: today against this week and this month, all time beside it, and the week as a histogram.
  *  Every figure and every bar is read from the game's own damage board, so nothing here is derived or guessed. */
-export type DamageLabels = { heading: string; figure: string; week: string; month: string; all: string; weekNote: string; note: string };
+export type DamageLabels = { heading: string; figure: string; week: string; month: string; all: string; weekNote: string; note: string; date: string; damage: string; ofWeek: string; notYet: string };
 
-export function DamageBlock({ today, week, month, all, days, format, labels, embedded }: { today: number; week: number; month: number; all: number | null; days: { label: string; value: number; future: boolean }[]; format: (n: number) => string; labels: DamageLabels; embedded?: boolean }) {
+export function DamageBlock({ today, week, month, all, days, format, labels, embedded }: { today: number; week: number; month: number; all: number | null; days: { label: string; value: number; future: boolean; date: string }[]; format: (n: number) => string; labels: DamageLabels; embedded?: boolean }) {
+  // The week's own bars: each one names its day and carries the figures the board reports for it. The share of the
+  // week is printed only against a week that has a total, and a day still to come says so instead of reading zero.
+  const weekTotal = days.reduce((n, d) => n + d.value, 0);
+  const share = (v: number) => `${Math.round((v / weekTotal) * 1000) / 10}%`;
+  const tips: BarTip[] = days.map((d) => ({
+    label: d.label,
+    rows: [
+      { k: labels.date, v: d.date },
+      ...(d.future ? [{ k: labels.damage, v: labels.notYet }] : [
+        { k: labels.damage, v: format(d.value) },
+        ...(weekTotal > 0 ? [{ k: labels.ofWeek, v: share(d.value) }] : []),
+      ]),
+    ],
+  }));
   const body = (
     <div className="dmgblk">
       <div className="dmgblk-top">
@@ -22,7 +36,7 @@ export function DamageBlock({ today, week, month, all, days, format, labels, emb
       </dl>
       {days.length ? (
         <>
-          <BarHistogram points={days.map((d) => d.value)} labels={days.map((d) => d.label)} height={110} format={(v) => format(v)} />
+          <BarHistogram points={days.map((d) => d.value)} labels={days.map((d) => d.label)} tips={tips} heading={labels.week} height={110} format={(v) => format(v)} />
           <p className="hint">{labels.weekNote}</p>
         </>
       ) : null}
