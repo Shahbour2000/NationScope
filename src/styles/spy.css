@@ -1216,3 +1216,20 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .spy .scard-h .legend { inline-size: 100%; gap: 0.5rem 1.1rem; margin-block-start: 0.15rem; }
   .spy .scard-h .legend li { font-size: 11.5px; }
 }
+
+/* Elections index: one quiet block per closed election, the candidates as a vote list under it. */
+.eclist { display: grid; gap: 0.9rem; }
+.eclist .scard { margin: 0; }
+.eclist-win { margin: 0.5rem 0 0; font-size: 12.5px; color: var(--dim); }
+.eclist-win b { color: var(--ink-2); }
+.eclist-votes { display: grid; gap: 0.25rem; margin: 0.55rem 0 0; padding: 0; list-style: none; }
+.eclist-votes li { display: grid; grid-template-columns: minmax(6rem, 1fr) minmax(3rem, 2fr) auto auto; align-items: center; gap: 0.6rem; font-size: 12.5px; }
+.eclist-votes .ecname { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eclist-votes .ecbar { block-size: 6px; border-radius: 9999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.eclist-votes .ecbar > i { display: block; block-size: 100%; border-radius: 9999px; background: linear-gradient(to right, var(--sec-45), var(--sec)); }
+.eclist-votes b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
+.eclist-votes small { font-family: var(--font-num); font-variant-numeric: tabular-nums; color: var(--dim-2); min-inline-size: 2.6rem; text-align: end; }
+@media (max-width: 40rem) {
+  .eclist-votes li { grid-template-columns: minmax(5rem, 1fr) auto auto; }
+  .eclist-votes .ecbar { display: none; }
+}

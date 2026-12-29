@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { Icon } from "@/components/Icon";
+import { PageHero } from "@/components/PageHero";
+import { Provenance } from "@/components/Provenance";
+import { countryName } from "@/features/entities/display";
+import { getDisplay } from "@/features/entities/display.server";
+import { getLocale, getMessages } from "@/i18n";
+import { getElectionDetail } from "@/lib/data/politics-detail";
+import { getHistoryByType } from "@/lib/data/world";
+import { readCandidates, voteSharePct, type ElectionDetail } from "@/lib/domain/election-detail";
+import { humanizeCode } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+const safe = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
+/** How many elections the index opens with. Each one is a request, so the list stays small and links to the full page. */
+const SHOWN = 10;
+
+export default async function ElectionsIndex() {
+  const m = getMessages(await getLocale());
+  const t = m.electionsPage;
+  const d = await getDisplay();
+  const nf = new Intl.NumberFormat(d.nl);
+
+  // The world feed carries every closed election; the detail endpoint carries the candidates and the votes.
+  const hist = await getHistoryByType("election").catch(() => null);
+  const ids = [...new Set((hist?.rows ?? []).map((h) => (h.link ?? "").split("/").filter(Boolean).pop() ?? "").filter(safe))].slice(0, SHOWN);
+  const fetched = await Promise.all(ids.map((id) => getElectionDetail(id).then((r) => r.election).catch(() => null)));
+  const elections = fetched.filter((e): e is ElectionDetail => !!e);
+
+  const title = (e: ElectionDetail) => (e.kind && (m.electionPage.kind as Record<string, string>)[e.kind]) || e.label || (e.kind ? humanizeCode(e.kind) : e.id);
+
+  return (
+    <>
+      <PageHero icon="scale" kicker={t.kicker} title={t.title} sub={t.note} />
+      {elections.length === 0 ? <p className="empty-mini">{t.none}</p> : (
+        <div className="eclist">
+          {elections.map((e) => {
+            const { rows } = readCandidates(e);
+            const winners = rows.filter((c) => c.elected);
+            const visible = rows.filter((c) => !c.withdrawn && !c.disqualified).slice(0, 6);
+            return (
+              <section className="scard" key={e.id} aria-label={title(e)}>
+                <h2 className="scard-h">
+                  <span><Icon name="scale" size={14} />{title(e)}{e.countryId ? <small>{countryName(e.countryId, d.dir)}</small> : null}</span>
+                  <Link href={`/elections/${encodeURIComponent(e.id)}`}>{t.details}</Link>
+                </h2>
+                <p className="sec-note">{e.partyName ? `${t.party}: ${e.partyName}` : e.status ? humanizeCode(e.status) : ""}</p>
+                <dl className="kvg">
+                  {e.seats != null ? <div><dt>{t.seats}</dt><dd>{nf.format(e.seats)}</dd></div> : null}
+                  {e.ballotsCast != null ? <div><dt>{t.ballots}</dt><dd>{nf.format(e.ballotsCast)}</dd></div> : null}
+                  <div><dt>{t.candidates}</dt><dd>{nf.format(rows.length)}</dd></div>
+                  {e.finishedAt ? <div><dt>{t.closed}</dt><dd><time dateTime={e.finishedAt}>{new Date(e.finishedAt).toLocaleDateString(d.nl, { year: "numeric", month: "short", day: "numeric" })}</time></dd></div> : null}
+                </dl>
+                {winners.length ? <p className="eclist-win">{t.winner}: <b>{winners.map((c) => c.username).join(", ")}</b></p> : null}
+                {visible.length ? (
+                  <ul className="eclist-votes">
+                    {visible.map((c) => {
+                      const share = voteSharePct(c, e);
+                      return (
+                        <li key={c.id}>
+                          <span className="ecname" dir="auto">{c.username}</span>
+                          <span className="ecbar" aria-hidden="true"><i style={{ inlineSize: `${share ?? 0}%` }} /></span>
+                          <b>{c.votes != null ? nf.format(c.votes) : "—"}</b>
+                          {share != null ? <small>{share}%</small> : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
+                {e.tallyHidden || e.ballotsCast == null ? <p className="hint">{t.noVotes}</p> : null}
+              </section>
+            );
+          })}
+        </div>
+      )}
+      {hist ? <Provenance meta={hist.meta} m={m} /> : null}
+    </>
+  );
+}
