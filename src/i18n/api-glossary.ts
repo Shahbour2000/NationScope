@@ -151,9 +151,40 @@ const PATTERNS: { re: RegExp; ar: (g: string[]) => string }[] = [
   // "Madagascar sent treasury money to Egypt"
   { re: /^(.+?) sent treasury money to (.+)$/, ar: (g) => `أرسل ${g[0]} أموالًا من الخزينة إلى ${g[1]}` },
   // "Congress election in Egypt closed"
-  { re: /^(\w+) election in (.+?) closed$/, ar: (g) => `أُغلقت انتخابات ${ELECTION_KIND[g[0] ?? ""] ?? g[0]} في ${g[1]}` },
+  { re: /^(\w+) election in (.+?) closed$/, ar: (g) => `أُغلقت انتخابات ${ELECTION_KIND[(g[0] ?? "").toLowerCase()] ?? g[0]} في ${g[1]}` },
   // "Senegal enacted: Accept alliance invitation" — the law's own name, from the catalogue above
   { re: /^(.+?) enacted: (.+)$/, ar: (g) => `${g[0]} سنّ: ${lawName(null, g[1]) ?? g[1]}` },
+
+  // ---- Shapes read off a 600-event scan of the live feed, ordered by how often they appeared. ----
+
+  // 31 events. The tail is kept whole, so a country whose name has "and" in it (Trinidad and Tobago) stays intact.
+  { re: /^(.+?) paused its defensive pact with (.+)$/, ar: (g) => `علّق ${g[0]} ميثاق الدفاع المشترك مع ${g[1]}` },
+  // 9 events. The named-kind form ("Congress election in Egypt closed") is matched above this one.
+  { re: /^Election in (.+?) closed$/, ar: (g) => `أُغلقت الانتخابات في ${g[0]}` },
+  // 7 events.
+  { re: /^(.+?) had its alliance suspended$/, ar: (g) => `عُلّق تحالف ${g[0]}` },
+  // 5 events.
+  { re: /^(.+?) liberated (.+?) from (.+)$/, ar: (g) => `حرّر ${g[0]} ${g[1]} من ${g[2]}` },
+  // 5 events: a region taken back, so the sentence says whose region it is and that it was resistance.
+  {
+    re: /^Resistance battle for (.+?) ended, (.+?) against (.+?): the (attacker|defender) (won|held) \((\d+)-(\d+)\)$/,
+    ar: (g) => `انتهت معركة مقاومة ${g[0]}: ${g[1]} ضد ${g[2]} — ${g[3] === "attacker" ? "فاز المهاجم" : "صمد المدافع"} (${g[5]}-${g[6]})`,
+  },
+  // 4 events.
+  { re: /^(.+?) paused its sworn-enemy bonus against (.+)$/, ar: (g) => `علّق ${g[0]} مكافأة العدو اللدود ضد ${g[1]}` },
+  // 6 events (3 + 3).
+  {
+    re: /^Tournament match ended, (.+?) against (.+?): the (attacker|defender) (won|held) \((\d+)-(\d+)\)$/,
+    ar: (g) => `انتهت مباراة البطولة: ${g[0]} ضد ${g[1]} — ${g[2] === "attacker" ? "فاز المهاجم" : "صمد المدافع"} (${g[4]}-${g[5]})`,
+  },
+  // 3 events.
+  { re: /^(.+?) no longer names as enemy (.+)$/, ar: (g) => `لم يعد ${g[0]} يعتبر ${g[1]} عدوًا` },
+  // 3 events.
+  { re: /^(.+?) closed its request to join an alliance$/, ar: (g) => `أغلق ${g[0]} طلبه للانضمام إلى تحالف` },
+  // 1 event. The tournament's own name is kept as the API wrote it.
+  { re: /^(.+?) finished, won by (.+)$/, ar: (g) => `انتهت ${g[0]}، وفاز بها ${g[1]}` },
+  // 1 event.
+  { re: /^(.+?) renewed its sworn-enemy bonus against (.+)$/, ar: (g) => `جدّد ${g[0]} مكافأة العدو اللدود ضد ${g[1]}` },
 ];
 
 /** A world event in the page's language, or null when the sentence is one we do not have a pattern for. */
