@@ -12,7 +12,7 @@ export function RankList({ items, label, icon }: { items: RankItem[]; label: str
     <ol className="ranklist" aria-label={label}>
       {items.map((r) => (
         <li key={r.key}>
-          <span className="rk" data-top={r.rank <= 3}>{r.rank}</span>
+          <span className="rk" data-rank={r.rank}>{r.rank}</span>
           <Link href={r.href} className="rk-id" title={r.name}>
             <span className="rk-lead">{r.lead}</span>
             <span className="rk-name" dir="auto">{r.name}</span>

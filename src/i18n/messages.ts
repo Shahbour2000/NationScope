@@ -175,6 +175,7 @@ export const en = {
   damageBlock: {
     heading: "Damage", figure: "damage today", week: "this week", month: "this month", all: "all time",
     weekNote: "One bar per day of this week, Monday to Sunday in UTC; days still to come stay empty.",
+    date: "Date", damage: "Damage", ofWeek: "of the week", notYet: "not started",
     noteCountry: "Damage this country's citizens dealt, today against this week and this month, with all time beside it.",
     noteUnit: "Damage this unit's members dealt while in the unit, today against this week and this month, with all time beside it.",
     notePlayer: "Damage this player dealt, today against this week and this month, with all time beside it.",
@@ -750,6 +751,7 @@ export const ar: Messages = {
   damageBlock: {
     heading: "الضرر", figure: "ضرر اليوم", week: "هذا الأسبوع", month: "هذا الشهر", all: "إجمالي المسيرة",
     weekNote: "عمود لكل يوم من هذا الأسبوع، من الاثنين إلى الأحد بتوقيت UTC؛ والأيام القادمة تبقى فارغة.",
+    date: "التاريخ", damage: "الضرر", ofWeek: "من الأسبوع", notYet: "لم يبدأ",
     noteCountry: "الضرر الذي أحدثه مواطنو هذه الدولة: اليوم مقابل هذا الأسبوع وهذا الشهر، وإجمالي المسيرة إلى جانبه.",
     noteUnit: "الضرر الذي أحدثه أعضاء هذه الوحدة وهم فيها: اليوم مقابل هذا الأسبوع وهذا الشهر، وإجمالي المسيرة إلى جانبه.",
     notePlayer: "الضرر الذي أحدثه هذا اللاعب: اليوم مقابل هذا الأسبوع وهذا الشهر، وإجمالي المسيرة إلى جانبه.",

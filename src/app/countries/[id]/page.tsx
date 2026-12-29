@@ -31,12 +31,13 @@ import { battleSchema } from "@/lib/domain/world";
 import { formatDuration, humanizeCode, percent } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-const RANGES = [7, 30, 90] as const;
+// The API returns at most 14 days of history, so a longer window is the same slice of the same data.
+const RANGES = [7, 14] as const;
 
 export default async function CountryPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ range?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const range = RANGES.includes(Number(sp.range) as 7 | 30 | 90) ? Number(sp.range) : 30;
+  const range = RANGES.includes(Number(sp.range) as 7 | 14) ? Number(sp.range) : 14;
   const m = getMessages(await getLocale());
   const s = m.spy;
   let res;
@@ -161,6 +162,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         </div>
       </section>
 
+      <div className="scols" data-2>
       {damage ? (
         <DamageBlock
           today={damage.today}
@@ -169,7 +171,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
           all={damageAll}
           days={damage.days}
           format={(v) => compact.format(v)}
-          labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.noteCountry }}
+          labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.noteCountry, date: m.damageBlock.date, damage: m.damageBlock.damage, ofWeek: m.damageBlock.ofWeek, notYet: m.damageBlock.notYet }}
         />
       ) : null}
 
@@ -259,6 +261,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
           </div>
         )}
       </section>
+      </div>
 
       {/* Development hero: the number, the range it is measured over, the day strip. */}
       <div className="scols" data-2>
@@ -279,7 +282,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
                 points={strip.map((h) => h.value)}
                 labels={strip.map((h) => h.label)}
                 height={150}
-                format={(v) => nf.format(Math.round(v))}
+                heading={c.development}
               />
               <dl className="kvg">
                 <div><dt>{s.average}</dt><dd>{devFmt(devAvg)}</dd></div>

@@ -154,7 +154,7 @@ export async function BiggestBattles({ ctx }: { ctx: Ctx }) {
           <li key={r.id}>
             <Link href={`/battles/${encodeURIComponent(r.id)}`} className="bl-row">
               <span className="bl-sides"><CountryBadge id={r.attackerCountryId} d={ctx.d} link={false} /><b>{compact(ctx.d.nl, String(Math.round(dmg))).text}</b><CountryBadge id={r.defenderCountryId} d={ctx.d} link={false} /></span>
-              <span className="bl-meta"><Icon name="map" size={13} /> <RegionLink id={r.regionId} d={ctx.d} link={false} />{r.winner ? <small> · {r.winner}</small> : null}</span>
+              <span className="bl-meta"><Icon name="map" size={13} /> <RegionLink id={r.regionId} d={ctx.d} link={false} />{r.winner ? <small> · {r.winner === "attacker" ? ctx.m.battlePage.attacker : r.winner === "defender" ? ctx.m.battlePage.defender : r.winner}</small> : null}</span>
             </Link>
           </li>
         ))}

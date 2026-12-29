@@ -176,7 +176,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
                   all={totalDamage}
                   days={damage!.days}
                   format={(v) => compact.format(v)}
-                  labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.notePlayer }}
+                  labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.notePlayer, date: m.damageBlock.date, damage: m.damageBlock.damage, ofWeek: m.damageBlock.ofWeek, notYet: m.damageBlock.notYet }}
                 />
               ) : null}
               <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>

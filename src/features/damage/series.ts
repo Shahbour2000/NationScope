@@ -6,7 +6,7 @@ export interface DamageSeries {
   today: number;
   week: number;
   month: number;
-  days: { label: string; value: number; future: boolean }[];
+  days: { label: string; value: number; future: boolean; date: string }[];
 }
 
 const value = (r: { rows: { subjectId: string; value: string }[] } | null, id: string) => {
@@ -34,6 +34,7 @@ export async function damageSeries(board: string, subjectId: string, locale: str
   const today = value(daily, subjectId);
   const days = keys.map((k, i) => ({
     label: weekday.format(new Date(`${k.slice(2)}T12:00:00Z`)),
+    date: k.slice(2),
     value: i === dayIndex ? today : i > dayIndex ? 0 : value(history[i] ?? null, subjectId),
     future: i > dayIndex,
   }));

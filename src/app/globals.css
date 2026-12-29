@@ -449,7 +449,6 @@ a.kpi:hover, a.stat2:hover { border-color: rgba(25, 200, 255, 0.45); text-decora
 .ranklist li { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0.2rem; border-block-end: 1px solid rgba(28, 42, 77, 0.7); min-inline-size: 0; }
 .ranklist li:last-child { border-block-end: 0; }
 .rk { flex: none; display: grid; place-items: center; inline-size: 1.7rem; block-size: 1.7rem; border-radius: 8px; background: var(--surface-3); font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
-.rk[data-top="true"] { background: rgba(245, 166, 35, 0.18); color: #ffb938; }
 .rk-id { flex: 1 1 0; min-inline-size: 0; display: flex; align-items: center; gap: 0.6rem; color: var(--ink); min-block-size: 2.4rem; }
 .rk-id:hover { text-decoration: none; color: var(--brand-cyan); }
 .rk-lead { flex: none; display: inline-flex; }
