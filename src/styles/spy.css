@@ -1206,6 +1206,29 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .spy .table .sub { font-size: 10.5px; }
 }
 
+/* ---------- Compare: the metric column keeps a real width ----------
+   Four columns shared a 544px table and the metric column was handed 21px, so "METRIC" and every row label broke
+   letter by letter down the screen. It now holds a fixed readable width, the country columns take the rest and the
+   table scrolls inside its box as every other table does; the row labels read at body size instead of the micro-caps
+   header step, and the first column stays sticky so a row keeps its identity while the figures move under it. */
+@media (max-width: 48rem) {
+  .spy .table.cmp-table th:first-child {
+    inline-size: 7.25rem;
+    min-inline-size: 7.25rem;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .spy .table.cmp-table tbody th {
+    font-size: 12.5px;
+    letter-spacing: 0;
+    line-height: 1.3;
+    font-weight: 550;
+    color: var(--ink-2);
+    padding-block: 0.5rem;
+  }
+}
+
 /* A chip whose range the data cannot fill looks inert, and says why on hover. */
 .chipx:disabled { opacity: 0.45; cursor: not-allowed; }
 

@@ -80,7 +80,7 @@ function CompareTable({ countries, d, labels }: { countries: SnapCountry[]; d: D
 
   return (
     <div className="tablewrap">
-      <table className="table">
+      <table className="table cmp-table">
         <thead>
           <tr>
             <th scope="col">{labels.metric}</th>
