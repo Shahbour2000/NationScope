@@ -82,8 +82,22 @@ const EMBASSY: Record<string, string> = {
  * spells them; everything around them is ours. A sentence that matches none of these is left in English.
  */
 const PATTERNS: { re: RegExp; ar: (g: string[]) => string }[] = [
-  // "Egypt and Spain: embassy.opened"
-  { re: /^(.+?) and (.+?): (embassy\.\w+)$/i, ar: (g) => (EMBASSY[g[2].toLowerCase()] ?? "").replace("{a}", g[0]).replace("{b}", g[1]) },
+  // "Egypt and Spain: embassy.opened" - a code we do not know renders empty, so the English is kept
+  { re: /^(.+?) and (.+?): (\w+\.\w+)$/i, ar: (g) => (EMBASSY[g[2].toLowerCase()] ?? "").replace("{a}", g[0]).replace("{b}", g[1]) },
+  // "An alliance enacted: Expel member" - the actor is a body, not a country
+  { re: /^An alliance enacted: (.+)$/, ar: (g) => `سنّ تحالف: ${lawName(null, g[0]) ?? g[0]}` },
+  // "Qatar: alliance.invited"
+  { re: /^(.+?): alliance\.invited$/i, ar: (g) => `${g[0]}: دُعي إلى تحالف` },
+  // "Kosovo was expelled from an alliance" - a label shape, because a sentence would have to guess the country's gender
+  { re: /^(.+?) was expelled from an alliance$/, ar: (g) => `${g[0]}: طُرد من تحالف` },
+  // "Ukraine lifted its embargo on Indonesia"
+  { re: /^(.+?) lifted its embargo on (.+)$/, ar: (g) => `رفع ${g[0]} الحظر عن ${g[1]}` },
+  // "Turkiye made peace with Armenia"
+  { re: /^(.+?) made peace with (.+)$/, ar: (g) => `عقد ${g[0]} صلحًا مع ${g[1]}` },
+  // "South Sudan ended its defensive pact with Afghanistan"
+  { re: /^(.+?) ended its defensive pact with (.+)$/, ar: (g) => `أنهى ${g[0]} ميثاق الدفاع المشترك مع ${g[1]}` },
+  // "Japan restored its alliance"
+  { re: /^(.+?) restored its alliance$/, ar: (g) => `استعاد ${g[0]} تحالفه` },
   // "Cape Verde conquered Southeastern Mauritania from Algeria"
   { re: /^(.+?) conquered (.+?) from (.+)$/, ar: (g) => `استولى ${g[0]} على ${g[1]} من ${g[2]}` },
   // "South Sudan received by treaty Upper Nile from Sudan"
