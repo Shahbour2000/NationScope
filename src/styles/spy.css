@@ -1382,3 +1382,30 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .econhub > * { min-inline-size: 0; }
 .econhub > .tabs { margin-block: 0.1rem 0.2rem; }
 @media (max-width: 40rem) { .econhub { gap: 0.7rem; } }
+
+/* ---------- the economy hub on a phone ----------
+   Five sections stacked made a 5000px page. On a phone the hub carries a tab strip and one section shows at a time; on a
+   wide screen nothing changes, because the strip is hidden and every section is in the flow as before. */
+.econ-tabs { display: none; }
+@media (max-width: 48rem) {
+  .econ-tabs { display: flex; margin-block: 0.6rem 0.2rem; }
+  .econ-flow [data-hub] { display: none; }
+  .econ-flow[data-tab="market"] [data-hub="market"],
+  .econ-flow[data-tab="jobs"] [data-hub="jobs"],
+  .econ-flow[data-tab="companies"] [data-hub="companies"],
+  .econ-flow[data-tab="equipment"] [data-hub="equipment"] { display: block; }
+  .econ-flow > [data-hub] { margin-block-end: 0.9rem; }
+}
+
+/* ---------- a wide data table keeps its first column ----------
+   The same rule the members table already had: while the box scrolls sideways the row keeps its identity. */
+@media (max-width: 48rem) {
+  .spy .tablewrap .dtable { border-collapse: separate; border-spacing: 0; }
+  .spy .tablewrap .dtable th:first-child, .spy .tablewrap .dtable td:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    background: var(--s1);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+  }
+}
