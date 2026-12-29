@@ -75,11 +75,33 @@ const ELECTION_KIND: Record<string, string> = {
   party_council: "مجلس الحزب",
 };
 
-/** The two words the API uses for an embassy event. */
-const EMBASSY: Record<string, string> = {
+/**
+ * The raw codes the API sends instead of a sentence, for events between two countries ("A and B: code").
+ * {a} and {b} are the two names exactly as the API spells them. A code with no entry keeps the English sentence,
+ * so a code the game adds later never renders empty.
+ *
+ * The first seven were read off the live feed (600 events, 8 distinct codes). The two after them are the same
+ * family and are here so a first sighting of them is not left in English; they have not been seen yet.
+ */
+const CODE_PAIR: Record<string, string> = {
   "embassy.opened": "سفارة مفتوحة بين {a} و{b}",
   "embassy.requested": "طلب سفارة بين {a} و{b}",
   "embassy.closed": "أُغلقت السفارة بين {a} و{b}",
+  "embassy.declined": "رُفض طلب سفارة بين {a} و{b}",
+  "protectorate.started": "بدأت وصاية بين {a} و{b}",
+  "protectorate.ending": "وصاية {a} على {b} على وشك الانتهاء",
+  "protectorate.ended": "انتهت وصاية {a} على {b}",
+  // Not seen on the feed yet, same shape and family as the two above.
+  "protectorate.declined": "رُفض طلب وصاية بين {a} و{b}",
+  "protectorate.cancelled": "أُلغيت وصاية {a} على {b}",
+};
+
+/** The same thing for an event that names one country ("A: code"). */
+const CODE_ONE: Record<string, string> = {
+  "alliance.invited": "دُعي {a} إلى تحالف",
+  // Not seen on the feed yet.
+  "alliance.renamed": "غيّر تحالف {a} اسمه",
+  "alliance.dissolved": "حُلّ تحالف {a}",
 };
 
 /**
@@ -88,11 +110,11 @@ const EMBASSY: Record<string, string> = {
  */
 const PATTERNS: { re: RegExp; ar: (g: string[]) => string }[] = [
   // "Egypt and Spain: embassy.opened" - a code we do not know renders empty, so the English is kept
-  { re: /^(.+?) and (.+?): (\w+\.\w+)$/i, ar: (g) => (EMBASSY[(g[2] ?? "").toLowerCase()] ?? "").replace("{a}", g[0] ?? "").replace("{b}", g[1] ?? "") },
+  { re: /^(.+?) and (.+?): (\w+\.\w+)$/i, ar: (g) => (CODE_PAIR[(g[2] ?? "").toLowerCase()] ?? "").replace("{a}", g[0] ?? "").replace("{b}", g[1] ?? "") },
   // "An alliance enacted: Expel member" - the actor is a body, not a country
   { re: /^An alliance enacted: (.+)$/, ar: (g) => `سنّ تحالف: ${lawName(null, g[0]) ?? g[0]}` },
-  // "Qatar: alliance.invited"
-  { re: /^(.+?): alliance\.invited$/i, ar: (g) => `${g[0]}: دُعي إلى تحالف` },
+  // "Qatar: alliance.invited" and any other one-country code, translated or left as the API wrote it
+  { re: /^(.+?): (\w+\.\w+)$/i, ar: (g) => (CODE_ONE[(g[1] ?? "").toLowerCase()] ?? "").replace("{a}", g[0] ?? "") },
   // "Kosovo was expelled from an alliance" - a label shape, because a sentence would have to guess the country's gender
   { re: /^(.+?) was expelled from an alliance$/, ar: (g) => `${g[0]}: طُرد من تحالف` },
   // "Ukraine lifted its embargo on Indonesia"
