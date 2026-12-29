@@ -6,23 +6,20 @@ export interface BarTip { label: string; rows: { k: string; v: string }[] }
 
 /** A daily histogram: one bar per day, scaled from zero, the last bar carrying the accent. No frame, no vertical rules.
  *  When `tips` is given the bar answers a pointer or a finger: it lights up and shows that day's figures above itself. */
-export function BarHistogram({ points, labels, height = 150, format = (n: number) => String(Math.round(n)), tips, heading }: {
+export function BarHistogram({ points, labels, height = 150, tips, heading }: {
   points: number[];
   labels?: string[];
   height?: number;
-  format?: (n: number) => string;
   tips?: BarTip[];
-  heading?: string;
+  heading: string;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const values = points.length ? points : [0];
   const max = Math.max(...values, 1);
-  const first = values[0] ?? 0;
-  const last = values[values.length - 1] ?? first;
   const shown = labels && labels.length ? [labels[0], labels[Math.floor(labels.length / 2)], labels[labels.length - 1]].filter((l): l is string => typeof l === "string") : [];
   return (
     <figure className="barhist">
-      <div className="barhist-plot" style={{ blockSize: `${height}px` }} role="group" aria-label={heading ?? `${format(first)} to ${format(last)}`}>
+      <div className="barhist-plot" style={{ blockSize: `${height}px` }} role="group" aria-label={heading}>
         {values.map((v, i) => {
           const style = { blockSize: `${Math.max(2, Math.round((v / max) * 100))}%` };
           const tip = tips?.[i];

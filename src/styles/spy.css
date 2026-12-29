@@ -1289,6 +1289,8 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .barhist-plot > .bh-bar { padding: 0; border: 0; border-radius: 2px 2px 0 0; font: inherit; position: relative; }
 .barhist-plot > span.bh-bar { display: block; }
 .barhist-plot > button.bh-bar { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.barhist-plot > .bh-bar { background: linear-gradient(to top, var(--sec-45) 0%, var(--sec-12) 100%); }
+.barhist-plot > .bh-bar[data-last="true"] { background: var(--sec); }
 .barhist-plot > .bh-bar[data-open="true"] { background: var(--sec); box-shadow: 0 0 12px var(--sec-45); }
 .barhist-plot > .bh-bar:focus-visible { outline: 1px solid var(--sec); outline-offset: 2px; }
 .bh-tip {

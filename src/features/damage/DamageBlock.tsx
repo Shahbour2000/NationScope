@@ -36,7 +36,7 @@ export function DamageBlock({ today, week, month, all, days, format, labels, emb
       </dl>
       {days.length ? (
         <>
-          <BarHistogram points={days.map((d) => d.value)} labels={days.map((d) => d.label)} tips={tips} heading={labels.week} height={110} format={(v) => format(v)} />
+          <BarHistogram points={days.map((d) => d.value)} labels={days.map((d) => d.label)} tips={tips} heading={labels.week} height={110} />
           <p className="hint">{labels.weekNote}</p>
         </>
       ) : null}

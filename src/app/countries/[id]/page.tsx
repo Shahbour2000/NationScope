@@ -171,7 +171,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
           all={damageAll}
           days={damage.days}
           format={(v) => compact.format(v)}
-          labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.noteCountry }}
+          labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.noteCountry, date: m.damageBlock.date, damage: m.damageBlock.damage, ofWeek: m.damageBlock.ofWeek, notYet: m.damageBlock.notYet }}
         />
       ) : null}
 
@@ -282,7 +282,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
                 points={strip.map((h) => h.value)}
                 labels={strip.map((h) => h.label)}
                 height={150}
-                format={(v) => nf.format(Math.round(v))}
+                heading={c.development}
               />
               <dl className="kvg">
                 <div><dt>{s.average}</dt><dd>{devFmt(devAvg)}</dd></div>

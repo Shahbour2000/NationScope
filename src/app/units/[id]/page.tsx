@@ -169,7 +169,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                     all={totalDamage !== null ? Number(totalDamage) : null}
                     days={damage.days}
                     format={(v) => compact.format(v)}
-                    labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.noteUnit }}
+                    labels={{ heading: m.damageBlock.heading, figure: m.damageBlock.figure, week: m.damageBlock.week, month: m.damageBlock.month, all: m.damageBlock.all, weekNote: m.damageBlock.weekNote, note: m.damageBlock.noteUnit, date: m.damageBlock.date, damage: m.damageBlock.damage, ofWeek: m.damageBlock.ofWeek, notYet: m.damageBlock.notYet }}
                   />
                 ) : <p className="empty-mini">{u.notProvided}</p>}
                 <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
