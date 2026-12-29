@@ -1,0 +1,131 @@
+import type { Locale } from "./messages";
+
+/**
+ * The game's own words, in one place.
+ *
+ * The API sends a law's name and description and a one-line sentence for every world event, all in English. Nothing here
+ * invents a fact: a law is keyed by the code the API sends (and by its exact English label as a fallback), and an event
+ * sentence is matched against a pattern whose captures are the proper nouns, which are carried through untouched. A
+ * sentence that matches no pattern, or a law with no entry, is returned exactly as the API sent it — never empty.
+ */
+
+interface LawText { en: string; name: string; desc: string }
+
+/** Every law the catalogue can offer, by its code. The English label is kept so a sentence naming the law can resolve. */
+const LAW: Record<string, LawText> = {
+  change_income_tax: { en: "Change income tax", name: "تغيير ضريبة الدخل", desc: "تحدد الضريبة المأخوذة من الأجور المدفوعة في الأقاليم التي تسيطر عليها هذه الدولة." },
+  change_market_tax: { en: "Change market tax", name: "تغيير ضريبة السوق", desc: "تحدد الضريبة المأخوذة من مبيعات السوق داخل هذه الدولة." },
+  change_self_work_tax: { en: "Change self-work tax", name: "تغيير ضريبة العمل الذاتي", desc: "تحدد نسبة الضريبة المسجلة على العمل الذاتي." },
+  change_production_tax: { en: "Change production tax", name: "تغيير ضريبة الإنتاج", desc: "حصة مما تنتجه شركات هذه الدولة وتذهب إلى الخزينة كبضائع. الكسور تُرحّل، فتُؤخذ وحدة واحدة عندما تكتمل الحصة وحدةً كاملة." },
+  declare_war: { en: "Declare war", name: "إعلان الحرب", desc: "تفتح حالة حرب تسمح بمهاجمة أقاليم الطرف الآخر." },
+  propose_peace: { en: "Propose peace", name: "اقتراح السلام", desc: "يعرض السلام، ويجب أن تقبله الحكومة الأخرى، وتتبع ذلك فترة لا اعتداء." },
+  define_enemy_country: { en: "Declare rival", name: "إعلان عدو لدود", desc: "يحدث مواطنو الدولة ضررًا إضافيًا ضد العدو اللدود، وله كلفة يومية." },
+  defensive_pact: { en: "Defensive pact", name: "ميثاق دفاع مشترك", desc: "يعرض ميثاق دفاع متبادل، ويحتاج إلى قبول الحكومة الأخرى." },
+  end_defensive_pact: { en: "End defensive pact", name: "إنهاء ميثاق الدفاع", desc: "ينسحب من ميثاق قائم." },
+  non_aggression_pact: { en: "Non-aggression pact", name: "ميثاق عدم اعتداء", desc: "يعرض تعهدًا بألا تعلن أي من الدولتين الحرب على الأخرى، ويحتاج إلى قبول الحكومة الأخرى." },
+  end_non_aggression_pact: { en: "End non-aggression pact", name: "إنهاء ميثاق عدم الاعتداء", desc: "ينهي ميثاق عدم الاعتداء بعد إشعار مدته 24 ساعة." },
+  create_alliance: { en: "Found alliance", name: "تأسيس تحالف", desc: "ينشئ تحالفًا متعدد الأطراف تقوده هذه الدولة، وله كلفة يومية." },
+  request_join_alliance: { en: "Request to join alliance", name: "طلب الانضمام إلى تحالف", desc: "يتقدم بطلب إلى تحالف، ويصوّت أعضاؤه على القبول." },
+  accept_alliance_invite: { en: "Accept alliance invitation", name: "قبول دعوة تحالف", desc: "ينضم إلى التحالف الذي دعا هذه الدولة. التحالف صوّت بالفعل، فتنضم الدولة بمجرد إقرار القانون." },
+  withdraw_alliance_request: { en: "Withdraw alliance request", name: "سحب طلب الانضمام", desc: "يسحب طلب الدولة المعلّق للانضمام إلى تحالف وينهي تصويت القبول." },
+  leave_alliance: { en: "Leave alliance", name: "مغادرة تحالف", desc: "يغادر التحالف الحالي، وتُطبق مهلة قبل العودة." },
+  set_color_scheme: { en: "Set map colour", name: "تحديد لون الخريطة", desc: "يغيّر لون الدولة على الخريطة." },
+  send_money_to_country: { en: "Send treasury funds", name: "إرسال أموال من الخزينة", desc: "يحوّل أموالًا من الخزينة إلى دولة أخرى، وتُطبق رسوم ورقة حسب العلاقة." },
+  transfer_region: { en: "Transfer region", name: "نقل إقليم", desc: "يتنازل عن إقليم تحت السيطرة لدولة أخرى." },
+  set_specialization: { en: "Set specialization", name: "تحديد التخصص", desc: "يختار المورد الذي تنتجه شركات هذه الدولة بميزة إضافية." },
+  set_citizenship_fee: { en: "Set citizenship fee", name: "تحديد رسوم الجنسية", desc: "مبلغ الذهب الذي يدفعه اللاعب ليصبح مواطنًا (من 0 إلى 1,000). يُحجز أثناء انتظار الطلب ويُدفع إلى الخزينة عند القبول، ويُرد إذا رُفض الطلب أو أُلغي." },
+  set_immigration_pitch: { en: "Set immigration pitch", name: "تحديد نص دعوة المهاجرين", desc: "رسالة قصيرة تظهر لهذه الدولة في لوحة الهجرة لدعوة مواطنين جدد." },
+  set_discord_link: { en: "Set Discord server", name: "تحديد سيرفر ديسكورد", desc: "يحدد دعوة ديسكورد الخاصة بالدولة والتي تظهر في صفحتها. اترك الرابط فارغًا لإزالتها." },
+  change_import_tax: { en: "Change import tax", name: "تغيير ضريبة الاستيراد", desc: "ضريبة يدفعها مشترو هذه الدولة على مشترياتهم من السوق العالمي من الخارج." },
+  change_export_tax: { en: "Change export tax", name: "تغيير ضريبة التصدير", desc: "ضريبة يدفعها بائعو هذه الدولة على مبيعاتهم في السوق العالمي إلى مشترين في الخارج." },
+  embargo_country: { en: "Embargo a country", name: "فرض حظر على دولة", desc: "يوقف التجارة في السوق العالمي مع الدولة المستهدفة في الاتجاهين لمدة 7 أيام." },
+  lift_embargo: { en: "Lift embargo", name: "رفع الحظر", desc: "ينهي حظرًا فرضته هذه الدولة." },
+  impeach_president: { en: "Impeach president", name: "عزل الرئيس", desc: "يعزل الرئيس ويتولى نائبه المنصب. الكونغرس وحده يصوّت." },
+  alliance_admit: { en: "Admit country", name: "قبول دولة", desc: "يقبل دولة متقدمة بطلب." },
+  alliance_invite: { en: "Invite country", name: "دعوة دولة", desc: "يدعو دولة للانضمام، ثم تقبل حكومتها بقانون، دون حاجة إلى تصويت ثانٍ في التحالف." },
+  alliance_expel: { en: "Expel member", name: "طرد عضو", desc: "يزيل دولة عضوًا." },
+  alliance_change_leader: { en: "Change leader", name: "تغيير القائد", desc: "ينقل قيادة التحالف." },
+  alliance_set_color: { en: "Set alliance colour", name: "تحديد لون التحالف", desc: "يغيّر اللون المستخدم في طبقة التحالفات على الخريطة." },
+  alliance_disband: { en: "Disband alliance", name: "حلّ التحالف", desc: "يحل التحالف." },
+};
+
+const LAW_BY_EN = new Map(Object.values(LAW).map((l) => [l.en, l] as const));
+
+/** A law's name in the page's language: by code first, then by the exact English label, else the API's own words. */
+export function lawName(code: string | null | undefined, english: string | null | undefined): string | null {
+  const hit = (code && LAW[code]) || (english && LAW_BY_EN.get(english)) || null;
+  return hit ? hit.name : english ?? null;
+}
+
+/** A law's description, resolved the same way. */
+export function lawDesc(code: string | null | undefined, english: string | null | undefined): string | null {
+  const hit = (code && LAW[code]) || (english && LAW_BY_EN.get(english)) || null;
+  return hit ? hit.desc : english ?? null;
+}
+
+/** The election kinds the game names in a sentence. */
+const ELECTION_KIND: Record<string, string> = {
+  congress: "الكونغرس",
+  presidential: "الرئاسة",
+  party_council: "مجلس الحزب",
+};
+
+/** The two words the API uses for an embassy event. */
+const EMBASSY: Record<string, string> = {
+  "embassy.opened": "سفارة مفتوحة بين {a} و{b}",
+  "embassy.requested": "طلب سفارة بين {a} و{b}",
+  "embassy.closed": "أُغلقت السفارة بين {a} و{b}",
+};
+
+/**
+ * One pattern per event shape the API writes. The captures are the proper nouns, carried through exactly as the API
+ * spells them; everything around them is ours. A sentence that matches none of these is left in English.
+ */
+const PATTERNS: { re: RegExp; ar: (g: string[]) => string }[] = [
+  // "Egypt and Spain: embassy.opened"
+  { re: /^(.+?) and (.+?): (embassy\.\w+)$/i, ar: (g) => (EMBASSY[g[2].toLowerCase()] ?? "").replace("{a}", g[0]).replace("{b}", g[1]) },
+  // "Cape Verde conquered Southeastern Mauritania from Algeria"
+  { re: /^(.+?) conquered (.+?) from (.+)$/, ar: (g) => `استولى ${g[0]} على ${g[1]} من ${g[2]}` },
+  // "South Sudan received by treaty Upper Nile from Sudan"
+  { re: /^(.+?) received by treaty (.+?) from (.+)$/, ar: (g) => `آل ${g[1]} إلى ${g[0]} بمعاهدة من ${g[2]}` },
+  // "Battle for Kayes ended, Senegal against Algeria: the attacker won (2-0)"
+  {
+    re: /^Battle for (.+?) ended, (.+?) against (.+?): the (attacker|defender) (won|held) \((\d+)-(\d+)\)$/,
+    ar: (g) => `انتهت معركة ${g[0]}: ${g[1]} ضد ${g[2]} — ${g[3] === "attacker" ? "فاز المهاجم" : "صمد المدافع"} (${g[5]}-${g[6]})`,
+  },
+  // "Liberia declared war on Algeria"
+  { re: /^(.+?) declared war on (.+)$/, ar: (g) => `أعلن ${g[0]} الحرب على ${g[1]}` },
+  // "Cape Verde signed a defensive pact with Brazil"
+  { re: /^(.+?) signed a defensive pact with (.+)$/, ar: (g) => `وقّع ${g[0]} ميثاق دفاع مشترك مع ${g[1]}` },
+  // "Egypt renewed its defensive pact with Oman"
+  { re: /^(.+?) renewed its defensive pact with (.+)$/, ar: (g) => `جدّد ${g[0]} ميثاق الدفاع المشترك مع ${g[1]}` },
+  // "Senegal joined an alliance"
+  { re: /^(.+?) joined an alliance$/, ar: (g) => `${g[0]} انضم إلى تحالف` },
+  // "Senegal asked to join an alliance"
+  { re: /^(.+?) asked to join an alliance$/, ar: (g) => `${g[0]} طلب الانضمام إلى تحالف` },
+  // "United Kingdom named as sworn enemy Egypt"
+  { re: /^(.+?) named as sworn enemy (.+)$/, ar: (g) => `أعلن ${g[0]} ${g[1]} عدوًا لدودًا` },
+  // "Egypt placed an embargo on United Kingdom"
+  { re: /^(.+?) placed an embargo on (.+)$/, ar: (g) => `فرض ${g[0]} حظرًا على ${g[1]}` },
+  // "Madagascar sent treasury money to Egypt"
+  { re: /^(.+?) sent treasury money to (.+)$/, ar: (g) => `أرسل ${g[0]} أموالًا من الخزينة إلى ${g[1]}` },
+  // "Congress election in Egypt closed"
+  { re: /^(\w+) election in (.+?) closed$/, ar: (g) => `أُغلقت انتخابات ${ELECTION_KIND[g[0]] ?? g[0]} في ${g[1]}` },
+  // "Senegal enacted: Accept alliance invitation" — the law's own name, from the catalogue above
+  { re: /^(.+?) enacted: (.+)$/, ar: (g) => `${g[0]} سنّ: ${lawName(null, g[1]) ?? g[1]}` },
+];
+
+/** A world event in the page's language, or null when the sentence is one we do not have a pattern for. */
+export function eventText(summary: string, locale: Locale): string | null {
+  if (locale !== "ar") return null;
+  const text = summary.trim();
+  if (!text) return null;
+  for (const p of PATTERNS) {
+    const m = p.re.exec(text);
+    if (!m) continue;
+    const out = p.ar(m.slice(1));
+    // An embassy code we do not know renders empty, so the English sentence is kept instead.
+    if (out) return out;
+  }
+  return null;
+}

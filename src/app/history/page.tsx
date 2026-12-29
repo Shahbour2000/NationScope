@@ -9,6 +9,7 @@ import { countByType, groupByDay } from "@/features/history/timeline";
 import { getLocale, getMessages } from "@/i18n";
 import { getHistory } from "@/lib/data/world";
 import { humanizeCode } from "@/lib/format";
+import { eventText } from "@/i18n/api-glossary";
 
 export const dynamic = "force-dynamic";
 const TYPES = ["ownership", "treaty", "battle", "election", "law", "tournament"];
@@ -53,7 +54,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
           <ul className="timeline">
             {g.items.map((x) => {
               const href = internal(x.link);
-              const text = tidy(x.summary ?? "");
+              const text = eventText(x.summary ?? "", d.locale) ?? tidy(x.summary ?? "");
               return (
                 <li key={x.key} className="tl-item" data-type={x.type}>
                   <div className="tl-meta"><StatusBadge value={x.type} group="eventType" d={d} /><Dt iso={x.at} d={d} /></div>

@@ -4,6 +4,7 @@ import { itemName } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
 import { groupLaws } from "@/features/laws/categories";
 import { getLocale, getMessages } from "@/i18n";
+import { lawDesc, lawName } from "@/i18n/api-glossary";
 import { getLawsCatalog } from "@/lib/data/world";
 import { humanizeCode } from "@/lib/format";
 import type { LawDef } from "@/lib/domain/world";
@@ -31,7 +32,9 @@ export default async function LawsPage({ searchParams }: { searchParams: Promise
     const kinds = Object.values(l.params ?? {}).filter((v): v is string => typeof v === "string");
     return kinds.length ? kinds.map((k) => (t.param as Record<string, string>)[k] ?? humanizeCode(k)).join(", ") : null;
   };
-  const name = (l: LawDef) => l.label ?? humanizeCode(l.code);
+  // The catalogue's own words are English; the glossary answers for every law it knows and keeps the rest as sent.
+  const name = (l: LawDef) => lawName(l.code, l.label) ?? humanizeCode(l.code);
+  const desc = (l: LawDef) => lawDesc(l.code, l.description);
   const tabs: [string, string, string][] = [["all", "/laws", t.scopeAll], ["country", "/laws?scope=country", t.scopeCountry], ["alliance", "/laws?scope=alliance", t.scopeAlliance]];
   return (
     <>
@@ -52,7 +55,7 @@ export default async function LawsPage({ searchParams }: { searchParams: Promise
           <article className={s.hero}>
             <span className={s.kicker}>{t.featured}</span>
             <h2>{name(war)}</h2>
-            {war.description && <p>{war.description}</p>}
+            {desc(war) && <p>{desc(war)}</p>}
             <div className={s.meta}>
               {cost(war) && <span>{t.cost} · {cost(war)}</span>}
               {target(war) && <span>{t.target} · <b>{target(war)}</b></span>}
@@ -62,7 +65,7 @@ export default async function LawsPage({ searchParams }: { searchParams: Promise
             {related.map((l) => (
               <article key={l.code} className={s.row}>
                 <h3>{name(l)}</h3>
-                {l.description && <p>{l.description}</p>}
+                {desc(l) && <p>{desc(l)}</p>}
                 <small>{[cost(l) ? <span key="c">{t.cost} · {cost(l)}</span> : null, l.bilateral ? <span key="b"> · {t.needsAgreement}</span> : null]}</small>
               </article>
             ))}
@@ -76,7 +79,7 @@ export default async function LawsPage({ searchParams }: { searchParams: Promise
             {g.laws.map((l) => (
               <article key={l.code} className={s.card}>
                 <h3>{name(l)}</h3>
-                {l.description && <p>{l.description}</p>}
+                {desc(l) && <p>{desc(l)}</p>}
                 <div className={s.foot}>
                   <span>{cost(l) ? <>{t.cost} · {cost(l)}</> : null}</span>
                   <span>{l.bilateral ? t.needsAgreement : target(l) ? `${t.target} · ${target(l)}` : ""}</span>

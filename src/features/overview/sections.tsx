@@ -9,6 +9,7 @@ import type { Messages } from "@/i18n/messages";
 import { getCompanyStats, getTrades } from "@/lib/data/economy";
 import { getUnits } from "@/lib/data/units";
 import { getAlliances, getBattleHistory, getBattles, getCountries, getHistory, getRanking } from "@/lib/data/world";
+import { eventText } from "@/i18n/api-glossary";
 import { formatDuration, humanizeCode } from "@/lib/format";
 import { newestFirst, ongoingBattles } from "@/features/wars/state";
 
@@ -82,7 +83,7 @@ export async function LatestEvents({ ctx }: { ctx: Ctx }) {
             <li key={x.key}>
               <span className="kpi-ico sm" data-tone={ev.tone}><Icon name={ev.icon} size={16} /></span>
               {cid ? <span className="ev-flag"><Flag id={cid} d={ctx.d} /></span> : null}
-              <span className="ev-text"><span className="ev-title" title={tidy(x.summary ?? "")} dir="auto">{tidy(x.summary ?? "")}</span><small>{ago}</small></span>
+              <span className="ev-text"><span className="ev-title" title={eventText(x.summary ?? "", ctx.d.locale) ?? tidy(x.summary ?? "")} dir="auto">{eventText(x.summary ?? "", ctx.d.locale) ?? tidy(x.summary ?? "")}</span><small>{ago}</small></span>
             </li>
           );
         })}
