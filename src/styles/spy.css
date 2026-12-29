@@ -480,8 +480,20 @@ a.chipx:hover, .chipx:hover { color: var(--ink-2); border-color: var(--edge-2); 
 }
 .spy .btn:hover, .spy .btn-ghost:hover { border-color: var(--sec-30); color: #fff; }
 .spy .btn[data-tone="primary"] { background: var(--sec-12); border-color: var(--sec-30); color: var(--sec); }
-.spy .field { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--edge-2); border-radius: 7px; font-size: 13px; }
-.spy .field:focus-visible { border-color: var(--sec-30); box-shadow: none; }
+/* The filter box on this surface is the same box as everywhere else: a dark surface, one hairline, a 10px radius and
+   a single chevron, with the control inside it flat. Written here with the surface's own prefix so it outranks the
+   plain .field rule that would otherwise keep the old 7px box. */
+.spy .field { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge); border-radius: 10px; font-size: 13px; }
+.spy .field:hover { border-color: var(--edge-2); background: rgba(255, 255, 255, 0.06); }
+.spy .field:focus-within, .spy .field:focus-visible { border-color: var(--sec-45); box-shadow: 0 0 0 3px var(--sec-12); }
+.spy .field select { appearance: none; -webkit-appearance: none; inline-size: 100%; min-block-size: 2.625rem; padding: 0 1.5rem 0 0; font: inherit; font-size: 13px; color: var(--ink-2); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b9ab5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.15rem center / 14px 14px; border: 0; border-radius: 0; outline: 0; cursor: pointer; }
+.spy .field input { inline-size: 100%; min-block-size: 2.625rem; padding: 0; font: inherit; font-size: 13px; color: var(--ink-2); background: transparent; border: 0; border-radius: 0; outline: 0; }
+[dir="rtl"] .spy .field select { padding: 0 0 0 1.5rem; background-position: left 0.15rem center; }
+.spy .field option { background: #0b1120; color: var(--ink-2); }
+/* A select that carries the class itself, rather than sitting inside a labelled box, keeps its chevron: the surface's
+   own .field rule sets the background shorthand, and a shorthand would wipe the arrow a plainer selector drew. */
+.spy select.field { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b9ab5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.15rem center; background-size: 14px 14px; padding: 0 1.5rem 0 0.2rem; min-block-size: 2.625rem; }
+[dir="rtl"] .spy select.field { background-position: left 0.15rem center; padding: 0 0.2rem 0 1.5rem; }
 .spy .seg { border: 1px solid var(--edge); border-radius: 8px; background: transparent; gap: 0.15rem; padding: 0.15rem; }
 .spy .seg a { border-radius: 6px; font-size: 12.5px; }
 .spy .seg a[aria-current="page"] { background: var(--sec-12); box-shadow: inset 0 0 0 1px var(--sec-30); color: #fff; }
@@ -822,7 +834,7 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 /* Pills become plain text on a faint tint: no outline, no capsule radius. */
 .spy .spill, .spy .badge, .spy .chip, .spy .keys li, .spy .pinbtn, .spy .env-badge, .spy .btn-ghost,
 .spy .src, .spy .bbadge, .spy .rk, .spy .tab-count, .spy .badgelist li, .spy .buffcell, .spy .rar,
-.spy .searchbox, .spy .field, .spy .pager a, .spy .pager span, .spy .sugg-type, .spy .lb-topcard {
+.spy .searchbox, .spy .pager a, .spy .pager span, .spy .sugg-type, .spy .lb-topcard {
   border: 0;
   border-radius: 5px;
 }
@@ -1343,4 +1355,20 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .spy .scols { gap: 18px; margin-block: 18px; }
   .spy .dmgblk .dmgblk-num { font-size: 40px; line-height: 42px; }
   .spy .dmgblk .dmgblk-sub { gap: 6px 14px; }
+}
+
+/* ---------- a profile header on a phone ----------
+   The name reads first, then what the entity is, then the pills that describe it. Before, the type label and the pills
+   sat above the name, so the header opened on small print and the name arrived last. */
+@media (max-width: 40rem) {
+  .spy .phead-id { gap: 0.3rem; }
+  .spy .phead-id > .phead-kicker { order: 1; }
+  .spy .phead-id > h1 { order: 2; }
+  .spy .phead-id > .phead-context { order: 3; }
+  .spy .phead-id > .phead-badges { order: 4; }
+  .spy .phead-id > .phead-owner { order: 5; }
+  .spy .phead-id > .phead-desc { order: 6; }
+  .spy .phead-img { inline-size: 76px; block-size: 76px; }
+  .spy .phead-img img, .spy .phead-img .img-fallback { inline-size: 76px; block-size: 76px; }
+  .spy .phead-main { gap: 0.5rem 0.8rem; }
 }

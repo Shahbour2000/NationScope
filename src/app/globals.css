@@ -140,8 +140,19 @@ main { max-inline-size: 76rem; margin-inline: auto; padding: 1.5rem 1.25rem 4rem
 .state p { margin: 0 0 0.9rem; color: var(--muted); }
 .skeleton { block-size: 1rem; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; margin-block: 0.6rem; }
 @keyframes shimmer { to { background-position: -200% 0; } }
-.field { display: block; inline-size: 100%; padding: 0.5rem 0.7rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; }
-.field:focus-visible { border-color: var(--cyan); outline: 0; box-shadow: var(--glow); }
+/* A filter box reads the same whether the class sits on the <label> or on the <select> itself: a dark surface, one
+   hairline, a 10px radius and a single chevron on a select. The control inside a labelled box is flat, so no grey
+   native box shows through on any filter bar, and both controls stand at the same height. */
+.field { display: block; inline-size: 100%; padding: 0.42rem 0.7rem; font: inherit; color: var(--ink); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; }
+.field:hover { border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); }
+.field:focus-within, .field:focus-visible { border-color: rgba(25, 200, 255, 0.45); outline: 0; box-shadow: 0 0 0 3px rgba(25, 200, 255, 0.12); }
+.field > span { display: block; font-size: 11px; letter-spacing: 0.06em; color: #6d7d9c; }
+.field select { appearance: none; -webkit-appearance: none; inline-size: 100%; min-block-size: 2.625rem; padding: 0 1.5rem 0 0; font: inherit; font-size: 13px; color: var(--ink); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b9ab5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.15rem center / 14px 14px; border: 0; border-radius: 0; outline: 0; cursor: pointer; }
+.field input { inline-size: 100%; min-block-size: 2.625rem; padding: 0; font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 0; border-radius: 0; outline: 0; }
+[dir="rtl"] .field select { padding: 0 0 0 1.5rem; background-position: left 0.15rem center; }
+.field option { background: #0b1120; color: #e9eefb; }
+select.field { appearance: none; -webkit-appearance: none; min-block-size: 2.625rem; padding: 0 1.5rem 0 0.2rem; font: inherit; font-size: 13px; color: var(--ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b9ab5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.15rem center; background-size: 14px 14px; cursor: pointer; }
+[dir="rtl"] select.field { padding: 0 0.2rem 0 1.5rem; background-position: left 0.15rem center; }
 .pre { overflow-x: auto; padding: 0.75rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; font: 0.8rem/1.45 var(--mono); max-block-size: 28rem; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; margin-block: 1rem; }
 .stat { padding: 0.7rem 0.9rem; }
@@ -764,6 +775,20 @@ a.pod:hover { text-decoration: none; border-color: rgba(25,200,255,.45); }
 }
 @media (max-width: 30rem) {
   .tn-tools .env-badge { display: none; }
+}
+
+/* ---------- the phone header ----------
+   One 56px row held the burger, the language, the pin menu, a 141px search field and the mark, which is what made the
+   top of every page feel jammed. On a phone the bar takes two rows: the controls on the first, the search across the
+   whole width on the second. The drawer, the suggestions and the sticky offsets all read --topbar-h, so the variable
+   carries the new height and nothing else needs to know. */
+@media (max-width: 40rem) {
+  :root { --topbar-h: 6.1rem; }
+  .topnav { flex-wrap: wrap; block-size: auto; min-block-size: var(--topbar-h); padding-block: 0.4rem 0.5rem; row-gap: 0.35rem; }
+  .tn-brand { order: 1; }
+  .tn-tools { order: 2; }
+  .tn-search { order: 3; flex: 1 0 100%; max-inline-size: none; margin-inline: 0; }
+  .searchbox { inline-size: 100%; max-inline-size: none; block-size: 2.5rem; }
 }
 
 /* Every numeral on the site uses the numeric face with tabular figures, so columns of numbers stay straight. */
