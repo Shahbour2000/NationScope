@@ -24,7 +24,7 @@ export function BattleContractsView({ battleId, contracts, battle, d, m }: { bat
       <p className={s.lead}>{t.intro}</p>
       {battle ? (
         <div className={`panel ${s.battleBar}`}>
-          {side(battle.attackerCountryId)}<span className={s.vs}>VS</span>{side(battle.defenderCountryId)}
+          {side(battle.attackerCountryId)}<span className={s.vs}>{m.warsPage.versus}</span>{side(battle.defenderCountryId)}
           {battle.type ? <StatusBadge value={battle.type} d={d} group="battleType" /> : null}
           {battle.status ? <StatusBadge value={battle.status} d={d} /> : null}
         </div>

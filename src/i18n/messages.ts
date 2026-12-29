@@ -350,7 +350,7 @@ export const en = {
   },
   electionPage: {
     back: "Country elections", notFound: "This election could not be found.", notRecognised: "The API answered, but the response is not an election this page can read.",
-    status: { candidacy: "Candidacy open", voting: "Voting open", finished: "Finished", cancelled: "Cancelled" }, kind: { presidential: "Presidential election", congress: "Congress election" },
+    status: { candidacy: "Candidacy open", voting: "Voting open", finished: "Finished", cancelled: "Cancelled" }, kind: { presidential: "Presidential election", congress: "Congress election", party_council: "Party council election" },
     outcome: { elected: "Winner decided", noCandidates: "No candidates", cancelled: "Cancelled" }, seats: "Seats", ballots: "Ballots cast", tallyHidden: "Vote counts stay hidden until the election closes.",
     candidacyOpens: "Candidacy opened", votingOpens: "Voting opened", closes: "Closes", finished: "Finished", tieBreak: "Tie-break", tieBreakValue: { earliestCandidacy: "The candidate who registered first wins a tie" },
     candidates: "Candidates", noCandidates: "Nobody registered as a candidate.", elected: "Elected", withdrawn: "Withdrawn", disqualified: "Disqualified", votes: "votes", share: "of ballots", level: "Level", party: "Party",
@@ -926,7 +926,7 @@ export const ar: Messages = {
   },
   electionPage: {
     back: "انتخابات الدولة", notFound: "تعذّر العثور على هذه الانتخابات.", notRecognised: "ردّ الخادم، لكن الاستجابة ليست انتخابات تستطيع هذه الصفحة قراءتها.",
-    status: { candidacy: "الترشح مفتوح", voting: "التصويت مفتوح", finished: "انتهت", cancelled: "أُلغيت" }, kind: { presidential: "الانتخابات الرئاسية", congress: "انتخابات الكونغرس" },
+    status: { candidacy: "الترشح مفتوح", voting: "التصويت مفتوح", finished: "انتهت", cancelled: "أُلغيت" }, kind: { presidential: "الانتخابات الرئاسية", congress: "انتخابات الكونغرس", party_council: "انتخابات مجلس الحزب" },
     outcome: { elected: "حُسم الفائز", noCandidates: "بلا مرشحين", cancelled: "أُلغيت" }, seats: "المقاعد", ballots: "الأصوات المدلى بها", tallyHidden: "تبقى أعداد الأصوات مخفية حتى انتهاء الانتخابات.",
     candidacyOpens: "فُتح الترشح", votingOpens: "فُتح التصويت", closes: "ينتهي", finished: "انتهت", tieBreak: "كسر التعادل", tieBreakValue: { earliestCandidacy: "يفوز في التعادل من سجّل ترشحه أولًا" },
     candidates: "المرشحون", noCandidates: "لم يترشح أحد.", elected: "فائز", withdrawn: "منسحب", disqualified: "مستبعد", votes: "صوت", share: "من الأصوات", level: "المستوى", party: "الحزب",

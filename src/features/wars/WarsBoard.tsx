@@ -45,7 +45,7 @@ function WarCard({ w, d, m, nowMs }: { w: War; d: Display; m: Messages["warsPage
       </div>
       <div className={s.versus}>
         <Side id={w.countryA} note={noteFor(w.countryA)} hot={initiative === w.countryA} d={d} />
-        <span className={s.vs} aria-label={m.versus}>VS</span>
+        <span className={s.vs} aria-label={m.versus}>{m.versus}</span>
         <Side id={w.countryB} note={noteFor(w.countryB)} hot={initiative === w.countryB} d={d} />
       </div>
       <div className={s.foot}>

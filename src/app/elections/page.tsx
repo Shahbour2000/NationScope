@@ -44,7 +44,7 @@ export default async function ElectionsIndex() {
                   <span><Icon name="scale" size={14} />{title(e)}{e.countryId ? <small>{countryName(e.countryId, d.dir)}</small> : null}</span>
                   <Link href={`/elections/${encodeURIComponent(e.id)}`}>{t.details}</Link>
                 </h2>
-                <p className="sec-note">{e.partyName ? `${t.party}: ${e.partyName}` : e.status ? humanizeCode(e.status) : ""}</p>
+                <p className="sec-note">{e.partyName ? `${t.party}: ${e.partyName}` : e.status ? (m.electionPage.status as Record<string, string>)[e.status] ?? humanizeCode(e.status) : ""}</p>
                 <dl className="kvg">
                   {e.seats != null ? <div><dt>{t.seats}</dt><dd>{nf.format(e.seats)}</dd></div> : null}
                   {e.ballotsCast != null ? <div><dt>{t.ballots}</dt><dd>{nf.format(e.ballotsCast)}</dd></div> : null}
