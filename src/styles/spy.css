@@ -1317,3 +1317,32 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .bh-tip-rows > span > span { color: var(--dim-2); }
 .bh-tip-rows b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; color: #fff; }
 
+/* ---------- the phone ----------
+   One rhythm instead of patched sizes: the world figures become a two-up board so the hero stops eating the first
+   screen, ranked rows drop to a 44px line, and every block keeps the same 22px of air above it. */
+@media (max-width: 40rem) {
+  .spy .home, .spy .home-grid { gap: 22px; }
+  .spy .hero { padding-block: 2px 18px; gap: 10px; }
+  .spy .hero-title { font-size: 33px; }
+  .spy .hero-lead { font-size: 13px; line-height: 1.55; }
+  .spy .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block-start: 10px; }
+  .spy .kpi { padding: 9px 10px; gap: 8px; border-radius: 0; min-block-size: 54px; }
+  .spy .kpi-ico { inline-size: 28px; block-size: 28px; border-radius: 8px; }
+  .spy .kpi-val { font-size: 17px; }
+  .spy .kpi-label { font-size: 11.5px; }
+  .spy .panel { padding: 14px 0 4px; }
+  .spy .panel > header { margin-block-end: 6px; }
+  .spy .panel h2 { font-size: 15px; }
+  .spy .viewall { font-size: 12px; min-block-size: 1.6rem; }
+  .spy .ranklist li, .spy .eventlist li { padding-block: 5px; gap: 9px; }
+  .spy .rk { font-size: 16px; inline-size: 1.9rem; }
+  .spy .rk-name { font-size: 14.5px; }
+  .spy .rk-val { font-size: 14.5px; }
+  .spy .ev-title { font-size: 12.5px; }
+  .spy .ev-text small { font-size: 10.5px; }
+  .spy .stats2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .spy .stats2 .kpi { min-block-size: 0; }
+  .spy .scols { gap: 18px; margin-block: 18px; }
+  .spy .dmgblk .dmgblk-num { font-size: 40px; line-height: 42px; }
+  .spy .dmgblk .dmgblk-sub { gap: 6px 14px; }
+}
