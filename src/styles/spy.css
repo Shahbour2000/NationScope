@@ -1344,3 +1344,19 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .spy .dmgblk .dmgblk-num { font-size: 40px; line-height: 42px; }
   .spy .dmgblk .dmgblk-sub { gap: 6px 14px; }
 }
+
+/* ---------- a profile header on a phone ----------
+   The name reads first, then what the entity is, then the pills that describe it. Before, the type label and the pills
+   sat above the name, so the header opened on small print and the name arrived last. */
+@media (max-width: 40rem) {
+  .spy .phead-id { gap: 0.3rem; }
+  .spy .phead-id > .phead-kicker { order: 1; }
+  .spy .phead-id > h1 { order: 2; }
+  .spy .phead-id > .phead-context { order: 3; }
+  .spy .phead-id > .phead-badges { order: 4; }
+  .spy .phead-id > .phead-owner { order: 5; }
+  .spy .phead-id > .phead-desc { order: 6; }
+  .spy .phead-img { inline-size: 76px; block-size: 76px; }
+  .spy .phead-img img, .spy .phead-img .img-fallback { inline-size: 76px; block-size: 76px; }
+  .spy .phead-main { gap: 0.5rem 0.8rem; }
+}

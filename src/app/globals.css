@@ -766,6 +766,20 @@ a.pod:hover { text-decoration: none; border-color: rgba(25,200,255,.45); }
   .tn-tools .env-badge { display: none; }
 }
 
+/* ---------- the phone header ----------
+   One 56px row held the burger, the language, the pin menu, a 141px search field and the mark, which is what made the
+   top of every page feel jammed. On a phone the bar takes two rows: the controls on the first, the search across the
+   whole width on the second. The drawer, the suggestions and the sticky offsets all read --topbar-h, so the variable
+   carries the new height and nothing else needs to know. */
+@media (max-width: 40rem) {
+  :root { --topbar-h: 6.1rem; }
+  .topnav { flex-wrap: wrap; block-size: auto; min-block-size: var(--topbar-h); padding-block: 0.4rem 0.5rem; row-gap: 0.35rem; }
+  .tn-brand { order: 1; }
+  .tn-tools { order: 2; }
+  .tn-search { order: 3; flex: 1 0 100%; max-inline-size: none; margin-inline: 0; }
+  .searchbox { inline-size: 100%; max-inline-size: none; block-size: 2.5rem; }
+}
+
 /* Every numeral on the site uses the numeric face with tabular figures, so columns of numbers stay straight. */
 .kpi-val, .spy-bn, .phead-stat > b, .lb-val, .lb-top-val, .lb-rank, .lb-crown, .bl-val,
 .dtable .num, .dtable .rank, .kvg dd, .money, .stat2 b, .pmini b, .tab-count, .kpi-label,
