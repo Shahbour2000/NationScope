@@ -73,7 +73,7 @@ export default async function ElectionsIndex() {
           })}
         </div>
       )}
-      <Provenance meta={hist?.meta} m={m} />
+      {hist ? <Provenance meta={hist.meta} m={m} /> : null}
     </>
   );
 }
