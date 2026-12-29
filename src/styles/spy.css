@@ -1275,3 +1275,11 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .spy .rk[data-rank="2"] { color: #dfe6f2; text-shadow: 0 0 14px rgba(207, 216, 234, 0.8), 0 0 3px rgba(207, 216, 234, 0.85), 1px 1px 0 rgba(0, 0, 0, 0.65); }
 .spy .rk[data-rank="3"] { color: #e08a3c; text-shadow: 0 0 14px rgba(205, 127, 50, 0.8), 0 0 3px rgba(205, 127, 50, 0.85), 1px 1px 0 rgba(0, 0, 0, 0.65); }
 
+/* ---------- the wordmark's glow ----------
+   A drop shadow is painted outside the glyphs, so the hero cannot clip at its own edge: it clips 26px further out and
+   the globe's bleed moves inside that margin, which leaves the glow whole on both sides and moves nothing else. On a
+   phone the gutter is 16px, so the glow is drawn at 11px there and still fits without being cut. */
+.spy .hero { overflow: clip; overflow-clip-margin: 26px; }
+.spy .hero-globe { inset-inline-end: -1.375rem; }
+@media (max-width: 40rem) { .spy .hero-title { filter: drop-shadow(0 0 11px var(--sec-30)); } }
+
