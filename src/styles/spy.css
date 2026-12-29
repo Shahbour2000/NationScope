@@ -1251,7 +1251,9 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 }
 
 /* Elections index: one quiet block per closed election, the candidates as a vote list under it. */
-.eclist { display: grid; gap: 0.9rem; }
+.eclist { display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); }
+/* One track that can shrink: a row inside a card must not be able to widen the list past the page. */
+.eclist > * { min-inline-size: 0; }
 .eclist .scard { margin: 0; }
 .eclist-win { margin: 0.5rem 0 0; font-size: 12.5px; color: var(--dim); }
 .eclist-win b { color: var(--ink-2); }
