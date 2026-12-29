@@ -52,18 +52,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       { href: "/contracts", label: n.contracts, icon: "contract" },
       { href: "/tools/build-optimizer", label: n.planner, icon: "tool" },
     ] },
+    // One entry per economy page. Every other view is a tab inside one of these four, and the pages the menu used to
+    // reach directly (the engine, the market and its spread) sit under the market tab of the overview.
     { title: n.economy, items: [
       { href: "/economy", label: n.economyOverview, icon: "trend" },
-      { href: "/economy/engine", label: n.economyEngine, icon: "chart" },
-      { href: "/market", label: n.market, icon: "chart" },
-      { href: "/market/spread", label: n.marketSpread, icon: "coins" },
       { href: "/economy/equipment", label: n.equipment, icon: "box" },
-      { href: "/economy/equipment/floor", label: n.equipmentFloor, icon: "box" },
-      { href: "/economy/companies", label: n.companies, icon: "briefcase" },
-      { href: "/economy/companies/stats", label: n.companyStats, icon: "chart" },
       { href: "/economy/jobs", label: n.jobs, icon: "briefcase" },
-      { href: "/economy/companies/citizens", label: n.citizens, icon: "users" },
-      { href: "/economy/jobs/employment", label: n.employment, icon: "briefcase" },
+      { href: "/economy/companies", label: n.companies, icon: "briefcase" },
     ] },
   ];
   return (
