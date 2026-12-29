@@ -30,7 +30,7 @@ const LAW: Record<string, LawText> = {
   withdraw_alliance_request: { en: "Withdraw alliance request", name: "سحب طلب الانضمام", desc: "يسحب طلب الدولة المعلّق للانضمام إلى تحالف وينهي تصويت القبول." },
   leave_alliance: { en: "Leave alliance", name: "مغادرة تحالف", desc: "يغادر التحالف الحالي، وتُطبق مهلة قبل العودة." },
   set_color_scheme: { en: "Set map colour", name: "تحديد لون الخريطة", desc: "يغيّر لون الدولة على الخريطة." },
-  send_money_to_country: { en: "Send treasury funds", name: "إرسال أموال من الخزينة", desc: "يحوّل أموالًا من الخزينة إلى دولة أخرى، وتُطبق رسوم ورقة حسب العلاقة." },
+  send_money_to_country: { en: "Send treasury funds", name: "إرسال أموال من الخزينة", desc: "يحوّل أموالًا من الخزينة إلى دولة أخرى، وتُطبق رسوم ورق حسب العلاقة." },
   transfer_region: { en: "Transfer region", name: "نقل إقليم", desc: "يتنازل عن إقليم تحت السيطرة لدولة أخرى." },
   set_specialization: { en: "Set specialization", name: "تحديد التخصص", desc: "يختار المورد الذي تنتجه شركات هذه الدولة بميزة إضافية." },
   set_citizenship_fee: { en: "Set citizenship fee", name: "تحديد رسوم الجنسية", desc: "مبلغ الذهب الذي يدفعه اللاعب ليصبح مواطنًا (من 0 إلى 1,000). يُحجز أثناء انتظار الطلب ويُدفع إلى الخزينة عند القبول، ويُرد إذا رُفض الطلب أو أُلغي." },
