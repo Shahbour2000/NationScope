@@ -1125,6 +1125,9 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .spy .dtable th { font-size: 9.5px; letter-spacing: 0.06em; padding: 0 0.3rem 0.4rem; }
   .spy .dtable td { padding: 0.38rem 0.3rem; }
   .spy .dtable td.num, .spy .dtable th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* The same rule everywhere: a cell holding a short value does not break it across lines. */
+  .spy .dtable th, .spy .dtable td { white-space: nowrap; }
+  .spy .dtable td:first-child, .spy .dtable th:first-child { white-space: normal; }
   /* One type step down for the header figures, so a phone row breathes instead of wrapping mid-figure. */
   .spy .phead-stat > b { font-size: 21px; line-height: 27px; }
   .spy .phead-stat > span { font-size: 13px; }
@@ -1189,6 +1192,9 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
   .spy .table tbody { display: table-row-group; }
   .spy .table tr { display: table-row; margin: 0; background: transparent; border: 0; border-radius: 0; padding: 0; }
   .spy .table th { display: table-cell; padding: 0 0.3rem 0.4rem; font-size: 9.5px; letter-spacing: 0.06em; white-space: nowrap; }
+  /* A short value never breaks mid-word: "War" stays one word. Only the player cell, which holds a name, may wrap. */
+  .spy .table td { white-space: nowrap; }
+  .spy .table td:first-child, .spy .table th:first-child { white-space: normal; }
   .spy .table td { display: table-cell; padding: 0.38rem 0.3rem; text-align: start; border: 0; vertical-align: middle; }
   .spy .table td.num { text-align: end; }
   .spy .table td::before { content: none; display: none; }
