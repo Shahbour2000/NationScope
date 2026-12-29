@@ -48,11 +48,15 @@ export default async function ElectionsIndex() {
               <section className="scard ecard" key={e.id} aria-label={title(e)}>
                 <input type="checkbox" id={`ec-${e.id}`} className="ec-toggle" />
                 <label htmlFor={`ec-${e.id}`} className="ec-row">
-                  <span className="ec-row-main" dir="auto">{title(e)}{e.countryId ? <small>{countryName(e.countryId, d.dir)}</small> : null}</span>
-                  <span className="ec-row-status">{statusText}</span>
-                  <span className="ec-row-when">{when}</span>
+                  <span className="ec-row-main" dir="auto">
+                    {title(e)}
+                    {e.countryId ? <><span className="ec-sep" aria-hidden="true">·</span><small>{countryName(e.countryId, d.dir)}</small></> : null}
+                  </span>
+                  <span className="ec-row-meta">
+                    {statusText ? <span className="ec-pill">{statusText}</span> : null}
+                    {when ? <time className="ec-row-when" dir="ltr" dateTime={e.finishedAt ?? undefined}>{when}</time> : null}
+                  </span>
                   <span className="ec-row-lead" dir="auto">{lead}</span>
-                  <Icon name="chevrondown" size={16} />
                 </label>
                 <div className="ec-body">
                 <h2 className="scard-h">
@@ -64,7 +68,7 @@ export default async function ElectionsIndex() {
                   {e.seats != null ? <div><dt>{t.seats}</dt><dd>{nf.format(e.seats)}</dd></div> : null}
                   {e.ballotsCast != null ? <div><dt>{t.ballots}</dt><dd>{nf.format(e.ballotsCast)}</dd></div> : null}
                   <div><dt>{t.candidates}</dt><dd>{nf.format(rows.length)}</dd></div>
-                  {e.finishedAt ? <div><dt>{t.closed}</dt><dd><time dateTime={e.finishedAt}>{new Date(e.finishedAt).toLocaleDateString(d.nl, { year: "numeric", month: "short", day: "numeric" })}</time></dd></div> : null}
+                  {e.finishedAt ? <div className="ec-dup"><dt>{t.closed}</dt><dd><time dateTime={e.finishedAt}>{new Date(e.finishedAt).toLocaleDateString(d.nl, { year: "numeric", month: "short", day: "numeric" })}</time></dd></div> : null}
                 </dl>
                 {winners.length ? <p className="eclist-win">{t.winner}: <b>{winners.map((c) => c.username).join(", ")}</b></p> : null}
                 {visible.length ? (

@@ -1411,29 +1411,48 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 }
 
 /* ---------- the elections index on a phone ----------
-   Each election becomes two lines that carry the whole thing at a glance: what it was, how it ended, when it closed and
-   who led it. Tapping the row opens the same card the wide screen shows, with every figure and every vote still there.
-   Above the phone the row is not rendered at all and the card reads exactly as before. */
+   Each election is two lines: what it was and where, with its state and closing date on the other end of that line, then
+   the leader and their share on a line of its own. Every cell is bounded and cuts at its end only, so nothing overlaps.
+   The closing date lives in the row on a phone, so the open card does not print it a second time. Above the phone the row
+   is not rendered and the card reads exactly as it did. */
 .ec-toggle { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; pointer-events: none; }
 .ec-row { display: none; }
 @media (max-width: 48rem) {
   .ecard { position: relative; padding-block-start: 0.15rem; }
   .ec-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "type status icon" "when lead icon";
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "type meta" "lead lead";
     align-items: center;
-    gap: 0.15rem 0.55rem;
+    gap: 0.3rem 0.6rem;
     padding-block: 0.55rem;
     cursor: pointer;
   }
-  .ec-row-main { grid-area: type; font-size: 13.5px; font-weight: 600; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ec-row-main small { margin-inline-start: 0.35rem; font-size: 11.5px; font-weight: 400; color: var(--dim-2); }
-  .ec-row-status { grid-area: status; font-size: 11px; color: var(--dim-2); }
-  .ec-row-when { grid-area: when; font-size: 11.5px; color: var(--dim-2); font-variant-numeric: tabular-nums; }
-  .ec-row-lead { grid-area: lead; justify-self: end; max-inline-size: 12rem; font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ec-row > .icon { grid-area: icon; color: var(--dim-2); transition: transform 0.15s ease; }
-  .ec-toggle:checked ~ .ec-row > .icon { transform: rotate(180deg); }
+  .ec-row-main {
+    grid-area: type;
+    min-inline-size: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ec-row-main small { font-size: 11.5px; font-weight: 400; color: var(--dim-2); }
+  .ec-sep { margin-inline: 0.4rem; color: var(--dim-2); }
+  .ec-row-meta { grid-area: meta; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+  .ec-pill { font-size: 10.5px; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--dim); }
+  .ec-row-when { font-size: 11.5px; color: var(--dim-2); font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+  .ec-row-lead {
+    grid-area: lead;
+    min-inline-size: 0;
+    font-size: 12px;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .ec-body { display: none; }
   .ec-toggle:checked ~ .ec-body { display: block; }
+  .ec-body .ec-dup { display: none; }
 }
