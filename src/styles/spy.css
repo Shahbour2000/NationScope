@@ -1376,6 +1376,9 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 /* ---------- an economy hub ----------
    The views of one section sit under a single tab strip. The strip keeps the site's tab look and the view below it keeps
    the air its own heading had, so merging three pages into one does not change how any figure reads. */
-.econhub { display: grid; gap: 0.9rem; }
+/* One track that can shrink: a grid track sizes to its content by default, so a wide table inside a view stretched the
+   hub past the viewport instead of scrolling inside its own box. */
+.econhub { display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); }
+.econhub > * { min-inline-size: 0; }
 .econhub > .tabs { margin-block: 0.1rem 0.2rem; }
 @media (max-width: 40rem) { .econhub { gap: 0.7rem; } }
