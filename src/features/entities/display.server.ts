@@ -17,6 +17,6 @@ export async function getDisplay(opts: { regionNames?: Record<string, string> } 
   if (opts.regionNames) dir = { ...dir, regionNames: { ...dir.regionNames, ...opts.regionNames } };
   return {
     locale, nl: numberLocale(locale), mediaOrigin: tryGetConfig()?.origin ?? "",
-    dir, m: { t: m.t, items: m.items, time: m.time, ui: m.ui },
+    dir, m: { t: m.t, items: m.items, time: m.time, ui: m.ui, warsPage: m.warsPage },
   };
 }

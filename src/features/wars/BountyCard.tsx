@@ -31,7 +31,7 @@ export function BountyCard({ b, d, t, context, linkToBattle = true }: { b: Bount
       <div className={s.top}><b>{bt?.regionId ? <RegionLink id={bt.regionId} d={d} link={false} /> : ""}</b><span>{bt?.type ? (d.m.t.battleType as Record<string, string>)[bt.type] ?? bt.type : ""}</span></div>
       <div className={s.clash}>
         <Side id={bt?.attackerCountryId} paid={b.side === "attacker"} label={t.forSide} d={d} />
-        <span className={s.vs}>VS</span>
+        <span className={s.vs}>{d.m.warsPage.versus}</span>
         <Side id={bt?.defenderCountryId} paid={b.side === "defender"} label={t.forSideD} d={d} />
       </div>
       <div className={s.pay}><b><Money value={b.perK} d={d} /></b><span>{t.per1k}</span></div>

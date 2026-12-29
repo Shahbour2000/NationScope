@@ -10,7 +10,7 @@ export interface Display {
   nl: string;
   mediaOrigin: string;
   dir: Directory;
-  m: Pick<Messages, "t" | "items" | "time" | "ui">;
+  m: Pick<Messages, "t" | "items" | "time" | "ui" | "warsPage">;
 }
 
 export function term(group: keyof Messages["t"], value: string | null | undefined, d: Display): string {

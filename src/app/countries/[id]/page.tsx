@@ -83,7 +83,6 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const popSeries = hist.filter((h) => h.citizens != null);
   const regionSeries = hist.filter((h) => h.regions != null);
   const strip = hist.slice(-30);
-  const stripMax = strip.length ? Math.max(...strip.map((h) => h.value)) : 0;
   const active = p.citizens?.active ?? null;
   const total = p.citizens?.total ?? null;
   const taxTotal = [p.taxes?.income, p.taxes?.market, p.taxes?.selfWork, p.taxes?.production].reduce<number>((a, v) => a + (v ?? 0), 0);
