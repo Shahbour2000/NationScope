@@ -87,13 +87,16 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
                   <li key={c.axis} style={{ display: "grid", gap: "0.25rem", justifyItems: "stretch" }}>
                     <span style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "0.6rem" }}>
                       <span style={{ color: "var(--dim-2)", fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase" }}>{(t.axis as Record<string, string>)[c.axis] ?? humanizeCode(c.axis)}</span>
-                      <b style={{ fontSize: 14 }}>{ethicName(c.code)}{c.fanatic ? <span className="spill" data-tone="sec" style={{ marginInlineStart: "0.4rem" }}>{t.fanatic}</span> : null}</b>
+                      <b style={{ fontSize: 14 }}>{ethicName(c.code)}</b>
                     </span>
                     <span style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
                       <span style={{ display: "inline-flex", gap: 3 }} role="img" aria-label={`${t.level} ${c.level ?? 0}`}>
                         {[1, 2, 3].map((n) => <i key={n} style={{ inlineSize: 14, blockSize: 4, borderRadius: 2, background: n <= (c.level ?? 0) ? "var(--sec)" : "rgba(255,255,255,0.09)", boxShadow: n <= (c.level ?? 0) ? "0 0 8px var(--sec-45)" : "none" }} />)}
                       </span>
                       <span style={{ color: "var(--dim)", fontSize: 12 }}>{Object.entries(c.effects).map(([k, v]) => effLabel(k, v)).join(" · ")}</span>
+                      {/* The fanatic tag sits at the far end of the effect line, never above the level track: on a phone
+                          it read as part of the bar. */}
+                      {c.fanatic ? <span className="spill" data-tone="sec" style={{ marginInlineStart: "auto" }}>{t.fanatic}</span> : null}
                     </span>
                   </li>
                 ))}
