@@ -29,7 +29,11 @@ export function UnitMembers({ rows, d, m, b }: { rows: MemberRow[]; d: Display; 
   const max = useMemo(() => maxWeekly(rows), [rows]);
   /** Message label for a build kind; the messages object holds nested objects too, so the value is read as unknown first. */
   const buildLabel = (k: BuildKind) => { const v = (b as Record<string, unknown>)[k]; return typeof v === "string" ? v : k; };
-  const fmt = (v: string | null) => (v === null ? <span className="muted" title={m.notProvided}>—</span> : nf.format(BigInt(v)));
+  // A phone gets the abbreviated figure and the exact one on tap; a wider screen gets the exact one outright.
+  const compact = new Intl.NumberFormat(d.nl, { notation: "compact", maximumFractionDigits: 1 });
+  const fmt = (v: string | null) => (v === null ? <span className="muted" title={m.notProvided}>—</span> : (
+    <><span className="full">{nf.format(BigInt(v))}</span><span className="abbr" title={nf.format(BigInt(v))}>{compact.format(Number(v))}</span></>
+  ));
   const head = (k: MemberSortKey, label: string, cls?: string) => (
     <th scope="col" className={cls} aria-sort={sort.key === k ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
       <button type="button" className="sortbtn" onClick={() => setSort((s) => ({ key: k, dir: s.key === k ? (s.dir === 1 ? -1 : 1) : (k === "name" || k === "country" ? 1 : -1) }))}>{label}</button>
