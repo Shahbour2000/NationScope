@@ -40,14 +40,21 @@ export default async function EconomyPage({ searchParams }: { searchParams: Prom
       <div className="econ-flow" data-tab={tab}>
         <div data-hub="market">
           <h2 className="sec-title"><Icon name="trend" size={20} />{u.marketPulse} · {u.labour}</h2>
-          <div className="grid-2">
-            <Suspense fallback={<PanelSkeleton />}><MarketSection d={d} m={m} /></Suspense>
-            <Suspense fallback={<PanelSkeleton />}><JobsSection d={d} m={m} /></Suspense>
-          </div>
+        </div>
+        {/* The two sections keep their side-by-side row on a wide screen; each one answers to its own tab on a phone. */}
+        <div className="grid-2">
+          <div data-hub="market"><Suspense fallback={<PanelSkeleton />}><MarketSection d={d} m={m} /></Suspense></div>
+          <div data-hub="jobs"><Suspense fallback={<PanelSkeleton />}><JobsSection d={d} m={m} /></Suspense></div>
         </div>
         <div data-hub="market">
           <h2 className="sec-title"><Icon name="trend" size={20} />{m.economyPage.recentTrades}</h2>
           <Suspense fallback={<PanelSkeleton />}><TradesSection d={d} m={m} /></Suspense>
+          {/* The market's own pages: they left the menu, so they are reachable from the tab that owns them. */}
+          <nav className="econ-links" aria-label={m.nav.market}>
+            <Link href="/market"><Icon name="chart" size={16} />{m.nav.market}</Link>
+            <Link href="/market/spread"><Icon name="coins" size={16} />{m.nav.marketSpread}</Link>
+            <Link href="/economy/engine"><Icon name="chart" size={16} />{m.nav.economyEngine}</Link>
+          </nav>
         </div>
         <div data-hub="companies">
           <h2 className="sec-title"><Icon name="factory" size={20} />{u.production}</h2>
