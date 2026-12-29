@@ -129,7 +129,7 @@ const PATTERNS: { re: RegExp; ar: (g: string[]) => string }[] = [
   // "Madagascar sent treasury money to Egypt"
   { re: /^(.+?) sent treasury money to (.+)$/, ar: (g) => `أرسل ${g[0]} أموالًا من الخزينة إلى ${g[1]}` },
   // "Congress election in Egypt closed"
-  { re: /^(\w+) election in (.+?) closed$/, ar: (g) => `أُغلقت انتخابات ${ELECTION_KIND[g[0]] ?? g[0]} في ${g[1]}` },
+  { re: /^(\w+) election in (.+?) closed$/, ar: (g) => `أُغلقت انتخابات ${ELECTION_KIND[g[0] ?? ""] ?? g[0]} في ${g[1]}` },
   // "Senegal enacted: Accept alliance invitation" — the law's own name, from the catalogue above
   { re: /^(.+?) enacted: (.+)$/, ar: (g) => `${g[0]} سنّ: ${lawName(null, g[1]) ?? g[1]}` },
 ];
