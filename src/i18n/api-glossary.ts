@@ -56,16 +56,21 @@ const LAW: Record<string, LawText> = {
 
 const LAW_BY_EN = new Map(Object.values(LAW).map((l) => [l.en, l] as const));
 
-/** A law's name in the page's language: by code first, then by the exact English label, else the API's own words. */
-export function lawName(code: string | null | undefined, english: string | null | undefined): string | null {
+/**
+ * A law's name in the page's language: by code first, then by the exact English label, else the API's own words.
+ * The API sends English, so an English page keeps the API's own wording and only an Arabic page uses the glossary.
+ */
+export function lawName(code: string | null | undefined, english: string | null | undefined, locale: Locale = "ar"): string | null {
   const hit = (code && LAW[code]) || (english && LAW_BY_EN.get(english)) || null;
-  return hit ? hit.name : english ?? null;
+  if (!hit) return english ?? null;
+  return locale === "ar" ? hit.name : hit.en;
 }
 
-/** A law's description, resolved the same way. */
-export function lawDesc(code: string | null | undefined, english: string | null | undefined): string | null {
+/** A law's description, resolved the same way; the glossary holds Arabic only, so English keeps the API's text. */
+export function lawDesc(code: string | null | undefined, english: string | null | undefined, locale: Locale = "ar"): string | null {
   const hit = (code && LAW[code]) || (english && LAW_BY_EN.get(english)) || null;
-  return hit ? hit.desc : english ?? null;
+  if (!hit) return english ?? null;
+  return locale === "ar" ? hit.desc : english ?? null;
 }
 
 /** The election kinds the game names in a sentence. */

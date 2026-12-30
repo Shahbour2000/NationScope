@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { AppShell, type NavGroup } from "@/components/AppShell";
 import { EnvBadge } from "@/components/EnvBadge";
@@ -20,6 +21,23 @@ import "@/styles/support.css";
 
 /** The reference site sets its figures in Geist (Google Fonts, OFL) with tabular figures; we use the same face for numerals. */
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+
+/**
+ * Arabic face, served from this deployment (no external font CDN): IBM Plex Sans Arabic (OFL), a technical sans with
+ * even, compact letterforms that hold up at table and label sizes. The files are the Arabic and Latin subsets of
+ * weights 400/500/600/700; Latin is included so numbers and Latin words inside an Arabic page keep the same face.
+ */
+const arabic = localFont({
+  // One file per weight, Arabic subset. Latin glyphs inside an Arabic page fall through to the stack below the face.
+  src: [
+    { path: "./fonts/ibm-plex-sans-arabic-400-arabic.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-arabic-500-arabic.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-arabic-600-arabic.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-arabic-700-arabic.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-arabic",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: "NationScope", template: "%s · NationScope" },
@@ -67,7 +85,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ] },
   ];
   return (
-    <html lang={locale} dir={dirOf(locale)} className={geist.variable}>
+    <html lang={locale} dir={dirOf(locale)} className={`${geist.variable} ${arabic.variable}`}>
       <body>
         <AppShell
           groups={groups}

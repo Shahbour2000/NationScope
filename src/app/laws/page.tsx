@@ -33,8 +33,8 @@ export default async function LawsPage({ searchParams }: { searchParams: Promise
     return kinds.length ? kinds.map((k) => (t.param as Record<string, string>)[k] ?? humanizeCode(k)).join(", ") : null;
   };
   // The catalogue's own words are English; the glossary answers for every law it knows and keeps the rest as sent.
-  const name = (l: LawDef) => lawName(l.code, l.label) ?? humanizeCode(l.code);
-  const desc = (l: LawDef) => lawDesc(l.code, l.description);
+  const name = (l: LawDef) => lawName(l.code, l.label, d.locale) ?? humanizeCode(l.code);
+  const desc = (l: LawDef) => lawDesc(l.code, l.description, d.locale);
   const tabs: [string, string, string][] = [["all", "/laws", t.scopeAll], ["country", "/laws?scope=country", t.scopeCountry], ["alliance", "/laws?scope=alliance", t.scopeAlliance]];
   return (
     <>

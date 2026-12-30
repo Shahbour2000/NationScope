@@ -42,6 +42,9 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* Arabic pages get the bundled Arabic face; Latin pages keep the existing stack, and the Arabic face still covers
+   Arabic words (battle names, player names) that appear inside an English page. */
+html[lang="ar"] body { font-family: var(--font-arabic), var(--font); }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.55; font-size: 1rem;
   background-image: radial-gradient(60rem 30rem at 85% -10%, rgba(168, 85, 247, 0.12), transparent 60%), radial-gradient(50rem 26rem at 0% -10%, rgba(25, 200, 255, 0.08), transparent 60%); background-attachment: fixed; }
 body[data-drawer="open"] { overflow: hidden; }
@@ -814,3 +817,4 @@ a.pod:hover { text-decoration: none; border-color: rgba(25,200,255,.45); }
 .bname { display: grid; gap: 0.15rem; margin-block: 0.7rem 0.1rem; }
 .bname-k { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .bname .spy-title { margin: 0; unicode-bidi: plaintext; }
+.bname-src { color: var(--muted); font-size: 0.8rem; }

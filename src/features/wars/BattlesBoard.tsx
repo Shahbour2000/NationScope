@@ -52,7 +52,7 @@ export function BattleCard({ x, d, m, nowMs, name }: { x: Battle; d: Display; m:
         <span className={s.type} title={type ? m.typeInfo[type] : undefined}>{type ? d.m.t.battleType[type] : x.type}</span>
         <span className={s.state} data-live={live}>{live ? `${m.tabLive}${roundNo ? ` · ${m.round} ${roundNo}` : ""}` : m.tabDone}</span>
       </div>
-      {name ? <h3 className={s.bname}>{name}</h3> : null}
+      <div className={s.bnameslot}>{name ? <h3 className={s.bname} title={name}>{name}</h3> : null}</div>
       <div className={s.clash}>
         <Side countryId={x.attackerCountryId} muId={x.attackerMuId} side="a" won={winnerSide === "a"} lost={winnerSide === "d"} d={d} m={m} />
         <div className={s.score} aria-label={`${x.attackerRounds ?? 0} : ${x.defenderRounds ?? 0}`}><b>{x.attackerRounds ?? 0}</b><span>:</span><b>{x.defenderRounds ?? 0}</b></div>

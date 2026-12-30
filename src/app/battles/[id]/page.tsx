@@ -29,7 +29,9 @@ export default async function BattlePage({ params }: { params: Promise<{ id: str
   const b = res.battle;
   const d = await getDisplay();
   // The name is set by the winning country after the battle ends, so only finished battles have one.
-  const battleName = await battleNameFor(b.id);
+  const named = await battleNameFor(b.id, d.locale);
+  const battleName = named.name;
+  const namedOriginal = named.original && named.original !== named.name ? named.original : null;
   const nf = nfFor(d.nl);
   const big = (v: string | null) => (v === null ? "—" : nf.format(BigInt(v)));
   const active = b.status === "active";
@@ -82,6 +84,7 @@ export default async function BattlePage({ params }: { params: Promise<{ id: str
         <header className="bname">
           <span className="bname-k"><Icon name="contract" size={14} /> {t.name}</span>
           <h1 className="spy-title">{battleName}</h1>
+          {namedOriginal ? <small className="bname-src">{t.asNamed.replace("{name}", namedOriginal)}</small> : null}
         </header>
       ) : null}
       <section className="versus" aria-label={t.rounds}>

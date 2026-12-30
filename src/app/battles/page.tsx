@@ -32,7 +32,8 @@ export default async function BattlesPage({ searchParams }: { searchParams: Prom
   } catch (e) { return <ApiErrorState error={e} retryLabel={m.common.retry} />; }
   // Names live in the game's Chronicle and cost one request each, so they are looked up after the
   // rows are known and never fail the page: a battle without a name simply shows none.
-  const names = await battleNamesFor(rows).catch(() => ({}));
+  const locale = await getLocale();
+  const names = await battleNamesFor(rows, locale).catch(() => ({}));
   const d = await getDisplay();
   return (
     <>

@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import type { Display } from "@/features/entities/display";
 import { CountryBadge, Dt, ItemChip, PlayerChip } from "@/features/entities/entities";
 import type { Messages } from "@/i18n/messages";
+import { lawDesc } from "@/i18n/api-glossary";
 import { readBallots, readElectorate, scalarParams, voteSummary, type LawDetail } from "@/lib/domain/law-detail";
 import { humanizeCode } from "@/lib/format";
 import s from "../regions/region.module.css"; // shared panel / track / list styles
@@ -24,7 +25,7 @@ export function LawDetailView({ law, d, m }: { law: LawDetail; d: Display; m: Me
         {law.counterpartCountryId ? <><span>{t.counterpart}</span><CountryBadge id={law.counterpartCountryId} d={d} /></> : null}
         {law.proposerId && law.proposerName ? <><span>{t.proposedBy}</span><PlayerChip id={law.proposerId} name={law.proposerName} avatar={null} d={d} /></> : null}
       </div>
-      {law.law?.description ? <p className={s.dim}>{law.law.description}</p> : null}
+      {law.law?.description ? <p className={s.dim}>{lawDesc(law.lawCode, law.law.description, d.locale)}</p> : null}
       <div className={s.grid}>
         <section className={`panel ${s.panel} ${s.wide}`}>
           <h2>{t.votes}</h2>
