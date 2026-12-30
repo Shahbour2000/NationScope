@@ -11,6 +11,7 @@
  *   node scripts/snapshot.mjs --part=records     # 30-day war/damage record per country
  *   node scripts/snapshot.mjs --part=market      # global market spread per item
  *   node scripts/snapshot.mjs --part=companies   # companies and employment
+ *   node scripts/snapshot.mjs --part=map         # region geometry + ownership timeline for the history map
  *   node scripts/snapshot.mjs --part=all
  *
  * Every response is cached under .snapshot-cache/, so a run that hits its time budget
@@ -407,12 +408,211 @@ async function partCompanies() {
   return true;
 }
 
+
+// -------------------------------------------------------------------- map
+
+/** The map files the game's own front end loads. The version suffix is the one the client asks for today. */
+const MAP_VERSION = "my2rvmw7";
+/** Degrees. Coarse enough to cut the file to a fraction, fine enough that coastlines still read at zoom 8. */
+const MAP_TOLERANCE = Number(get("--tolerance", "0.08"));
+/** Projection box. Web Mercator, cropped to the inhabited world (Antarctica is dropped). */
+const MAP_W = 1000;
+const MAP_MIN_Y = Math.log(Math.tan(Math.PI / 4 + (-56 * Math.PI) / 360));
+const MAP_MAX_Y = Math.log(Math.tan(Math.PI / 4 + (84 * Math.PI) / 360));
+const MAP_H = Math.round((MAP_W * (MAP_MAX_Y - MAP_MIN_Y)) / (2 * Math.PI));
+
+/** Fetches a non-/api asset (the game's GeoJSON) through the same cache and pacing as the API calls. */
+async function asset(pathname, name) {
+  const file = path.join(CACHE, `${key(name)}.json`);
+  if (!FORCE && fs.existsSync(file)) { cacheHits++; return JSON.parse(fs.readFileSync(file, "utf8")); }
+  let lastError = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await pace();
+    requests++;
+    try {
+      const res = await fetch(`${BASE}${pathname}`, { headers: { accept: "application/geo+json" } });
+      if (!res.ok) throw new Error(`${pathname} -> ${res.status}`);
+      const data = await res.json();
+      fs.writeFileSync(file, JSON.stringify(data));
+      return data;
+    } catch (error) { lastError = error; await sleep(1500 * (attempt + 1)); }
+  }
+  throw lastError ?? new Error(`${pathname} failed`);
+}
+
+/** Douglas-Peucker on one ring, tolerance in degrees. Keeps the map's shape while cutting the file to a third. */
+function thin(pts, tol) {
+  if (pts.length < 5) return pts;
+  const keep = new Uint8Array(pts.length);
+  keep[0] = keep[pts.length - 1] = 1;
+  const tol2 = tol * tol;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop();
+    const [x1, y1] = pts[a], [x2, y2] = pts[b];
+    const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy || 1e-12;
+    let best = -1, bestD = 0;
+    for (let i = a + 1; i < b; i++) {
+      const [x, y] = pts[i];
+      let t = ((x - x1) * dx + (y - y1) * dy) / len2;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = x1 + t * dx - x, ey = y1 + t * dy - y, d = ex * ex + ey * ey;
+      if (d > bestD) { bestD = d; best = i; }
+    }
+    if (bestD > tol2 && best > 0) { keep[best] = 1; stack.push([a, best], [best, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+
+const ringArea = (ring) => {
+  let a = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) a += (ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1]);
+  return Math.abs(a / 2);
+};
+
+/** A label point for a region: the centroid of its biggest polygon (the API's own region position needs one call per region). */
+function labelPoint(polys) {
+  let best = null, bestArea = 0;
+  for (const poly of polys) {
+    const outer = poly[0];
+    const area = ringArea(outer);
+    if (area > bestArea) { bestArea = area; best = outer; }
+  }
+  if (!best || !best.length) return null;
+  let sx = 0, sy = 0, sa = 0;
+  for (let i = 0, j = best.length - 1; i < best.length; j = i++) {
+    const cross = best[j][0] * best[i][1] - best[i][0] * best[j][1];
+    sa += cross; sx += (best[j][0] + best[i][0]) * cross; sy += (best[j][1] + best[i][1]) * cross;
+  }
+  if (Math.abs(sa) < 1e-12) return [best[0][0], best[0][1]];
+  return [sx / (3 * sa), sy / (3 * sa)];
+}
+
+async function partMap() {
+  console.log("map: world state, country names, ownership history, geometry");
+  const world = await api("/regions", "map_world");
+  const countryRows = list(await api("/countries", "countries"), "countries");
+  const worldRegions = list(world, "regions").filter((r) => r?.id && !String(r.id).startsWith("aq-"));
+  const worldCountries = list(world, "countries");
+  const schemeOf = new Map(worldCountries.map((c) => [c.id, c.scheme ?? null]));
+  const rowOf = new Map(countryRows.map((c) => [c.id, c]));
+
+  const events = [];
+  let cursor = null;
+  for (let page = 0; page < 400; page++) {
+    if (overBudget()) { console.log(`  history paused after ${events.length} events; run the same command again.`); return false; }
+    const query = `/history?type=ownership${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
+    const res = await api(query, `map_history_${cursor ? key(cursor).slice(0, 40) : "page0"}`);
+    for (const item of list(res, "items")) events.push(item);
+    cursor = res.nextCursor ?? null;
+    if (!cursor) break;
+  }
+  events.reverse();
+  if (!events.length) throw new Error("no ownership history returned");
+
+  const geometry = await asset(`/map/regions.geojson?v=${MAP_VERSION}`, "map_regions_geojson");
+  const shapes = new Map();
+  for (const feature of list(geometry, "features")) {
+    const id = feature?.properties?.id;
+    if (!id || String(id).startsWith("aq-")) continue;
+    const g = feature.geometry ?? {};
+    const polys = g.type === "MultiPolygon" ? g.coordinates : g.type === "Polygon" ? [g.coordinates] : [];
+    if (!polys.length) continue;
+    const thinned = polys.map((poly) => poly.map((ring) => {
+      const out = thin(ring, MAP_TOLERANCE);
+      return out.length >= 4 ? out : ring.filter((_, i) => i % Math.ceil(ring.length / 4) === 0).slice(0, 4);
+    }).filter((ring) => ring.length >= 4)).filter((poly) => poly.length);
+    if (!thinned.length) continue;
+    shapes.set(id, { id, name: feature.properties?.name ?? null, polys: thinned, label: labelPoint(thinned) });
+  }
+
+  const regionIds = worldRegions.map((r) => r.id).filter((id) => shapes.has(id));
+  const regionIndex = new Map(regionIds.map((id, i) => [id, i]));
+  const countryIds = [...new Set([...regionIds.map((id) => worldRegions.find((r) => r.id === id).coreCountryId), ...events.map((e) => (e.countryIds ?? [])[0]), ...events.map((e) => (e.countryIds ?? [])[1])].filter(Boolean))].sort();
+  const countryIndex = new Map(countryIds.map((id, i) => [id, i]));
+
+  const start = regionIds.map((id) => {
+    const region = worldRegions.find((r) => r.id === id);
+    const core = region?.coreCountryId ?? region?.countryId;
+    return countryIndex.has(core) ? countryIndex.get(core) : 0;
+  });
+
+  const dayKeys = [...new Set(events.map((e) => String(e.at).slice(0, 10)))].sort();
+  const today = new Date().toISOString().slice(0, 10);
+  if (dayKeys[dayKeys.length - 1] < today) dayKeys.push(today);
+  const dayIndex = new Map(dayKeys.map((d, i) => [d, i]));
+
+  const compact = [];
+  for (const e of events) {
+    const r = regionIndex.get(e.regionId);
+    const from = countryIndex.get((e.countryIds ?? [])[1]);
+    const to = countryIndex.get((e.countryIds ?? [])[0]);
+    const d = dayIndex.get(String(e.at).slice(0, 10));
+    if (r === undefined || from === undefined || to === undefined || d === undefined) continue;
+    const battle = /\/war\/battle\/([A-Za-z0-9_-]+)/.exec(e.link ?? "")?.[1] ?? null;
+    compact.push([d, r, from, to, battle]);
+  }
+
+  write("map.json", {
+    generatedAt: new Date().toISOString(),
+    source: "Age of Nations public API",
+    attribution: geometry.attribution ?? "Boundaries: geoBoundaries CGAZ ADM1 (CC BY 4.0)",
+    countries: countryIds.map((id) => ({
+      id,
+      name: rowOf.get(id)?.name ?? id.toUpperCase(),
+      scheme: schemeOf.get(id) ?? null,
+      capital: rowOf.get(id)?.capitalRegionId ?? null,
+    })),
+    regions: regionIds.map((id) => ({ id, name: shapes.get(id).name, label: shapes.get(id).label })),
+    days: dayKeys,
+    start,
+    events: compact,
+  });
+
+  // The map is drawn from SVG path strings built here, so the page ships strings instead of raw coordinates
+  // and the browser never reprojects anything: one request, cached, and the slider only recolours paths.
+  const project = (lon, lat) => {
+    const clamp = Math.max(-85, Math.min(85, lat));
+    const y = Math.log(Math.tan(Math.PI / 4 + (clamp * Math.PI) / 360));
+    return [((lon + 180) / 360) * MAP_W, ((MAP_MAX_Y - y) / (MAP_MAX_Y - MAP_MIN_Y)) * MAP_H];
+  };
+  const paths = regionIds.map((id) => {
+    const shape = shapes.get(id);
+    const parts = [];
+    for (const poly of shape.polys) for (const ring of poly) {
+      const pts = ring.map(([lon, lat]) => project(lon, lat).map((v) => Math.round(v * 10) / 10));
+      if (pts.length < 3) continue;
+      parts.push(`M${pts.map(([x, y]) => `${x} ${y}`).join("L")}Z`);
+    }
+    const label = shape.label ? project(shape.label[0], shape.label[1]).map((v) => Math.round(v * 10) / 10) : null;
+    // Bounding box in map units, so the page can hide region names that are too small to read at the current zoom.
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const poly of shape.polys) for (const ring of poly) for (const [lon, lat] of ring) {
+      const [x, y] = project(lon, lat);
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    const bbox = Number.isFinite(x0) ? [Math.round(x0 * 10) / 10, Math.round(y0 * 10) / 10, Math.round(x1 * 10) / 10, Math.round(y1 * 10) / 10] : null;
+    return [id, parts.join(""), label, bbox];
+  });
+
+  write("map-paths.json", {
+    generatedAt: new Date().toISOString(),
+    attribution: geometry.attribution ?? "Boundaries: geoBoundaries CGAZ ADM1 (CC BY 4.0)",
+    width: MAP_W,
+    height: MAP_H,
+    regions: paths,
+  });
+
+  console.log(`  ${regionIds.length} regions, ${countryIds.length} countries, ${compact.length} ownership changes, ${dayKeys.length} days`);
+  return true;
+}
+
 // -------------------------------------------------------------------- main
 
-const parts = PART === "all" ? ["countries", "records", "market", "companies"] : [PART];
+const parts = PART === "all" ? ["countries", "records", "market", "companies", "map"] : [PART];
 const done = [];
 for (const part of parts) {
-  const run = { countries: partCountries, records: partRecords, market: partMarket, companies: partCompanies, citizens: partCitizens }[part];
+  const run = { countries: partCountries, records: partRecords, market: partMarket, companies: partCompanies, citizens: partCitizens, map: partMap }[part];
   if (!run) { console.error(`Unknown part: ${part}`); process.exit(2); }
   const finished = await run();
   if (finished) done.push(part);

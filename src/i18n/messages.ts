@@ -223,6 +223,15 @@ export const en = {
     title: "Regions", intro: "Who controls the map, where the resources are, and where the fighting is.", regions: "Regions", occupied: "Occupied", deposits: "Deposits", underAttack: "Under attack",
     depositsTitle: "Resource deposits", frontTitle: "Frontlines", occupiedTitle: "Occupied territories", controlTitle: "Control by country", heldBy: "held by", coreOf: "belongs to", left: "left", showAll: "Show all {n}", none: "Nothing to show.", attacking: "attacks",
   },
+  mapPage: {
+    kicker: "World map", title: "Map history", intro: "The world as it stood on any day since the game opened: who holds each region and how it changed hands.",
+    play: "Play", pause: "Pause", day: "Days", moved: "Moved on this day", movedNone: "No region changed hands on this day.",
+    heldBy: "Held by", changed: "Changed", battle: "Battle", openRegion: "Region page", openBattle: "Battle page",
+    loading: "Loading the map…", failed: "The map could not be loaded.", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset view",
+    close: "Close", tip: "Scroll or pinch to zoom, drag to pan.", holders: "countries on the map", regions: "World map of regions",
+    noEvent: "No ownership change recorded before this day.",
+    source: "Boundaries: geoBoundaries CGAZ ADM1 (CC BY 4.0). Ownership rebuilt from the game's public history since the world opened.",
+  },
   contractsPage: {
     title: "Mercenary contracts", intro: "Money offered to fight on a chosen side of a battle.", offers: "Open offers", pool: "Left to earn", best: "Best pay per 1K damage",
     per1k: "per 1K damage", left: "left", fundedBy: "Funded by", forSide: "Pays the attacker", forSideD: "Pays the defender", empty: "No mercenary offers right now.",
@@ -807,6 +816,15 @@ export const ar: Messages = {
   regionsPage: {
     title: "المناطق", intro: "من يسيطر على الخريطة، وأين الموارد، وأين القتال.", regions: "المناطق", occupied: "محتلة", deposits: "مكامن", underAttack: "تحت الهجوم",
     depositsTitle: "مكامن الموارد", frontTitle: "خطوط القتال", occupiedTitle: "الأراضي المحتلة", controlTitle: "السيطرة حسب الدولة", heldBy: "تحتلها", coreOf: "تتبع", left: "متبقية", showAll: "عرض الكل ({n})", none: "لا شيء للعرض.", attacking: "تهاجم",
+  },
+  mapPage: {
+    kicker: "خريطة العالم", title: "تاريخ الخريطة", intro: "شكل العالم في أي يوم من أيام اللعبة: مين بيحكم كل منطقة وإزاي اتنقلت بين الدول.",
+    play: "تشغيل", pause: "إيقاف", day: "يوم", moved: "اللي اتنقل النهارده", movedNone: "مفيش أي منطقة غيّرت يدها في اليوم ده.",
+    heldBy: "تحت سيطرة", changed: "التغيّر", battle: "المعركة", openRegion: "صفحة المنطقة", openBattle: "صفحة المعركة",
+    loading: "بيحمّل الخريطة…", failed: "مش قادرين نحمّل الخريطة.", zoomIn: "تكبير", zoomOut: "تصغير", reset: "إرجاع العرض",
+    close: "إغلاق", tip: "اسكرول أو بينش للتكبير، واسحب للتحريك.", holders: "دولة على الخريطة", regions: "خريطة العالم بالمناطق",
+    noEvent: "مفيش تغيير ملكية مسجّل قبل اليوم ده.",
+    source: "الحدود: geoBoundaries CGAZ ADM1 (CC BY 4.0). الملكية معاد بناؤها من سجل اللعبة العام من أول يوم.",
   },
   contractsPage: {
     title: "عقود المرتزقة", intro: "مبالغ تُعرض مقابل القتال إلى جانب طرف محدد في معركة.", offers: "عروض مفتوحة", pool: "المتبقي للكسب", best: "أعلى أجر لكل 1K ضرر",
