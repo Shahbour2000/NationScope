@@ -140,8 +140,8 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         infoLabel={m.pagesUi.head.information}
         wideInfo
         statsNote={<>
-          {buildCounts && classified > 0 && classified < mixTotal ? m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal)) : null}
-          {presenceAge !== null ? <span> · {m.countryProfile.presenceAsOf.replace("{t}", presenceAge < 60_000 ? m.unitPage.justNow : m.unitPage.ago.replace("{t}", formatDuration(presenceAge, d.m.time)))}</span> : null}
+          {buildCounts && classified > 0 && classified < mixTotal ? <>{m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal))} · </> : null}
+          {presenceAge !== null ? <span>{m.countryProfile.presenceAsOf.replace("{t}", presenceAge < 60_000 ? m.unitPage.justNow : m.unitPage.ago.replace("{t}", formatDuration(presenceAge, d.m.time)))}</span> : null}
         </>}
         stats={[
           { label: c.citizens, value: total == null ? null : nf.format(total) },
