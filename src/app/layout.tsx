@@ -8,6 +8,8 @@ import { Logo } from "@/components/Logo";
 import { SearchBox } from "@/features/search/SearchBox";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SupportNudge } from "@/components/SupportNudge";
+import teaGlass from "../../tea-glass.png";
+import { SUPPORT_URL } from "@/lib/support";
 import { PinMenu } from "@/features/pins/PinMenu";
 import { dirOf, getLocale, getMessages } from "@/i18n";
 import { diagnosticsEnabled } from "@/lib/diagnostics/probe";
@@ -77,6 +79,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           siteFooter={<SiteFooter labels={m.support} />}
           tools={
             <>
+              <a className="tn-tea" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+                <img src={teaGlass.src} alt="" width={12} height={15} />
+                <span>{m.support.cta}</span>
+              </a>
               <PinMenu labels={m.pins} />
               <LocaleSwitcher current={locale} label={m.common.language} otherLabel={m.common.otherLanguage} />
               <EnvBadge labels={m.common.environment} />

@@ -1,8 +1,10 @@
-/** NationScope brand: the supplied globe-and-orbit mark (public/brand/logo-mark.png) plus a live wordmark ("Nation" white, "Scope" gradient). */
+/** NationScope brand: the globe-and-orbit mark (bundled from the repo root, re-padded so the orbit ring is not cut at the canvas edge) plus a live wordmark ("Nation" white, "Scope" gradient). */
+import logoMark from "../../logo-mark.png";
+
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="ns-mark" src="/brand/logo-mark.png" alt="" width={size} height={size} style={{ blockSize: size }} />
+    <img className="ns-mark" src={logoMark.src} alt="" width={size} height={size} style={{ blockSize: size }} />
   );
 }
 
