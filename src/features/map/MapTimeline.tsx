@@ -48,15 +48,17 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
   const [pick, setPick] = useState<{ region: number; x: number; y: number } | null>(null);
   const [full, setFull] = useState(false);
+  /** Country labels, in screen pixels, recomputed from the map matrix so they never drift off their country. */
+  const [labels, setLabels] = useState<{ c: number; x: number; y: number }[]>([]);
+  const mapAreaRef = useRef<HTMLDivElement | null>(null);
+  /** Map area size: labels are placed in screen pixels, so a resize (full screen) has to re-place them. */
+  const [size, setSize] = useState({ w: 0, h: 0 });
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const mapRef = useRef<SVGGElement | null>(null);
   const regionRef = useRef<SVGGElement | null>(null);
-  const labelRef = useRef<SVGGElement | null>(null);
   const nameRef = useRef<SVGGElement | null>(null);
   const pathByRegion = useRef<(SVGPathElement | null)[]>([]);
-  /** Country label nodes, built once and reused so a day change never rebuilds or reloads a flag. */
-  const labelEls = useRef(new Map<number, SVGGElement>());
   /** Region borders as one merged path: one element to paint instead of 736 strokes. */
   const borderRef = useRef<SVGPathElement | null>(null);
 
@@ -171,13 +173,22 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
     mapRef.current?.setAttribute("transform", `translate(${view.x} ${view.y}) scale(${view.k})`);
   }, [view]);
 
-  // One flag + name per country, at its capital when it still holds it, otherwise at its first region.
-  // Labels are placed biggest first and pushed down when they would collide, the way the game does it.
   useEffect(() => {
-    const layer = labelRef.current;
-    if (!layer || !geom) return;
+    const element = mapAreaRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => setSize({ w: element.clientWidth, h: element.clientHeight }));
+    observer.observe(element);
+    setSize({ w: element.clientWidth, h: element.clientHeight });
+    return () => observer.disconnect();
+  }, []);
+
+  // One flag + name per country, centred on its capital (or its first region when the capital is gone).
+  // Positions come from the map's own matrix, so a label sits on its country at every zoom level.
+  useEffect(() => {
+    const matrix = mapRef.current?.getScreenCTM();
+    const host = mapAreaRef.current?.getBoundingClientRect();
     const frame = frames[day];
-    if (!frame) return;
+    if (!matrix || !host || !frame) return;
     const need = view.k < 1.35 ? 10 : view.k < 2 ? 7 : view.k < 2.6 ? 4 : view.k < 3.6 ? 2 : 1;
     const counts = new Map<number, number>();
     const first = new Map<number, number>();
@@ -187,73 +198,31 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
       counts.set(c, (counts.get(c) ?? 0) + 1);
       if (!first.has(c)) first.set(c, r);
     }
-    const candidates: { c: number; n: number; point: [number, number] }[] = [];
+    const candidates: { c: number; n: number; x: number; y: number }[] = [];
     for (const [c, n] of counts) {
       if (n < need) continue;
       const cap = capitalIndex[c];
-      const anchor = cap !== undefined && cap >= 0 && frame[cap] === c ? cap : first.get(c);
-      const point = anchor === undefined ? null : labelPoints[anchor];
-      if (point) candidates.push({ c, n, point });
+      const anchorIndex = cap !== undefined && cap >= 0 && frame[cap] === c ? cap : first.get(c);
+      const point = anchorIndex === undefined ? null : labelPoints[anchorIndex];
+      if (!point) continue;
+      const x = matrix.a * point[0] + matrix.e - host.left;
+      const y = matrix.d * point[1] + matrix.f - host.top;
+      if (x < -40 || y < -20 || x > host.width + 40 || y > host.height + 20) continue;
+      candidates.push({ c, n, x, y });
     }
     candidates.sort((a, b) => b.n - a.n);
-
-    const box = svgRef.current?.getBoundingClientRect();
-    const unit = box && box.width > 0 ? geom.width / box.width / view.k : 1; // one screen pixel in map units
-    const placed: [number, number][] = [];
-    const scale = 1 / view.k;
-    const cache = labelEls.current;
-    const used = new Set<number>();
-
-    for (const { c, point } of candidates) {
-      let y = point[1];
-      for (let push = 1; push < 9 && placed.some(([px, py]) => Math.abs(px - point[0]) * unit < 78 && Math.abs(py - y) * unit < 16); push++) {
-        y = point[1] + push * 15 * unit;
+    const placed: { x: number; y: number; w: number }[] = [];
+    const out: { c: number; x: number; y: number }[] = [];
+    for (const candidate of candidates) {
+      let y = candidate.y;
+      for (let push = 1; push < 5 && placed.some((p) => Math.abs(p.x - candidate.x) < (p.w + 60) / 2 && Math.abs(p.y - y) < 16); push++) {
+        y = candidate.y + push * 15;
       }
-      placed.push([point[0], y]);
-      const country = data.countries[c];
-      if (!country) continue;
-      used.add(c);
-      let group = cache.get(c);
-      if (!group) {
-        group = document.createElementNS(NS, "g");
-        const src = flagSrc(country.id);
-        if (src) {
-          const img = document.createElementNS(NS, "image");
-          img.setAttribute("href", src);
-          img.setAttribute("preserveAspectRatio", "none");
-          group.appendChild(img);
-        }
-        const text = document.createElementNS(NS, "text");
-        text.setAttribute("text-anchor", "middle");
-        text.setAttribute("fill", "#f2f6ff");
-        text.setAttribute("stroke", "rgba(4,8,16,0.85)");
-        text.setAttribute("paint-order", "stroke");
-        text.setAttribute("pointer-events", "none");
-        text.textContent = country.name;
-        group.appendChild(text);
-        cache.set(c, group);
-        layer.appendChild(group);
-      }
-      group.setAttribute("transform", `translate(${point[0]} ${y})`);
-      const img = group.firstElementChild as SVGImageElement | null;
-      if (img && img.tagName === "image") {
-        img.setAttribute("x", String(-8 * scale));
-        img.setAttribute("y", String(-12 * scale));
-        img.setAttribute("width", String(16 * scale));
-        img.setAttribute("height", String(11 * scale));
-      }
-      const text = group.lastElementChild as SVGTextElement | null;
-      if (text && text.tagName === "text") {
-        text.setAttribute("y", String(8 * scale));
-        text.setAttribute("font-size", String(8.5 * scale));
-        text.setAttribute("stroke-width", String(2.2 * scale));
-      }
+      placed.push({ x: candidate.x, y, w: (data.countries[candidate.c]?.name.length ?? 6) * 6.4 + 22 });
+      out.push({ c: candidate.c, x: candidate.x, y });
     }
-    for (const [c, group] of cache) {
-      if (!used.has(c)) group.style.display = "none";
-      else group.style.display = "";
-    }
-  }, [day, view.k, frames, data.countries, capitalIndex, labelPoints, geom]);
+    setLabels(out);
+  }, [day, view, frames, data.countries, capitalIndex, labelPoints, size, full]);
 
   // Region names arrive with the zoom: small, and they drop themselves rather than overlap.
   useEffect(() => {
@@ -400,7 +369,7 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
 
   return (
     <div className={full ? s.wrapFull : s.wrap}>
-      <div className={full ? `${s.mapArea} ${s.mapFull}` : s.mapArea}>
+      <div ref={mapAreaRef} className={full ? `${s.mapArea} ${s.mapFull}` : s.mapArea}>
         <svg
           ref={svgRef}
           className={s.svg}
@@ -418,9 +387,21 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
           <g ref={mapRef}>
             <g ref={regionRef} />
             <g ref={nameRef} className={s.regionNames} />
-            <g ref={labelRef} className={s.labels} />
           </g>
         </svg>
+
+        <div className={s.labelLayer} aria-hidden="true">
+          {labels.map((label) => {
+            const country = data.countries[label.c];
+            const src = country ? flagSrc(country.id) : null;
+            return (
+              <span key={label.c} className={s.label} style={{ left: label.x, top: label.y }}>
+                {src && <img src={src} alt="" width={16} height={12} />}
+                <span>{country?.name}</span>
+              </span>
+            );
+          })}
+        </div>
 
         {!geom && !failed && <div className={s.splash}>{t.loading}</div>}
         {failed && <div className={s.splash}>{t.failed}</div>}

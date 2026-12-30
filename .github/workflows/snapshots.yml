@@ -38,7 +38,7 @@ jobs:
             snapshot-
       - name: Collect (resumes where the last pass stopped)
         run: |
-          for part in countries records market companies citizens; do
+          for part in countries records market companies citizens map; do
             for attempt in 1 2 3 4 5; do
               node scripts/snapshot.mjs --part=$part --pace=50 --max-seconds=600 && break
               echo "$part pass $attempt finished early, continuing"

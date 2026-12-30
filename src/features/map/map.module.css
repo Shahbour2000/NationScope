@@ -24,8 +24,32 @@
 
 .svg:active { cursor: grabbing; }
 
-.labels text,
 .regionNames text { pointer-events: none; }
+
+/* Country labels sit above the map as HTML, styled like the game's own map labels. */
+.labelLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+.label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: #f2f4f7;
+  text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 3px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+.label img {
+  inline-size: 16px;
+  block-size: 12px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.7);
+}
 
 .splash {
   position: absolute;
