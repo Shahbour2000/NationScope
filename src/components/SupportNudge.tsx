@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Messages } from "@/i18n/messages";
+import teaGlass from "../../tea-glass.png";
 import { SUPPORT_URL } from "@/lib/support";
 import { Icon } from "./Icon";
 
@@ -95,7 +96,7 @@ export function SupportNudge({ labels }: { labels: Messages["support"] }) {
       <button type="button" className="tea-close" onClick={close} aria-label={labels.close}>
         <Icon name="close" size={15} />
       </button>
-      <img className="tea-art" src="/tea-glass.png" alt="" width={30} height={38} />
+      <img className="tea-art" src={teaGlass.src} alt="" width={30} height={38} />
       <div className="tea-copy">
         <p className="tea-title">{labels.title}</p>
         <p className="tea-body">{labels.body}</p>
