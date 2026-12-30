@@ -49,7 +49,7 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
   const [pick, setPick] = useState<{ region: number; x: number; y: number } | null>(null);
   const [full, setFull] = useState(false);
   /** Country labels, in screen pixels, recomputed from the map matrix so they never drift off their country. */
-  const [labels, setLabels] = useState<{ c: number; x: number; y: number }[]>([]);
+  const [labels, setLabels] = useState<{ c: number; x: number; y: number; size: number }[]>([]);
   const mapAreaRef = useRef<HTMLDivElement | null>(null);
   /** Map area size: labels are placed in screen pixels, so a resize (full screen) has to re-place them. */
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -189,6 +189,8 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
     const host = mapAreaRef.current?.getBoundingClientRect();
     const frame = frames[day];
     if (!matrix || !host || !frame) return;
+    // The label tracks the zoom: large over the whole world, smaller once you are inside one country.
+    const labelSize = Math.min(13, Math.max(8, 12 * Math.pow(view.k, -0.25)));
     const need = view.k < 1.35 ? 10 : view.k < 2 ? 7 : view.k < 2.6 ? 4 : view.k < 3.6 ? 2 : 1;
     const counts = new Map<number, number>();
     const first = new Map<number, number>();
@@ -212,14 +214,14 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
     }
     candidates.sort((a, b) => b.n - a.n);
     const placed: { x: number; y: number; w: number }[] = [];
-    const out: { c: number; x: number; y: number }[] = [];
+    const out: { c: number; x: number; y: number; size: number }[] = [];
     for (const candidate of candidates) {
       let y = candidate.y;
-      for (let push = 1; push < 5 && placed.some((p) => Math.abs(p.x - candidate.x) < (p.w + 60) / 2 && Math.abs(p.y - y) < 16); push++) {
-        y = candidate.y + push * 15;
+      for (let push = 1; push < 5 && placed.some((p) => Math.abs(p.x - candidate.x) < (p.w + 60) / 2 && Math.abs(p.y - y) < labelSize * 1.35); push++) {
+        y = candidate.y + push * labelSize * 1.25;
       }
-      placed.push({ x: candidate.x, y, w: (data.countries[candidate.c]?.name.length ?? 6) * 6.4 + 22 });
-      out.push({ c: candidate.c, x: candidate.x, y });
+      placed.push({ x: candidate.x, y, w: (data.countries[candidate.c]?.name.length ?? 6) * labelSize * 0.53 + labelSize * 1.8 });
+      out.push({ c: candidate.c, x: candidate.x, y, size: labelSize });
     }
     setLabels(out);
   }, [day, view, frames, data.countries, capitalIndex, labelPoints, size, full]);
@@ -395,8 +397,8 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
             const country = data.countries[label.c];
             const src = country ? flagSrc(country.id) : null;
             return (
-              <span key={label.c} className={s.label} style={{ left: label.x, top: label.y }}>
-                {src && <img src={src} alt="" width={16} height={12} />}
+              <span key={label.c} className={s.label} style={{ left: label.x, top: label.y, fontSize: label.size }}>
+                {src && <img src={src} alt="" width={Math.round((16 * label.size) / 12)} height={Math.round((12 * label.size) / 12)} />}
                 <span>{country?.name}</span>
               </span>
             );

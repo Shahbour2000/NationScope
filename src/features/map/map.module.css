@@ -34,8 +34,8 @@
   transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 12px;
+  gap: 0.42em;
+  font-size: 12px; /* replaced per label, relative to the zoom */
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -45,8 +45,6 @@
 }
 
 .label img {
-  inline-size: 16px;
-  block-size: 12px;
   border-radius: 2px;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.7);
 }
