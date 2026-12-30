@@ -145,7 +145,7 @@ export const en = {
     totalRegions: "Regions", sumNote: "Totals are calculated from the rows shown.", noMatch: "No countries match these filters.",
   },
   countryProfile: {
-    overview: "Overview", development: "Development", worldShare: "of world development", citizens: "Citizens", activeOf: "active of", regions: "Regions controlled",
+    overview: "Overview", development: "Development", worldShare: "of world development", citizens: "Citizens", activeOf: "active of", regions: "Regions controlled", presenceAsOf: "presence and buffs updated {t}",
     coreHeld: "Core regions held", treasury: "Treasury", revenueToday: "Tax revenue today", taxToday: "Tax today", revenueYesterday: "Tax revenue yesterday", developmentHistory: "Development history",
     historyNote: "Daily observations provided by the API.", government: "Government", rulingParty: "Ruling party", policies: "Party policies", effects: "Party effects", resources: "Treasury resources",
     taxes: "Taxes", taxIncome: "Income", taxMarket: "Market", taxSelfWork: "Self work", taxProduction: "Production", taxMax: "Maximum", wars: "Wars", battles: "Battles",
@@ -729,7 +729,7 @@ export const ar: Messages = {
     totalRegions: "المناطق", sumNote: "المجاميع محسوبة من الصفوف المعروضة.", noMatch: "لا توجد دول تطابق هذه التصفية.",
   },
   countryProfile: {
-    overview: "نظرة عامة", development: "التطور", worldShare: "من تطور العالم", citizens: "المواطنون", activeOf: "نشط من", regions: "المناطق تحت السيطرة",
+    overview: "نظرة عامة", development: "التطور", worldShare: "من تطور العالم", citizens: "المواطنون", activeOf: "نشط من", regions: "المناطق تحت السيطرة", presenceAsOf: "الأونلاين والبافات محدَّثة {t}",
     coreHeld: "المناطق الأساسية المسيطر عليها", treasury: "الخزينة", revenueToday: "إيراد الضرائب اليوم", taxToday: "ضرائب اليوم", revenueYesterday: "إيراد الضرائب أمس", developmentHistory: "سجل التطور",
     historyNote: "ملاحظات يومية تقدمها الواجهة.", government: "الحكومة", rulingParty: "الحزب الحاكم", policies: "سياسات الحزب", effects: "تأثيرات الحزب", resources: "موارد الخزينة",
     taxes: "الضرائب", taxIncome: "الدخل", taxMarket: "السوق", taxSelfWork: "العمل الذاتي", taxProduction: "الإنتاج", taxMax: "الحد الأقصى", wars: "الحروب", battles: "المعارك",
