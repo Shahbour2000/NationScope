@@ -59,6 +59,14 @@ export const en = {
     collapse: "Collapse sidebar", expand: "Expand sidebar", openMenu: "Open menu", closeMenu: "Close menu", menu: "Sections",
     searchPlaceholder: "Search players, countries, units…", searchLabel: "Search", skip: "Skip to content", loading: "Loading NationScope",
   },
+  support: {
+    by: "By",
+    cta: "Buy me a tea",
+    title: "Enjoying NationScope?",
+    body: "It is free and has no ads. If it saves you time, you can buy me a tea.",
+    later: "Maybe later",
+    close: "Close",
+  },
   overview: {
     title: "World overview",
     intro: "Figures from the Age of Nations API. Each tile loads on its own and links to its full page.",
@@ -634,6 +642,14 @@ export const ar: Messages = {
   shell: {
     collapse: "طيّ الشريط الجانبي", expand: "توسيع الشريط الجانبي", openMenu: "فتح القائمة", closeMenu: "إغلاق القائمة", menu: "الأقسام",
     searchPlaceholder: "ابحث عن لاعبين ودول ووحدات…", searchLabel: "بحث", skip: "تخطَّ إلى المحتوى", loading: "جارٍ تحميل NationScope",
+  },
+  support: {
+    by: "By",
+    cta: "Buy me a tea",
+    title: "عاجبك NationScope؟",
+    body: "الموقع مجاني وبلا إعلانات. لو بيوفّر عليك وقت، اعزمني على كوباية شاي.",
+    later: "مش دلوقتي",
+    close: "إغلاق",
   },
   overview: {
     title: "نظرة عامة على العالم",
