@@ -1,5 +1,10 @@
 # Changelog
 
+## Site footer and a quiet support card
+- Footer on every page, under the content column: `By AbuDujana` (opens the owner's Age of Nations profile) and `Buy me a tea` with the buytea.me glass (opens the support page). Same shape as the AoN Role Bot and WarEra Role Bot footers: hairline rule, small muted text, credit on one side and support link on the other, stacked and centred on a phone.
+- Support card (`SupportNudge`): appears once per visit after real browsing (a minute on the site, or half the page read, never before 15 seconds). Closing it keeps it away for the rest of the visit; it returns after 7 days from the last time it appeared or was closed. `localStorage`/`sessionStorage` hold the two timestamps; the footer carries the support link regardless.
+- `public/tea-glass.png` is the glass from buytea.me, used in both places. Links live in `src/lib/support.ts`.
+
 ## Phase 1, session 3: laws, elections, articles, newspapers, game rules, mercenary auctions, error localisation
 - New dedicated pages: `laws/[id]`, `elections/[id]`, `articles/[id]`, `newspapers/[id]`, `game` (live rule tables), mercenary lists on `/contracts` and battle contracts.
 - All API error messages are now localised (English/Arabic); real 404s read "Not found" everywhere (module-identity bug in `instanceof ApiError` fixed).
