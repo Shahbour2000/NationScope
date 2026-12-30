@@ -170,3 +170,43 @@
   .moves { max-block-size: none; }
   .card { inline-size: min(15rem, 80vw); }
 }
+
+/* Fullscreen: the map takes the whole viewport, the events tab stays beside it (a sheet on phones). */
+.wrapFull {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  background: #0b1220;
+}
+
+.mapFull { border: 0; border-radius: 0; block-size: 100vh; }
+
+.mapFull .svg { block-size: 100vh; inline-size: 100%; }
+
+.sideFull {
+  block-size: 100vh;
+  overflow: auto;
+  padding: 0.7rem;
+  border-inline-start: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.sideFull .moves { max-block-size: none; }
+
+@media (max-width: 900px) {
+  .wrapFull { grid-template-columns: minmax(0, 1fr); }
+  .sideFull {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: auto;
+    max-block-size: 42vh;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line-strong);
+    border-radius: var(--radius) var(--radius) 0 0;
+    z-index: 2;
+  }
+  .mapFull .svg { block-size: auto; }
+}

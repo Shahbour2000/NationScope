@@ -16,7 +16,7 @@ export interface MapStrings {
   play: string; pause: string; day: string; moved: string; movedNone: string;
   heldBy: string; changed: string; battle: string; openRegion: string; openBattle: string;
   loading: string; failed: string; zoomIn: string; zoomOut: string; reset: string; close: string;
-  tip: string; holders: string; regions: string; noEvent: string;
+  tip: string; holders: string; regions: string; noEvent: string; fullscreen: string; exitFull: string;
 }
 
 interface View { k: number; x: number; y: number }
@@ -47,6 +47,7 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
   const [playing, setPlaying] = useState(false);
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
   const [pick, setPick] = useState<{ region: number; x: number; y: number } | null>(null);
+  const [full, setFull] = useState(false);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const mapRef = useRef<SVGGElement | null>(null);
@@ -54,6 +55,22 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
   const labelRef = useRef<SVGGElement | null>(null);
   const nameRef = useRef<SVGGElement | null>(null);
   const pathByRegion = useRef<(SVGPathElement | null)[]>([]);
+  /** Country label nodes, built once and reused so a day change never rebuilds or reloads a flag. */
+  const labelEls = useRef(new Map<number, SVGGElement>());
+  /** Region borders as one merged path: one element to paint instead of 736 strokes. */
+  const borderRef = useRef<SVGPathElement | null>(null);
+
+  /** Screen point to map units. Uses the SVG's own matrix, so it stays right when the view is letterboxed (fullscreen). */
+  const toUser = useCallback((clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    const matrix = svg?.getScreenCTM();
+    if (!svg || !matrix) return null;
+    const point = svg.createSVGPoint();
+    point.x = clientX;
+    point.y = clientY;
+    const mapped = point.matrixTransform(matrix.inverse());
+    return { x: mapped.x, y: mapped.y };
+  }, []);
 
   const regionIndex = useMemo(() => new Map(data.regions.map((r, i) => [r.id, i])), [data.regions]);
   const fills = useMemo(() => data.countries.map((c) => dim(gameColor(c.scheme))), [data.countries]);
@@ -102,7 +119,7 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
       const el = els[i];
       if (!el) continue;
       const holder = frame[i];
-      el.setAttribute("fill", (holder === undefined ? undefined : fills[holder]) ?? "#16202f");
+      el.style.fill = (holder === undefined ? undefined : fills[holder]) ?? "#16202f";
     }
   }, [frames, fills]);
   const paintRef = useRef(paint);
@@ -129,15 +146,21 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
       if (idx === undefined || !d) continue;
       const path = document.createElementNS(NS, "path");
       path.setAttribute("d", d);
-      path.setAttribute("fill", "#16202f");
-      path.setAttribute("stroke", "#050a11");
-      path.setAttribute("stroke-width", "0.4");
-      path.setAttribute("vector-effect", "non-scaling-stroke");
+      path.style.fill = "#16202f";
+
       path.dataset.region = String(idx);
       frag.appendChild(path);
       els[idx] = path;
     }
+    const borders = document.createElementNS(NS, "path");
+    borders.setAttribute("d", geom.regions.map(([, d]) => d).join(""));
+    borders.setAttribute("fill", "none");
+    borders.setAttribute("stroke", "#050a11");
+    borders.setAttribute("stroke-width", "0.3");
+    borders.setAttribute("pointer-events", "none");
+    frag.appendChild(borders);
     layer.appendChild(frag);
+    borderRef.current = borders;
     pathByRegion.current = els;
     paintRef.current(day);
   }, [geom, regionIndex, data.regions.length, day]);
@@ -178,7 +201,8 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
     const unit = box && box.width > 0 ? geom.width / box.width / view.k : 1; // one screen pixel in map units
     const placed: [number, number][] = [];
     const scale = 1 / view.k;
-    layer.textContent = "";
+    const cache = labelEls.current;
+    const used = new Set<number>();
 
     for (const { c, point } of candidates) {
       let y = point[1];
@@ -188,35 +212,50 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
       placed.push([point[0], y]);
       const country = data.countries[c];
       if (!country) continue;
-      const group = document.createElementNS(NS, "g");
+      used.add(c);
+      let group = cache.get(c);
+      if (!group) {
+        group = document.createElementNS(NS, "g");
+        const src = flagSrc(country.id);
+        if (src) {
+          const img = document.createElementNS(NS, "image");
+          img.setAttribute("href", src);
+          img.setAttribute("preserveAspectRatio", "none");
+          group.appendChild(img);
+        }
+        const text = document.createElementNS(NS, "text");
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("fill", "#f2f6ff");
+        text.setAttribute("stroke", "rgba(4,8,16,0.85)");
+        text.setAttribute("paint-order", "stroke");
+        text.setAttribute("pointer-events", "none");
+        text.textContent = country.name;
+        group.appendChild(text);
+        cache.set(c, group);
+        layer.appendChild(group);
+      }
       group.setAttribute("transform", `translate(${point[0]} ${y})`);
-      const src = flagSrc(country.id);
-      if (src) {
-        const img = document.createElementNS(NS, "image");
-        img.setAttribute("href", src);
+      const img = group.firstElementChild as SVGImageElement | null;
+      if (img && img.tagName === "image") {
         img.setAttribute("x", String(-8 * scale));
         img.setAttribute("y", String(-12 * scale));
         img.setAttribute("width", String(16 * scale));
         img.setAttribute("height", String(11 * scale));
-        img.setAttribute("preserveAspectRatio", "none");
-        group.appendChild(img);
       }
-      const text = document.createElementNS(NS, "text");
-      text.setAttribute("y", String(8 * scale));
-      text.setAttribute("text-anchor", "middle");
-      text.setAttribute("font-size", String(8.5 * scale));
-      text.setAttribute("fill", "#f2f6ff");
-      text.setAttribute("stroke", "rgba(4,8,16,0.85)");
-      text.setAttribute("stroke-width", String(2.2 * scale));
-      text.setAttribute("paint-order", "stroke");
-      text.setAttribute("pointer-events", "none");
-      text.textContent = country.name;
-      group.appendChild(text);
-      layer.appendChild(group);
+      const text = group.lastElementChild as SVGTextElement | null;
+      if (text && text.tagName === "text") {
+        text.setAttribute("y", String(8 * scale));
+        text.setAttribute("font-size", String(8.5 * scale));
+        text.setAttribute("stroke-width", String(2.2 * scale));
+      }
+    }
+    for (const [c, group] of cache) {
+      if (!used.has(c)) group.style.display = "none";
+      else group.style.display = "";
     }
   }, [day, view.k, frames, data.countries, capitalIndex, labelPoints, geom]);
 
-  // Region names arrive with the zoom, and only for regions wide enough to hold one.
+  // Region names arrive with the zoom: small, and they drop themselves rather than overlap.
   useEffect(() => {
     const layer = nameRef.current;
     if (!layer) return;
@@ -224,26 +263,39 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
       layer.textContent = "";
       if (!geom || view.k < 3.2) return;
       const scale = 1 / view.k;
+      const fontSize = 5.6 * scale;
       const x0 = -view.x / view.k, x1 = (geom.width - view.x) / view.k;
       const y0 = -view.y / view.k, y1 = (geom.height - view.y) / view.k;
-      let shown = 0;
+      const candidates: { id: string; name: string; cx: number; cy: number; width: number }[] = [];
       for (const [id, , , bbox] of geom.regions) {
-        if (!bbox || shown > 180) continue;
-        if ((bbox[2] - bbox[0]) * view.k < 46) continue;
+        if (!bbox) continue;
+        const width = (bbox[2] - bbox[0]) * view.k;
+        if (width < 40) continue;
         const cx = (bbox[0] + bbox[2]) / 2, cy = (bbox[1] + bbox[3]) / 2;
         if (cx < x0 || cx > x1 || cy < y0 || cy > y1) continue;
         const idx = regionIndex.get(id);
         const name = idx === undefined ? null : data.regions[idx]?.name;
         if (!name) continue;
+        candidates.push({ id, name, cx, cy, width });
+      }
+      candidates.sort((a, b) => b.width - a.width);
+      const placed: { x: number; y: number; halfWidth: number }[] = [];
+      let shown = 0;
+      for (const candidate of candidates) {
+        if (shown >= 90) break;
+        const halfWidth = (candidate.name.length * fontSize * 0.29);
+        const clash = placed.some((other) => Math.abs(other.x - candidate.cx) < other.halfWidth + halfWidth && Math.abs(other.y - candidate.cy) < fontSize * 1.35);
+        if (clash) continue;
+        placed.push({ x: candidate.cx, y: candidate.cy, halfWidth });
         const text = document.createElementNS(NS, "text");
-        text.setAttribute("x", String(cx));
-        text.setAttribute("y", String(cy));
+        text.setAttribute("x", String(candidate.cx));
+        text.setAttribute("y", String(candidate.cy));
         text.setAttribute("text-anchor", "middle");
-        text.setAttribute("font-size", String(7 * scale));
+        text.setAttribute("font-size", String(fontSize));
         text.setAttribute("fill", "#dfe8ff");
-        text.setAttribute("opacity", "0.82");
+        text.setAttribute("opacity", "0.8");
         text.setAttribute("pointer-events", "none");
-        text.textContent = name;
+        text.textContent = candidate.name;
         layer.appendChild(text);
         shown++;
       }
@@ -268,15 +320,14 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
     if (!svg || !geom) return;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      const rect = svg.getBoundingClientRect();
-      const sx = ((event.clientX - rect.left) / rect.width) * geom.width;
-      const sy = ((event.clientY - rect.top) / rect.height) * geom.height;
+      const point = toUser(event.clientX, event.clientY);
+      if (!point) return;
       const factor = Math.exp(-event.deltaY * 0.0016);
-      setView((v) => zoomAround(v, factor, sx, sy, geom));
+      setView((v) => zoomAround(v, factor, point.x, point.y, geom));
     };
     svg.addEventListener("wheel", onWheel, { passive: false });
     return () => svg.removeEventListener("wheel", onWheel);
-  }, [geom]);
+  }, [geom, toUser]);
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const travelled = useRef(0);
@@ -290,13 +341,14 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
 
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
     const previous = pointers.current.get(event.pointerId);
-    const svg = svgRef.current;
-    if (!previous || !svg || !geom) return;
-    const rect = svg.getBoundingClientRect();
+    if (!previous || !geom) return;
+    const now = toUser(event.clientX, event.clientY);
+    const before = toUser(previous.x, previous.y);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (!now || !before) return;
     if (pointers.current.size === 1) {
-      const dx = ((event.clientX - previous.x) / rect.width) * geom.width;
-      const dy = ((event.clientY - previous.y) / rect.height) * geom.height;
+      const dx = now.x - before.x;
+      const dy = now.y - before.y;
       travelled.current += Math.abs(dx) + Math.abs(dy);
       setView((v) => clampView({ ...v, x: v.x + dx, y: v.y + dy }, geom));
       return;
@@ -304,9 +356,9 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
     const [a, b] = [...pointers.current.values()];
     if (!a || !b) return;
     const distance = Math.hypot(a.x - b.x, a.y - b.y);
-    const sx = ((a.x + b.x) / 2 - rect.left) / rect.width * geom.width;
-    const sy = ((a.y + b.y) / 2 - rect.top) / rect.height * geom.height;
-    if (pinch.current) setView((v) => zoomAround(v, distance / (pinch.current || distance), sx, sy, geom));
+    const center = toUser((a.x + b.x) / 2, (a.y + b.y) / 2);
+    const previousDistance = pinch.current;
+    if (previousDistance && center) setView((v) => zoomAround(v, distance / previousDistance, center.x, center.y, geom));
     pinch.current = distance;
     travelled.current += 10;
   };
@@ -347,8 +399,8 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
   } : null;
 
   return (
-    <div className={s.wrap}>
-      <div className={s.mapArea}>
+    <div className={full ? s.wrapFull : s.wrap}>
+      <div className={full ? `${s.mapArea} ${s.mapFull}` : s.mapArea}>
         <svg
           ref={svgRef}
           className={s.svg}
@@ -376,6 +428,7 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
           <button type="button" onClick={() => geom && setView((v) => zoomAround(v, 1.5, geom.width / 2, geom.height / 2, geom))} aria-label={t.zoomIn}>+</button>
           <button type="button" onClick={() => geom && setView((v) => zoomAround(v, 1 / 1.5, geom.width / 2, geom.height / 2, geom))} aria-label={t.zoomOut}>−</button>
           <button type="button" onClick={() => setView({ k: 1, x: 0, y: 0 })} aria-label={t.reset}>⟲</button>
+          <button type="button" onClick={() => setFull((value) => !value)} aria-label={full ? t.exitFull : t.fullscreen}>{full ? "⤡" : "⤢"}</button>
         </div>
 
         <p className={s.tip}>{t.tip}</p>
@@ -407,7 +460,7 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
         )}
       </div>
 
-      <aside className={s.side}>
+      <aside className={full ? `${s.side} ${s.sideFull}` : s.side}>
         <div className={s.dayBar}>
           <button type="button" className={s.play} onClick={() => setPlaying((p) => !p)} aria-label={playing ? t.pause : t.play}>
             {playing ? "❚❚" : "▶"}
