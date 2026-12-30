@@ -11,9 +11,15 @@
 .site-footer a:hover, .site-footer a:focus-visible { text-decoration: underline; }
 .sf-credit { color: var(--muted); }
 .sf-credit a { color: var(--brand-cyan); }
-.sf-tea { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); transition: color 0.15s; }
-.sf-tea:hover, .sf-tea:focus-visible { color: var(--ink); }
-.sf-tea img { block-size: 1.15rem; inline-size: auto; display: block; }
+.sf-tea {
+  /* Warm tea amber: bright enough to read on the navy, with a soft glow around the word and the glass. */
+  --tea-ink: #f0b45a;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  color: var(--tea-ink); text-shadow: 0 0 10px rgba(240, 180, 90, 0.35);
+  transition: color 0.15s, text-shadow 0.15s;
+}
+.sf-tea:hover, .sf-tea:focus-visible { color: #ffd79a; text-shadow: 0 0 14px rgba(255, 190, 110, 0.55); }
+.sf-tea img { block-size: 1.15rem; inline-size: auto; display: block; filter: drop-shadow(0 0 6px rgba(255, 150, 60, 0.65)); }
 
 @media (max-width: 40rem) {
   .site-footer { flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding-inline: 0.8rem; text-align: center; }
@@ -57,3 +63,15 @@
 @media (max-width: 40rem) {
   .tea-nudge { inset-inline: 0.75rem; inset-block-end: 0.75rem; inline-size: auto; padding: 0.85rem 0.95rem 0.95rem; }
 }
+
+/* Top-bar support chip: the same warm tea tone as the footer link, sized for the tool row. */
+.tn-tea {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 2rem; padding-inline: 0.6rem;
+  border: 1px solid rgba(240, 180, 90, 0.28); border-radius: 999px;
+  background: rgba(240, 180, 90, 0.08); color: #f0b45a; font-size: 0.78rem; font-weight: 600;
+  text-decoration: none; white-space: nowrap; transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.tn-tea:hover, .tn-tea:focus-visible { background: rgba(240, 180, 90, 0.16); border-color: rgba(240, 180, 90, 0.5); color: #ffd79a; text-decoration: none; }
+.tn-tea img { block-size: 0.95rem; inline-size: auto; filter: drop-shadow(0 0 5px rgba(255, 150, 60, 0.6)); }
+/* Only where the tool row has room: below 87.5rem the chip squeezed the search placeholder. */
+@media (max-width: 87.4rem) { .tn-tea { display: none; } }
