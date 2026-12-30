@@ -56,7 +56,7 @@ export default async function WarPage({ params }: { params: Promise<{ id: string
       <section className={`${s.hero} ${live ? "" : s.ended}`}>
         <span className={s.status} data-state={live ? "live" : "ended"}>{live ? t.tabActive : t.tabEnded}</span>
         <div className={s.versus}><Side cid={w.countryA} /><span className={s.vs} aria-label={t.versus}>VS</span><Side cid={w.countryB} /></div>
-        {holder && <div className={s.initiative}><span>{t.initiativeTitle}</span><Flag id={holder} d={d} /><b>{countryName(holder, d.dir)}</b><span>· {formatDuration(until - nowMs, d.m.time)} {t.left}</span></div>}
+        {holder && <div className={s.initiative}><span>{t.initiativeTitle}</span><Link href={`/countries/${encodeURIComponent(holder)}`}><Flag id={holder} d={d} /><b>{countryName(holder, d.dir)}</b></Link><span>· {formatDuration(until - nowMs, d.m.time)} {t.left}</span></div>}
         <dl className={s.facts}>
           <div><dt>{t.factDeclared}</dt><dd>{time(w.declaredAt)}{w.declaredBy && <small>{fill(t.factBy, { c: countryName(w.declaredBy, d.dir) })}</small>}</dd></div>
           {w.endedAt && <div><dt>{t.factEnded}</dt><dd>{time(w.endedAt)}</dd></div>}

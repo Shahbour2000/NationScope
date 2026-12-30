@@ -809,3 +809,8 @@ a.pod:hover { text-decoration: none; border-color: rgba(25,200,255,.45); }
 .bbadge[data-kind="war"] { color: var(--build-war); }
 .bbadge[data-kind="eco"] { color: var(--build-eco); }
 .bbadge[data-kind="hybrid"] { color: var(--build-hybrid); }
+
+/* A battle's own name, from the game's Chronicle (set by the winning country after the battle ends). */
+.bname { display: grid; gap: 0.15rem; margin-block: 0.7rem 0.1rem; }
+.bname-k { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.bname .spy-title { margin: 0; unicode-bidi: plaintext; }

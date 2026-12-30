@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Flag, ItemChip } from "@/features/entities/entities";
 import { countryName, type Display } from "@/features/entities/display";
 import type { Messages } from "@/i18n/messages";
@@ -83,8 +84,12 @@ export function Opportunities({ rows, d, t }: { rows: Opportunity[]; d: Display;
               <td data-label={t.bestRegion}>
                 {o.best === null ? <span className="dim">{t.noDeposit}</span> : (
                   <span className="regcell">
-                    {o.best.countryId && <Flag id={o.best.countryId} d={d} />}
-                    <span dir="auto">{countryName(o.best.countryId ?? "", d.dir) || o.best.regionId}</span>
+                    {o.best.countryId && /^[A-Za-z0-9_-]{1,80}$/.test(o.best.countryId) ? (
+                      <Link href={`/countries/${encodeURIComponent(o.best.countryId)}`} className="regcell-link">
+                        <Flag id={o.best.countryId} d={d} />
+                        <span dir="auto">{countryName(o.best.countryId, d.dir) || o.best.regionId}</span>
+                      </Link>
+                    ) : <span dir="auto">{countryName(o.best.countryId ?? "", d.dir) || o.best.regionId}</span>}
                     {o.regions > 1 && <small>{t.plusRegions.replace("{n}", String(o.regions - 1))}</small>}
                   </span>
                 )}

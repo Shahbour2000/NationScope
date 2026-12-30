@@ -17,13 +17,17 @@ const PAGE = 24;
 const fill = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? "");
 
 function Side({ id, note, hot, d }: { id: string; note: string; hot: boolean; d: Display }) {
-  return (
-    <div className={s.side}>
+  const body = (
+    <>
       <Flag id={id} d={d} />
       <span className={s.name} dir="auto">{countryName(id, d.dir)}</span>
       <span className={s.note} data-hot={hot}>{note}</span>
-    </div>
+    </>
   );
+  // The card itself links to the war, so the country link sits above it (.xlink).
+  return /^[A-Za-z0-9_-]{1,80}$/.test(id)
+    ? <Link className={`${s.side} xlink`} href={`/countries/${encodeURIComponent(id)}`}>{body}</Link>
+    : <div className={s.side}>{body}</div>;
 }
 
 function WarCard({ w, d, m, nowMs }: { w: War; d: Display; m: Messages["warsPage"]; nowMs: number }) {

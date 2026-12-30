@@ -37,7 +37,9 @@ export default async function PartiesPage({ params }: { params: Promise<{ id: st
             const logo = mediaSrc(p.logoUrl, d.mediaOrigin);
             return (
               <article key={p.id} className={s.party} data-ruling={!!p.ruling}>
-                <div className={s.logo}><RemoteImage src={logo} size={72} fallback={<span>{p.name.slice(0, 1).toUpperCase()}</span>} cls="" /></div>
+                {safe(p.id)
+                  ? <Link className={s.logo} href={`/parties/${encodeURIComponent(p.id)}`} aria-label={p.name}><RemoteImage src={logo} size={72} fallback={<span>{p.name.slice(0, 1).toUpperCase()}</span>} cls="" /></Link>
+                  : <div className={s.logo}><RemoteImage src={logo} size={72} fallback={<span>{p.name.slice(0, 1).toUpperCase()}</span>} cls="" /></div>}
                 <div className={s.main}>
                   <div className={s.name}>
                     {safe(p.id) ? <Link href={`/parties/${encodeURIComponent(p.id)}`} dir="auto">{p.name}</Link> : <span dir="auto">{p.name}</span>}

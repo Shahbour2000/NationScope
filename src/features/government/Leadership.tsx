@@ -18,11 +18,11 @@ export const tabletCols = (n: number) => (n <= 2 ? Math.max(1, n) : n % 2 === 0 
 function Person({ p, role, size, d, m, g }: { p: MemberDto; role: string; size: number; d: Display; m: Messages; g: Messages["governmentPage"] }) {
   return (
     <>
-      <span className={s.avatar}><RemoteImage src={p.avatar} size={size} round fallback={<span className="seat-fallback big" style={{ inlineSize: size, blockSize: size }}>{p.name.slice(0, 2).toUpperCase()}</span>} /></span>
+      <Link className={s.avatar} href={`/players/${encodeURIComponent(p.id)}`} aria-label={p.name}><RemoteImage src={p.avatar} size={size} round fallback={<span className="seat-fallback big" style={{ inlineSize: size, blockSize: size }}>{p.name.slice(0, 2).toUpperCase()}</span>} /></Link>
       <div className={s.body}>
         <span className={s.role}>{term("role", role, d)}</span>
         <Link className={s.name} href={`/players/${encodeURIComponent(p.id)}`} dir="auto" title={p.name}>{p.name}</Link>
-        <span className={s.meta}>{p.party && <span>{p.party.name}</span>}{p.level != null && <span>{g.level} {p.level}</span>}{p.sinceText && <span>{g.since} {p.sinceText}</span>}</span>
+        <span className={s.meta}>{p.party && <span>{/^[A-Za-z0-9_-]{1,80}$/.test(p.party.id) ? <Link href={`/parties/${encodeURIComponent(p.party.id)}`}>{p.party.name}</Link> : p.party.name}</span>}{p.level != null && <span>{g.level} {p.level}</span>}{p.sinceText && <span>{g.since} {p.sinceText}</span>}</span>
       </div>
       <span className={s.pin}><PinButton labels={m.pins} target={{ type: "player", id: p.id, name: p.name, image: p.avatar, href: `/players/${encodeURIComponent(p.id)}` }} /></span>
     </>

@@ -43,7 +43,7 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
         meta={alliance.status ? <StatusBadge value={alliance.status} d={d} /> : null}
         image={<span className="phead-placeholder" aria-hidden="true"><Icon name="shield" size={38} /></span>}
         title={alliance.name}
-        owner={alliance.leaderCountryId ? <><Flag id={alliance.leaderCountryId} d={d} />{a.leader}: {safe(alliance.leaderCountryId) ? <Link href={`/countries/${encodeURIComponent(alliance.leaderCountryId)}`}>{countryName(alliance.leaderCountryId, d.dir)}</Link> : countryName(alliance.leaderCountryId, d.dir)}</> : undefined}
+        owner={alliance.leaderCountryId ? <>{a.leader}: {safe(alliance.leaderCountryId) ? <Link href={`/countries/${encodeURIComponent(alliance.leaderCountryId)}`}><Flag id={alliance.leaderCountryId} d={d} />{countryName(alliance.leaderCountryId, d.dir)}</Link> : <><Flag id={alliance.leaderCountryId} d={d} />{countryName(alliance.leaderCountryId, d.dir)}</>}</> : undefined}
         actions={<PinButton labels={m.pins} target={{ type: "alliance", id: alliance.id, name: alliance.name, image: null, href: base }} />}
         infoLabel={m.pagesUi.head.information}
         wideInfo
@@ -69,7 +69,7 @@ export default async function AllianceDetail({ params }: { params: Promise<{ id:
             <dl className="kvg" style={{ marginBlockStart: "0.7rem" }}>
               {alliance.damageBonusPercent != null ? <div><dt>{a.damageBonus}</dt><dd style={{ color: "#f5c542" }}>+{nf.format(alliance.damageBonusPercent)}%</dd></div> : null}
               <div><dt>{a.memberCountries}</dt><dd>{nf.format(members.length)}</dd></div>
-              <div><dt>{a.leader}</dt><dd>{alliance.leaderCountryId ? countryName(alliance.leaderCountryId, d.dir) : "—"}</dd></div>
+              <div><dt>{a.leader}</dt><dd>{alliance.leaderCountryId && safe(alliance.leaderCountryId) ? <Link href={`/countries/${encodeURIComponent(alliance.leaderCountryId)}`}>{countryName(alliance.leaderCountryId, d.dir)}</Link> : alliance.leaderCountryId ? countryName(alliance.leaderCountryId, d.dir) : "—"}</dd></div>
               {alliance.createdAt && !Number.isNaN(Date.parse(alliance.createdAt)) ? <div><dt>{a.created}</dt><dd>{new Date(alliance.createdAt).toLocaleDateString(d.nl)}</dd></div> : null}
             </dl>
           </section>

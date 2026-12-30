@@ -12,10 +12,12 @@ import { RemoteImage } from "@/features/entities/RemoteImage";
 import { getLocale, getMessages } from "@/i18n";
 import { pointsPercent, splitPercent, type BattleFighter } from "@/lib/domain/battle-detail";
 import { getBattleDetail } from "@/lib/data/world";
+import { battleNameFor } from "@/lib/data/battle-names";
 import { formatDuration } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 const nfFor = (nl: string) => new Intl.NumberFormat(nl);
+const idOk = (id: string) => /^[A-Za-z0-9_-]{1,80}$/.test(id);
 
 export default async function BattlePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -26,6 +28,8 @@ export default async function BattlePage({ params }: { params: Promise<{ id: str
   if (!res.battle) return <StateMessage tone="empty" title={t.notFound} detail={id} />;
   const b = res.battle;
   const d = await getDisplay();
+  // The name is set by the winning country after the battle ends, so only finished battles have one.
+  const battleName = await battleNameFor(b.id);
   const nf = nfFor(d.nl);
   const big = (v: string | null) => (v === null ? "—" : nf.format(BigInt(v)));
   const active = b.status === "active";
@@ -39,13 +43,16 @@ export default async function BattlePage({ params }: { params: Promise<{ id: str
 
   const Side = ({ side }: { side: "attacker" | "defender" }) => {
     const cid = side === "attacker" ? b.attackerCountryId : b.defenderCountryId;
-    return (
-      <div className="vside" data-side={side}>
+    const body = (
+      <>
         {cid ? <Flag id={cid} d={d} /> : null}
         <span className="vname" title={cid ?? ""}>{cid ? countryName(cid, d.dir) : "—"}</span>
         <small>{t[side]}</small>
-      </div>
+      </>
     );
+    return cid && idOk(cid)
+      ? <Link className="vside" href={`/countries/${encodeURIComponent(cid)}`} data-side={side}>{body}</Link>
+      : <div className="vside" data-side={side}>{body}</div>;
   };
   const Bar = ({ pct, label }: { pct: number | null; label: string }) => (
     <div className="vbar" role="img" aria-label={label}>{pct === null ? <span className="vbar-empty" /> : <><span data-side="attacker" style={{ inlineSize: `${pct}%` }} /><span data-side="defender" style={{ inlineSize: `${100 - pct}%` }} /></>}</div>
@@ -71,13 +78,19 @@ export default async function BattlePage({ params }: { params: Promise<{ id: str
   return (
     <>
       <p className="crumb"><Link href="/battles">{t.back}</Link></p>
+      {battleName ? (
+        <header className="bname">
+          <span className="bname-k"><Icon name="contract" size={14} /> {t.name}</span>
+          <h1 className="spy-title">{battleName}</h1>
+        </header>
+      ) : null}
       <section className="versus" aria-label={t.rounds}>
         <Side side="attacker" />
         <div className="vmid">
           <span className="badge" data-tone={active ? "warn" : "neutral"}>{(t.status as Record<string, string>)[b.status] ?? b.status}</span>
           <div className="vscore" dir="ltr" aria-label={`${b.attackerRounds} - ${b.defenderRounds}`}>{b.attackerRounds}<span>–</span>{b.defenderRounds}</div>
           {b.roundsToWin ? <small>{t.firstTo.replace("{n}", String(b.roundsToWin))}</small> : null}
-          {!active && winnerCountry ? <span className="badge" data-tone="ok">{t.winner}: <CountryBadge id={winnerCountry} d={d} link={false} /></span> : null}
+          {!active && winnerCountry ? <span className="badge" data-tone="ok">{t.winner}: <CountryBadge id={winnerCountry} d={d} /></span> : null}
         </div>
         <Side side="defender" />
         <div className="vmeta">
@@ -115,7 +128,7 @@ export default async function BattlePage({ params }: { params: Promise<{ id: str
               {b.rounds.map((r) => (
                 <li key={r.number}>
                   <b>{t.round} {r.number}</b>
-                  <span>{r.winner ? <>{t.wonBy} {(() => { const c = r.winner === "attacker" ? b.attackerCountryId : b.defenderCountryId; return c ? <CountryBadge id={c} d={d} link={false} /> : t[r.winner]; })()}</> : <span className="badge" data-tone="warn">{t.inProgress}</span>}</span>
+                  <span>{r.winner ? <>{t.wonBy} {(() => { const c = r.winner === "attacker" ? b.attackerCountryId : b.defenderCountryId; return c ? <CountryBadge id={c} d={d} /> : t[r.winner]; })()}</> : <span className="badge" data-tone="warn">{t.inProgress}</span>}</span>
                   <small dir="ltr">{r.attackerPoints ?? "—"} – {r.defenderPoints ?? "—"} {t.points}</small>
                 </li>
               ))}

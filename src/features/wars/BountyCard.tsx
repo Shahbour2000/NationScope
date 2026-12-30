@@ -10,13 +10,17 @@ const safe = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
 export interface BattleContext { id?: string | null; type?: string | null; regionId?: string | null; attackerCountryId?: string | null; defenderCountryId?: string | null }
 
 function Side({ id, paid, label, d }: { id: string | null | undefined; paid: boolean; label: string; d: Display }) {
-  return (
-    <div className={s.side} data-paid={paid}>
+  const body = (
+    <>
       {id && <Flag id={id} d={d} />}
       <span className={s.name} dir="auto">{id ? countryName(id, d.dir) : "—"}</span>
       <span className={s.paid}>{paid ? label : ""}</span>
-    </div>
+    </>
   );
+  // The card links to its battle, so the country link sits above that overlay (.xlink).
+  return id && safe(id)
+    ? <Link className={`${s.side} xlink`} href={`/countries/${encodeURIComponent(id)}`} data-paid={paid}>{body}</Link>
+    : <div className={s.side} data-paid={paid}>{body}</div>;
 }
 
 /** One bounty. Used by /contracts (battle comes from the bounty) and by a battle's own contracts page (`context` supplies the sides when the bounty has no `battle`). */

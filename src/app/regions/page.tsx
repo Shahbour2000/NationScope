@@ -18,8 +18,9 @@ export const dynamic = "force-dynamic";
 const LIMIT = 8;
 const safe = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
 
-function Country({ id, d }: { id: string; d: Display }) {
-  return <span className={s.mini}><Flag id={id} d={d} /><span dir="auto">{countryName(id, d.dir)}</span></span>;
+function Country({ id, d, link = true }: { id: string; d: Display; link?: boolean }) {
+  const body = <><Flag id={id} d={d} /><span dir="auto">{countryName(id, d.dir)}</span></>;
+  return link && safe(id) ? <Link className={s.mini} href={`/countries/${encodeURIComponent(id)}`}>{body}</Link> : <span className={s.mini}>{body}</span>;
 }
 
 /** First rows always visible, the rest behind a native <details> so there is no client JS and nothing is hidden for good. */
@@ -74,7 +75,7 @@ export default async function RegionsPage({ searchParams }: { searchParams: Prom
   ));
   const control = sum.byCountry.slice(0, 12).map(([cid, n]) => (
     <div key={cid} className={s.bar}>
-      {safe(cid) ? <Link href={`/countries/${encodeURIComponent(cid)}`} style={{ textDecoration: "none", color: "#e6ebf7" }}><Country id={cid} d={d} /></Link> : <Country id={cid} d={d} />}
+      {safe(cid) ? <Link href={`/countries/${encodeURIComponent(cid)}`} style={{ textDecoration: "none", color: "#e6ebf7" }}><Country id={cid} d={d} link={false} /></Link> : <Country id={cid} d={d} link={false} />}
       <span className={s.track}><i style={{ inlineSize: `${(n / maxControl) * 100}%` }} /></span>
       <b>{nf.format(n)}</b>
     </div>

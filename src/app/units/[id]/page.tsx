@@ -8,7 +8,7 @@ import { Provenance } from "@/components/Provenance";
 import { StateMessage } from "@/components/StateMessage";
 import { CountryBadge, Flag, Money, RegionLink, StatusBadge } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
-import type { Display } from "@/features/entities/display";
+import { countryName, type Display } from "@/features/entities/display";
 import { RemoteImage } from "@/features/entities/RemoteImage";
 import { PinButton } from "@/features/pins/PinButton";
 import { summarizeMembers } from "@/features/units/profile";
@@ -197,7 +197,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                               <span className="who">
                                 <RemoteImage src={x.avatar} size={26} round fallback={<span className="img-fallback">{x.name.slice(0, 2).toUpperCase()}</span>} />
                                 <Link href={`/players/${encodeURIComponent(x.id)}`} title={x.name} dir="auto">{x.name}</Link>
-                                {x.countryId ? <Flag id={x.countryId} d={d} /> : null}
+                                {x.countryId ? <Link href={`/countries/${encodeURIComponent(x.countryId)}`} aria-label={countryName(x.countryId, d.dir)}><Flag id={x.countryId} d={d} /></Link> : null}
                               </span>
                             </td>
                             <td className="num"><b className="dmg-fig">{x.weeklyDamage ? <><Icon name="war" size={12} />{compact.format(Number(x.weeklyDamage))}</> : "—"}</b></td>

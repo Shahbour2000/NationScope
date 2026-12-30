@@ -502,7 +502,7 @@ export const en = {
     attacker: "Attacker", defender: "Defender", round: "Round", firstTo: "First to {n} rounds", status: { active: "Active", finished: "Finished" }, winner: "Winner", started: "Started", ended: "Ended", duration: "Duration", nextTick: "Next tick",
     currentRound: "Current round", finalRound: "Final round", roundPoints: "Round points", ofToWin: "of {n} to win the round", roundDamage: "Damage this round", totals: "Battle totals", damage: "Damage", fighters: "Fighters", rounds: "Rounds",
     wonBy: "Won by", inProgress: "In progress", points: "points", topFighters: "Top damage dealers", noFighters: "No damage has been dealt by this side.", noDamage: "No damage yet", from: "from", howTitle: "How rounds are won",
-    how: "A round is won by the first side to reach the points target. Points are awarded as the battle ticks. Damage and point values are exactly as reported by the API.", notFound: "This battle could not be found.", back: "All battles", hits: "hits",
+    how: "A round is won by the first side to reach the points target. Points are awarded as the battle ticks. Damage and point values are exactly as reported by the API.", notFound: "This battle could not be found.", back: "All battles", hits: "hits", name: "Battle name",
   },
   builds: {
     title: "Build mix", war: "War", eco: "Eco", hybrid: "Hybrid", pendingLabel: "Not loaded yet", unavailableLabel: "Unavailable",
@@ -1086,7 +1086,7 @@ export const ar: Messages = {
     attacker: "المهاجم", defender: "المدافع", round: "الجولة", firstTo: "الأول إلى {n} جولات", status: { active: "نشطة", finished: "منتهية" }, winner: "الفائز", started: "بدأت", ended: "انتهت", duration: "المدة", nextTick: "النبضة التالية",
     currentRound: "الجولة الحالية", finalRound: "الجولة الأخيرة", roundPoints: "نقاط الجولة", ofToWin: "من {n} للفوز بالجولة", roundDamage: "ضرر هذه الجولة", totals: "إجماليات المعركة", damage: "الضرر", fighters: "المقاتلون", rounds: "الجولات",
     wonBy: "فاز بها", inProgress: "جارية", points: "نقطة", topFighters: "أكثر المسببين للضرر", noFighters: "لم يتسبب هذا الطرف بأي ضرر.", noDamage: "لا ضرر بعد", from: "من", howTitle: "كيف تُكسب الجولات",
-    how: "تُكسب الجولة لمن يصل أولًا إلى هدف النقاط. تُمنح النقاط مع نبضات المعركة. قيم الضرر والنقاط كما تُبلّغها الواجهة تمامًا.", notFound: "تعذر العثور على هذه المعركة.", back: "كل المعارك", hits: "ضربة",
+    how: "تُكسب الجولة لمن يصل أولًا إلى هدف النقاط. تُمنح النقاط مع نبضات المعركة. قيم الضرر والنقاط كما تُبلّغها الواجهة تمامًا.", notFound: "تعذر العثور على هذه المعركة.", back: "كل المعارك", hits: "ضربة", name: "اسم المعركة",
   },
   builds: {
     title: "توزيع البناء", war: "حرب", eco: "اقتصاد", hybrid: "مختلط", pendingLabel: "لم يُحمَّل بعد", unavailableLabel: "غير متاح",

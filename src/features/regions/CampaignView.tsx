@@ -9,7 +9,9 @@ const idOk = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
 
 function BattleRow({ b, regionId, d, m }: { b: CampaignBattle; regionId: string; d: Display; m: Messages }) {
   const t = m.regionPage.b, running = b.status === "active" && !b.endedAt;
-  const side = (cid: string | null | undefined, win: boolean) => cid ? <span className={s.versus}><Flag id={cid} d={d} /><span data-win={win}>{countryName(cid, d.dir)}</span></span> : <span>—</span>;
+  const side = (cid: string | null | undefined, win: boolean) => cid
+    ? (idOk(cid) ? <Link className={s.versus} href={`/countries/${encodeURIComponent(cid)}`}><Flag id={cid} d={d} /><span data-win={win}>{countryName(cid, d.dir)}</span></Link> : <span className={s.versus}><Flag id={cid} d={d} /><span data-win={win}>{countryName(cid, d.dir)}</span></span>)
+    : <span>—</span>;
   const hasScore = b.attackerRounds != null && b.defenderRounds != null;
   return (
     <li>

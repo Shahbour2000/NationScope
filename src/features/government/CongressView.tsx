@@ -51,7 +51,9 @@ export function Parliament({ members, vacant, rulingId, labels, pinLabels }: { m
             <div className="seat-info">
               <Link href={`/players/${encodeURIComponent(picked.m.id)}`} dir="auto"><strong>{picked.m.name}</strong></Link>
               <span className="kv">
-                <span className="badge" data-tone="neutral" style={{ borderColor: picked.color }}>{picked.m.party?.name ?? labels.independent}</span>
+                <span className="badge" data-tone="neutral" style={{ borderColor: picked.color }}>
+                  {picked.m.party ? (/^[A-Za-z0-9_-]{1,80}$/.test(picked.m.party.id) ? <Link href={`/parties/${encodeURIComponent(picked.m.party.id)}`}>{picked.m.party.name}</Link> : picked.m.party.name) : labels.independent}
+                </span>
                 {picked.m.level != null && <span>{labels.level} {picked.m.level}</span>}
                 {picked.m.sinceText && <span>{labels.since}: {picked.m.sinceText}</span>}
               </span>

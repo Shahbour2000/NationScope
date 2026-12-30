@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { Tabs } from "@/components/Tabs";
-import type { Display } from "@/features/entities/display";
+import { countryName, type Display } from "@/features/entities/display";
 import { CountryBadge, Flag } from "@/features/entities/entities";
 import type { Messages } from "@/i18n/messages";
 import { regionName } from "@/lib/domain/directory";
@@ -46,7 +46,9 @@ export function RegionHeader({ id, region, current, d, m }: { id: string; region
     <>
       <Link className={s.back} href="/regions"><Icon name="chevron" size={14} />{t.back}</Link>
       <ProfileHeader
-        image={region?.countryId ? <span className={s.flagBox}><Flag id={region.countryId} d={d} /></span> : <span className="phead-fallback"><Icon name="map" size={32} /></span>}
+        image={region?.countryId
+          ? <Link className={s.flagBox} href={`/countries/${encodeURIComponent(region.countryId)}`} aria-label={countryName(region.countryId, d.dir)}><Flag id={region.countryId} d={d} /></Link>
+          : <span className="phead-fallback"><Icon name="map" size={32} /></span>}
         kicker={kicker} title={name} badges={badges} stats={stats} statsLabel={t.stats}
       />
       <Tabs items={tabs} label={t.tabsLabel} />

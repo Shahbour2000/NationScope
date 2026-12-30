@@ -14,19 +14,27 @@ export interface HistoryInfo { requested: number; returned: number; covered: boo
 const TYPES = ["territorial", "resistance", "revolution", "tournament"] as const;
 const PAGE = 18;
 const digits = (v: string | null | undefined): bigint | null => (v != null && /^\d+$/.test(v) ? BigInt(v) : null);
+const idOk = (id: string) => /^[A-Za-z0-9_-]{1,80}$/.test(id);
 
 function Side({ countryId, muId, side, won, lost, d, m }: { countryId: string | null | undefined; muId: string | null | undefined; side: "a" | "d"; won: boolean; lost: boolean; d: Display; m: Messages["battlesPage"] }) {
   const label = countryId ? countryName(countryId, d.dir) : muId ? m.unit : "—";
-  return (
-    <div className={s.side} data-side={side} data-lost={lost}>
+  const body = (
+    <>
       {countryId && <Flag id={countryId} d={d} />}
       <span className={s.name} dir="auto">{label}</span>
       <span className={s.sub} data-win={won}>{won ? m.winner : countryId && muId ? m.unit : ""}</span>
-    </div>
+    </>
+  );
+  const href = countryId && idOk(countryId) ? `/countries/${encodeURIComponent(countryId)}` : null;
+  // The card itself is one big link to the battle, so the country link has to sit above it (.xlink).
+  return href ? (
+    <Link className={`${s.side} xlink`} href={href} data-side={side} data-lost={lost}>{body}</Link>
+  ) : (
+    <div className={s.side} data-side={side} data-lost={lost}>{body}</div>
   );
 }
 
-export function BattleCard({ x, d, m, nowMs }: { x: Battle; d: Display; m: Messages["battlesPage"]; nowMs: number }) {
+export function BattleCard({ x, d, m, nowMs, name }: { x: Battle; d: Display; m: Messages["battlesPage"]; nowMs: number; name?: string | null }) {
   const live = isBattleOngoing(x);
   const type = (TYPES as readonly string[]).includes(x.type) ? (x.type as (typeof TYPES)[number]) : null;
   const compact = new Intl.NumberFormat(d.nl, { notation: "compact", maximumFractionDigits: 1 });
@@ -44,6 +52,7 @@ export function BattleCard({ x, d, m, nowMs }: { x: Battle; d: Display; m: Messa
         <span className={s.type} title={type ? m.typeInfo[type] : undefined}>{type ? d.m.t.battleType[type] : x.type}</span>
         <span className={s.state} data-live={live}>{live ? `${m.tabLive}${roundNo ? ` · ${m.round} ${roundNo}` : ""}` : m.tabDone}</span>
       </div>
+      {name ? <h3 className={s.bname}>{name}</h3> : null}
       <div className={s.clash}>
         <Side countryId={x.attackerCountryId} muId={x.attackerMuId} side="a" won={winnerSide === "a"} lost={winnerSide === "d"} d={d} m={m} />
         <div className={s.score} aria-label={`${x.attackerRounds ?? 0} : ${x.defenderRounds ?? 0}`}><b>{x.attackerRounds ?? 0}</b><span>:</span><b>{x.defenderRounds ?? 0}</b></div>
@@ -56,7 +65,7 @@ export function BattleCard({ x, d, m, nowMs }: { x: Battle; d: Display; m: Messa
         </div>
       )}
       <div className={s.foot}>
-        <span>{x.regionId ? <RegionLink id={x.regionId} d={d} /> : null}</span>
+        <span className="xlink">{x.regionId ? <RegionLink id={x.regionId} d={d} /> : null}</span>
         <span>
           {bounty ? <span className={s.gold}><Money value={bounty} d={d} /></span> : Number.isFinite(next) && next > 0 ? `${m.nextTick} · ${formatDuration(next, d.m.time)}` : !live && x.endedAt ? formatDate(x.endedAt, d.nl) : ""}
         </span>
@@ -65,11 +74,11 @@ export function BattleCard({ x, d, m, nowMs }: { x: Battle; d: Display; m: Messa
   );
 }
 
-export function BattleList({ rows, d, m, nowMs }: { rows: Battle[]; d: Display; m: Messages["battlesPage"]; nowMs: number }) {
-  return <div className={s.grid}>{rows.map((x) => <BattleCard key={x.id} x={x} d={d} m={m} nowMs={nowMs} />)}</div>;
+export function BattleList({ rows, names, d, m, nowMs }: { rows: Battle[]; names?: Record<string, string>; d: Display; m: Messages["battlesPage"]; nowMs: number }) {
+  return <div className={s.grid}>{rows.map((x) => <BattleCard key={x.id} x={x} name={names?.[x.id]} d={d} m={m} nowMs={nowMs} />)}</div>;
 }
 
-export function BattlesBoard({ rows, view, range, history, d, m, nowMs }: { rows: Battle[]; view: "live" | "history"; range: string; history: HistoryInfo | null; d: Display; m: Messages["battlesPage"]; nowMs: number }) {
+export function BattlesBoard({ rows, view, range, history, names, d, m, nowMs }: { rows: Battle[]; view: "live" | "history"; range: string; history: HistoryInfo | null; names?: Record<string, string>; d: Display; m: Messages["battlesPage"]; nowMs: number }) {
   const [type, setType] = useState<string>("all");
   const [limit, setLimit] = useState(PAGE);
   const nf = new Intl.NumberFormat(d.nl);
@@ -107,7 +116,7 @@ export function BattlesBoard({ rows, view, range, history, d, m, nowMs }: { rows
           ))}
         </div>
       ) : <div style={{ blockSize: "1.2rem" }} />}
-      {shown.length === 0 ? <p className={s.empty}>{view === "history" ? m.emptyHistory : m.emptyLive}</p> : <div className={s.grid}>{shown.slice(0, limit).map((x) => <BattleCard key={x.id} x={x} d={d} m={m} nowMs={nowMs} />)}</div>}
+      {shown.length === 0 ? <p className={s.empty}>{view === "history" ? m.emptyHistory : m.emptyLive}</p> : <div className={s.grid}>{shown.slice(0, limit).map((x) => <BattleCard key={x.id} x={x} name={names?.[x.id]} d={d} m={m} nowMs={nowMs} />)}</div>}
       {shown.length > limit && <button type="button" className={s.more} onClick={() => setLimit(limit + PAGE)}>{m.more}</button>}
     </>
   );

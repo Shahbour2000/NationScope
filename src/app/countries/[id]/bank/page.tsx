@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ApiErrorState } from "@/components/ApiErrorState";
 import { Provenance } from "@/components/Provenance";
 import { Tabs } from "@/components/Tabs";
@@ -66,7 +67,7 @@ export default async function BankPage({ params }: { params: Promise<{ id: strin
                 const other = e.byCountryId === id ? e.onCountryId : e.byCountryId;
                 return (
                   <div key={e.id} className={s.emb}>
-                    <span className={s.grow}><Flag id={other} d={d} /><b style={{ color: "#fff" }}>{countryName(other, d.dir)}</b></span>
+                    <span className={s.grow}><Link href={`/countries/${encodeURIComponent(other)}`}><Flag id={other} d={d} /><b style={{ color: "#fff" }}>{countryName(other, d.dir)}</b></Link></span>
                     <span className={s.mutual} style={{ color: e.byCountryId === id ? "#f5c542" : "#f87171" }}>{e.byCountryId === id ? t.imposed : t.against}</span>
                     {e.endsAt && <span className={s.date}>{t.until} {formatDate(e.endsAt, d.nl)}</span>}
                   </div>

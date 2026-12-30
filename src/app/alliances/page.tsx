@@ -36,10 +36,15 @@ export default async function AlliancesPage() {
                 <Link className={s.cover} href={`/alliances/${encodeURIComponent(x.id)}`} aria-label={x.name} />
                 <div>
                   <h2 className={s.name} dir="auto">{x.name}</h2>
-                  {x.leaderCountryId && <div className={s.lead}>{a.leader}<Flag id={x.leaderCountryId} d={d} />{countryName(x.leaderCountryId, d.dir)}</div>}
+                  {x.leaderCountryId && (
+                    <div className={s.lead}>
+                      {a.leader}
+                      <Link className="xlink" href={`/countries/${encodeURIComponent(x.leaderCountryId)}`}><Flag id={x.leaderCountryId} d={d} />{countryName(x.leaderCountryId, d.dir)}</Link>
+                    </div>
+                  )}
                 </div>
                 <div className={s.flags} title={members.map((id) => countryName(id, d.dir)).join(", ")}>
-                  {members.slice(0, FLAGS).map((id) => <Flag key={id} id={id} d={d} />)}
+                  {members.slice(0, FLAGS).map((id) => <Link key={id} className="xlink" href={`/countries/${encodeURIComponent(id)}`} aria-label={countryName(id, d.dir)}><Flag id={id} d={d} /></Link>)}
                   {members.length > FLAGS && <span className={s.more}>+{members.length - FLAGS}</span>}
                 </div>
                 <div className={s.strength}>

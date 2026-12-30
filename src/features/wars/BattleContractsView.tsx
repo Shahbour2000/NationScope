@@ -18,7 +18,11 @@ export function BattleContractsView({ battleId, contracts, battle, d, m }: { bat
   const tot = bountyTotals(contracts.bounties);
   const ctx: BattleContext | null = battle ? { ...battle, id: battleId } : null;
   const empty = open.length === 0 && closed.length === 0 && contracts.auctions.length === 0 && !hasValue(contracts.myContract);
-  const side = (id: string | null | undefined) => id ? <span className={s.mini}><Flag id={id} d={d} /><b dir="auto">{countryName(id, d.dir)}</b></span> : <span>—</span>;
+  const side = (id: string | null | undefined) => id
+    ? (/^[A-Za-z0-9_-]{1,80}$/.test(id)
+      ? <Link className={s.mini} href={`/countries/${encodeURIComponent(id)}`}><Flag id={id} d={d} /><b dir="auto">{countryName(id, d.dir)}</b></Link>
+      : <span className={s.mini}><Flag id={id} d={d} /><b dir="auto">{countryName(id, d.dir)}</b></span>)
+    : <span>—</span>;
   return (
     <>
       <p className={s.lead}>{t.intro}</p>

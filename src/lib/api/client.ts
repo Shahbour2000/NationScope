@@ -136,7 +136,9 @@ export class ApiClient {
   }
 
   private buildUrl(path: string, query?: GetOptions<unknown>["query"]): string {
-    if (!isSafePath(path) || path === this.o.pathPrefix || path.startsWith(`${this.o.pathPrefix}/`)) {
+    // An empty prefix (the game's own tRPC endpoints) means the path already carries its own root.
+    const repeatsPrefix = this.o.pathPrefix !== "" && (path === this.o.pathPrefix || path.startsWith(`${this.o.pathPrefix}/`));
+    if (!isSafePath(path) || repeatsPrefix) {
       throw new ApiError("invalid_request", "Invalid API path.");
     }
     const params = new URLSearchParams();

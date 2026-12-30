@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
-import { CountryBadge, ItemChip, RegionLink } from "@/features/entities/entities";
+import { CountryBadge, ItemChip, PlayerChip, RegionLink } from "@/features/entities/entities";
 import { getDisplay } from "@/features/entities/display.server";
 import { getLocale } from "@/i18n";
 import { STATS } from "@/i18n/stats";
@@ -133,7 +133,7 @@ export default async function CitizensPage({ searchParams }: { searchParams: Pro
                       <td data-label={m.company}><Link href={`/companies/${encodeURIComponent(c.id)}`}>{c.name ?? c.id}</Link></td>
                       <td data-label={m.product}>{c.itemCode ? <ItemChip code={c.itemCode} d={d} /> : "—"}</td>
                       <td data-label={m.owner}>
-                        <span className="pline">{ownerCountry ? <CountryBadge id={ownerCountry} d={d} /> : null}<span>{c.ownerName ?? "—"}</span></span>
+                        <span className="pline">{ownerCountry ? <CountryBadge id={ownerCountry} d={d} /> : null}{c.ownerId ? <PlayerChip id={c.ownerId} name={c.ownerName ?? "—"} d={d} /> : <span>{c.ownerName ?? "—"}</span>}</span>
                       </td>
                       <td data-label={m.region}>{c.regionId ? <RegionLink id={c.regionId} d={d} /> : "—"}</td>
                       <td className="num" data-label={m.workers}>{c.workers === null ? "—" : nf.format(c.workers)}</td>

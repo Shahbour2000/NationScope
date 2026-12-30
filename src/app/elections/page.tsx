@@ -15,6 +15,11 @@ const safe = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
 /** How many elections the index opens with. Each one is a request, so the list stays small and links to the full page. */
 const SHOWN = 10;
 
+/** A candidate's name as a link to their profile; falls back to plain text when the id is not usable. */
+function Cand({ c }: { c: { userId: string; username: string } }) {
+  return safe(c.userId) ? <Link href={`/players/${encodeURIComponent(c.userId)}`}>{c.username}</Link> : <>{c.username}</>;
+}
+
 export default async function ElectionsIndex() {
   const m = getMessages(await getLocale());
   const t = m.electionsIndex;
@@ -65,7 +70,7 @@ export default async function ElectionsIndex() {
                 </label>
                 <div className="ec-body">
                 <h2 className="scard-h">
-                  <span><Icon name="scale" size={14} />{title(e)}{e.countryId ? <small>{countryName(e.countryId, d.dir)}</small> : null}</span>
+                  <span><Icon name="scale" size={14} />{title(e)}{e.countryId && safe(e.countryId) ? <small><Link href={`/countries/${encodeURIComponent(e.countryId)}`}>{countryName(e.countryId, d.dir)}</Link></small> : null}</span>
                   <Link href={`/elections/${encodeURIComponent(e.id)}`}>{t.details}</Link>
                 </h2>
                 <p className="sec-note">{e.partyName ? `${t.party}: ${e.partyName}` : e.status ? (m.electionPage.status as Record<string, string>)[e.status] ?? humanizeCode(e.status) : ""}</p>
@@ -75,14 +80,14 @@ export default async function ElectionsIndex() {
                   <div><dt>{t.candidates}</dt><dd>{nf.format(rows.length)}</dd></div>
                   {e.finishedAt ? <div className="ec-dup"><dt>{t.closed}</dt><dd><time dateTime={e.finishedAt}>{new Date(e.finishedAt).toLocaleDateString(d.nl, { year: "numeric", month: "short", day: "numeric" })}</time></dd></div> : null}
                 </dl>
-                {winners.length ? <p className="eclist-win">{t.winner}: <b>{winners.map((c) => c.username).join(", ")}</b></p> : null}
+                {winners.length ? <p className="eclist-win">{t.winner}: <b>{winners.map((c, i) => <span key={c.id}>{i > 0 ? ", " : ""}<Cand c={c} /></span>)}</b></p> : null}
                 {visible.length ? (
                   <ul className="eclist-votes">
                     {visible.map((c) => {
                       const share = voteSharePct(c, e);
                       return (
                         <li key={c.id}>
-                          <span className="ecname" dir="auto">{c.username}</span>
+                          <span className="ecname" dir="auto"><Cand c={c} /></span>
                           <span className="ecbar" aria-hidden="true"><i style={{ inlineSize: `${share ?? 0}%` }} /></span>
                           <b>{c.votes != null ? nf.format(c.votes) : "—"}</b>
                           {share != null ? <small>{share}%</small> : null}

@@ -17,9 +17,14 @@ export const ENVIRONMENTS: Record<
   development: { label: "Development", originVar: "AOW_DEV_API_ORIGIN", defaultOrigin: "https://dev.ageofnations.world" },
 };
 
-/** origin ("https://host") + prefix ("/api/v1") + path ("/units") -> full URL. */
+/**
+ * origin ("https://host") + prefix ("/api/v1") + path ("/units") -> full URL.
+ * An empty prefix means the path is already absolute on the host, which is how the game's own
+ * client endpoints (tRPC, e.g. the Chronicle) are reached: they sit beside /api/v1, not under it.
+ */
 export function buildApiUrl(origin: string, prefix: string, path: string): string {
-  if (!path.startsWith("/") || path === prefix || path.startsWith(`${prefix}/`)) {
+  const repeatsPrefix = prefix !== "" && (path === prefix || path.startsWith(`${prefix}/`));
+  if (!path.startsWith("/") || repeatsPrefix) {
     throw new Error("API path must be relative to the prefix and must not repeat it.");
   }
   return `${origin.replace(/\/+$/, "")}${prefix}${path}`;

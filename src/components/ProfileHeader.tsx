@@ -87,7 +87,7 @@ export function ProfileHeader({
           {kicker ? <span className="phead-kicker">{kicker}</span> : null}
           {hasContext ? (
             <p className="phead-context">
-              {countryId && d ? <><Flag id={countryId} d={d} /><span className="phead-cname">{countryName(countryId, d.dir)}</span></> : null}
+              {countryId && d ? <Link className="phead-clink" href={`/countries/${encodeURIComponent(countryId)}`}><Flag id={countryId} d={d} /><span className="phead-cname">{countryName(countryId, d.dir)}</span></Link> : null}
               {meta}
             </p>
           ) : null}

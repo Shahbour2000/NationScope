@@ -33,6 +33,7 @@ import { battleSchema } from "@/lib/domain/world";
 import { formatDuration, humanizeCode, percent } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+const safe = (id: string) => /^[A-Za-z0-9_-]{1,80}$/.test(id);
 // The API returns at most 14 days of history, so a longer window is the same slice of the same data.
 const RANGES = [7, 14] as const;
 
@@ -124,7 +125,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         kicker={s.country}
         meta={<>
           {p.alliance ? <Link className="spill" data-tone="sec" href={`/alliances/${encodeURIComponent(p.alliance.allianceId)}`}>{p.alliance.name}</Link> : null}
-          {p.enemy ? <span className="spill" data-tone="bad">{c.enemyCountry}: {countryName(p.enemy.countryId, d.dir)}</span> : null}
+          {p.enemy ? <span className="spill" data-tone="bad">{c.enemyCountry}: {safe(p.enemy.countryId) ? <Link href={`/countries/${encodeURIComponent(p.enemy.countryId)}`}>{countryName(p.enemy.countryId, d.dir)}</Link> : countryName(p.enemy.countryId, d.dir)}</span> : null}
           {p.discordUrl && /^https:\/\/discord\.(gg|com)\//.test(p.discordUrl) ? <DiscordButton href={p.discordUrl} label={c.discord} /> : null}
         </>}
         image={flagSrc(p.id) ? <img src={flagSrc(p.id) as string} alt="" width={72} height={54} /> : <Icon name="flag" size={26} />}
@@ -208,12 +209,17 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
               const aPct = share(aPts);
               const dPct = share(dPts);
               return (
-                <Link className="battlecard" key={b.id} href={`/battles/${encodeURIComponent(b.id)}`}>
+                <article className="battlecard" key={b.id}>
+                  <Link className="bc-cover" href={`/battles/${encodeURIComponent(b.id)}`} aria-label={`${m.battlePage.back}`} />
                   <div className="bc-main">
                     <div className="bc-side">
                       <span className="bc-top">
-                        {b.attackerCountryId ? <Flag id={b.attackerCountryId} d={d} /> : null}
-                        <b className="bc-country" dir="auto">{b.attackerCountryId ? countryName(b.attackerCountryId, d.dir) : "—"}</b>
+                        {b.attackerCountryId && safe(b.attackerCountryId) ? (
+                          <Link href={`/countries/${encodeURIComponent(b.attackerCountryId)}`}>
+                            <Flag id={b.attackerCountryId} d={d} />
+                            <b className="bc-country" dir="auto">{countryName(b.attackerCountryId, d.dir)}</b>
+                          </Link>
+                        ) : <b className="bc-country" dir="auto">—</b>}
                       </span>
                       <span className="bc-sub">
                         <span className="bc-role">{m.battlePage.attacker}</span>
@@ -240,8 +246,12 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
                     <div className="bc-side bc-side-r">
                       <span className="bc-top">
-                        {b.defenderCountryId ? <Flag id={b.defenderCountryId} d={d} /> : null}
-                        <b className="bc-country" dir="auto">{b.defenderCountryId ? countryName(b.defenderCountryId, d.dir) : "—"}</b>
+                        {b.defenderCountryId && safe(b.defenderCountryId) ? (
+                          <Link href={`/countries/${encodeURIComponent(b.defenderCountryId)}`}>
+                            <Flag id={b.defenderCountryId} d={d} />
+                            <b className="bc-country" dir="auto">{countryName(b.defenderCountryId, d.dir)}</b>
+                          </Link>
+                        ) : <b className="bc-country" dir="auto">—</b>}
                       </span>
                       <span className="bc-sub">
                         <span className="bc-role">{m.battlePage.defender}</span>
@@ -268,7 +278,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
                       <span className="bc-progress"><span className="bc-nocap">{m.battlePage.points}</span></span>
                     )}
                   </div>
-                </Link>
+                </article>
               );
             })}
           </div>
