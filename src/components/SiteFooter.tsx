@@ -1,4 +1,5 @@
 import type { Messages } from "@/i18n/messages";
+import teaGlass from "../../tea-glass.png";
 import { PROFILE_URL, SUPPORT_URL } from "@/lib/support";
 
 /**
@@ -14,7 +15,7 @@ export function SiteFooter({ labels }: { labels: Messages["support"] }) {
       </span>
       <a className="sf-tea" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
         {/* The buytea.me glass itself, downloaded from the support page. */}
-        <img src="/tea-glass.png" alt="" width={14} height={18} loading="lazy" decoding="async" />
+        <img src={teaGlass.src} alt="" width={14} height={18} loading="lazy" decoding="async" />
         <span>{labels.cta}</span>
       </a>
     </footer>
