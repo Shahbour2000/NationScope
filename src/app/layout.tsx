@@ -57,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       { href: "/alliances", label: n.alliances, icon: "shield" },
       { href: "/regions", label: n.regions, icon: "map" },
       { href: "/history", label: n.history, icon: "clock" },
+      { href: "/map", label: m.mapPage.title, icon: "map" },
       { href: "/articles", label: n.articles, icon: "news" },
       { href: "/rankings/playerDamage", label: n.rankingDamage, icon: "trophy" },
       { href: "/game", label: n.game, icon: "tool" },
