@@ -26,6 +26,8 @@ import { getDisplay } from "@/features/entities/display.server";
 import { loadBuilds } from "@/lib/data/players";
 import { getLocale, getMessages } from "@/i18n";
 import { getCountryCounts, getCountrySummary } from "@/lib/data/world";
+import { peekCountryPresence } from "@/lib/data/country-presence";
+import { PresenceRefresher } from "@/features/countries/PresenceRefresher";
 import { parseRows } from "@/lib/domain/parse";
 import { battleSchema } from "@/lib/domain/world";
 import { formatDuration, humanizeCode, percent } from "@/lib/format";
@@ -104,12 +106,18 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
 
   const base = `/countries/${encodeURIComponent(id)}`;
   const counts = await getCountryCounts(id);
+  // Presence and the buff/debuff count come from a background snapshot (see country-presence.ts): a page render
+  // never waits for 37 API requests. No snapshot yet means the three figures are simply not shown.
+  const presence = await peekCountryPresence(id);
+  // "updated 2m ago" rather than a clock time: the reader can judge freshness without doing arithmetic.
+  const presenceAge = presence ? Math.max(0, now - Date.parse(presence.asOf)) : null;
   const tabs = countryTabs(id, m, "overview", { citizens: p.citizens?.total ?? null, wars: (p.wars ?? []).length, battles: battles.length, companies: counts.companies, units: counts.units });
   const pc = (k: string) => (d.m.t.effect as Record<string, string>)[k] ?? humanizeCode(k);
   const devFmt = (v: number | null | undefined) => (v == null ? d.m.ui.missing : nf.format(v));
 
   return (
     <div className="spy" data-sec="country">
+      <PresenceRefresher countryId={p.id} stale={!presence} />
       <ProfileHeader
         d={d}
         crumbs={[{ href: "/countries", label: m.nav.countries }, { href: base, label: p.name }]}
@@ -131,12 +139,18 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         actions={<PinButton labels={m.pins} target={{ type: "country", id: p.id, name: p.name, image: flagSrc(p.id), href: base }} />}
         infoLabel={m.pagesUi.head.information}
         wideInfo
-        statsNote={buildCounts && classified > 0 && classified < mixTotal ? m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal)) : undefined}
+        statsNote={<>
+          {buildCounts && classified > 0 && classified < mixTotal ? m.builds.classifiedOf.replace("{c}", nf.format(classified)).replace("{n}", nf.format(mixTotal)) : null}
+          {presenceAge !== null ? <span> · {m.countryProfile.presenceAsOf.replace("{t}", presenceAge < 60_000 ? m.unitPage.justNow : m.unitPage.ago.replace("{t}", formatDuration(presenceAge, d.m.time)))}</span> : null}
+        </>}
         stats={[
           { label: c.citizens, value: total == null ? null : nf.format(total) },
           { label: m.builds.eco, value: buildCounts && classified > 0 ? nf.format(buildCounts.eco) : null, icon: "eco", tone: "eco", href: `/builds/country/${encodeURIComponent(p.id)}/eco` },
           { label: m.builds.war, value: buildCounts && classified > 0 ? nf.format(buildCounts.war) : null, icon: "war", tone: "war", href: `/builds/country/${encodeURIComponent(p.id)}/war` },
           { label: m.builds.hybrid, value: buildCounts && classified > 0 ? nf.format(buildCounts.hybrid) : null, icon: "hybrid", tone: "hybrid", href: `/builds/country/${encodeURIComponent(p.id)}/hybrid` },
+          { label: s.online, value: presence ? nf.format(presence.online) : null, icon: "online", tone: presence && presence.online > 0 ? "good" : undefined },
+          { label: m.unitPage.buffs, value: presence ? nf.format(presence.buffs) : null, icon: "buff", tone: presence && presence.buffs > 0 ? "good" : undefined },
+          { label: m.unitPage.debuffs, value: presence ? nf.format(presence.debuffs) : null, icon: "debuff", tone: presence && presence.debuffs > 0 ? "bad" : undefined },
         ]}
         tabs={<Tabs items={tabs} label={p.name} />}
       />
