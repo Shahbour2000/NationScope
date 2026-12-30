@@ -6,12 +6,15 @@ import { EnvBadge } from "@/components/EnvBadge";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { Logo } from "@/components/Logo";
 import { SearchBox } from "@/features/search/SearchBox";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SupportNudge } from "@/components/SupportNudge";
 import { PinMenu } from "@/features/pins/PinMenu";
 import { dirOf, getLocale, getMessages } from "@/i18n";
 import { diagnosticsEnabled } from "@/lib/diagnostics/probe";
 import "./globals.css";
 import "@/styles/polish.css";
 import "@/styles/spy.css";
+import "@/styles/support.css";
 
 /** The reference site sets its figures in Geist (Google Fonts, OFL) with tabular figures; we use the same face for numerals. */
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
@@ -71,6 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           brand={<Link href="/" className="brand" aria-label={m.brand}><Logo /></Link>}
           search={<SearchBox labels={m.search} />}
           foot={<EnvBadge labels={m.common.environment} />}
+          siteFooter={<SiteFooter labels={m.support} />}
           tools={
             <>
               <PinMenu labels={m.pins} />
@@ -81,6 +85,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           {children}
         </AppShell>
+        <SupportNudge labels={m.support} />
       </body>
     </html>
   );

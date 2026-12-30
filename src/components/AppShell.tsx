@@ -17,6 +17,8 @@ interface Props {
   tools: ReactNode;
   search: ReactNode;
   foot?: ReactNode;
+  /** Rendered under the page content, inside the content column: the site footer. */
+  siteFooter?: ReactNode;
   children: ReactNode;
 }
 
@@ -36,7 +38,7 @@ export function isActive(path: string, href: string): boolean {
  * Top navigation shell: brand, one dropdown per section, search in the middle, tools on the right.
  * Below 64rem the dropdowns collapse into a single menu button that opens a full-height panel with the same groups.
  */
-export function AppShell({ groups, labels, navLabel, brand, tools, search, foot, children }: Props) {
+export function AppShell({ groups, labels, navLabel, brand, tools, search, foot, siteFooter, children }: Props) {
   const path = usePathname();
   const [open, setOpen] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
@@ -131,6 +133,7 @@ export function AppShell({ groups, labels, navLabel, brand, tools, search, foot,
 
       <div className="shell-main">
         <main id="content" className="spy" data-sec={accentOf(path)}>{children}</main>
+        {siteFooter ?? null}
       </div>
     </div>
   );

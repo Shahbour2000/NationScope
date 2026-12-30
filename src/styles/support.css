@@ -1,0 +1,59 @@
+/* ---- Site footer and the quiet support card. The footer copies the AoN / WarEra bot footers:
+   a hairline rule, small muted text, the credit on one side and the support link on the other. ---- */
+
+.site-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); max-inline-size: 76rem; margin: 0 auto;
+  padding: 1rem 1.25rem 1.75rem; border-block-start: 1px solid var(--line);
+  color: var(--muted); font-size: 0.78rem;
+}
+.site-footer a { text-decoration: none; }
+.site-footer a:hover, .site-footer a:focus-visible { text-decoration: underline; }
+.sf-credit { color: var(--muted); }
+.sf-credit a { color: var(--brand-cyan); }
+.sf-tea { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); transition: color 0.15s; }
+.sf-tea:hover, .sf-tea:focus-visible { color: var(--ink); }
+.sf-tea img { block-size: 1.15rem; inline-size: auto; display: block; }
+
+@media (max-width: 40rem) {
+  .site-footer { flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding-inline: 0.8rem; text-align: center; }
+}
+
+/* The support card: a small fixed panel, bottom-inline-end on desktop, a full-width strip on a phone. */
+.tea-nudge {
+  position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 60;
+  inline-size: min(23rem, calc(100vw - 2rem));
+  display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 0.15rem 0.8rem;
+  padding: 1rem 1.1rem 1.05rem;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  animation: tea-in 0.22s ease-out;
+}
+@keyframes tea-in { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tea-nudge { animation: none; } }
+.tea-close {
+  position: absolute; inset-block-start: 0.45rem; inset-inline-end: 0.45rem;
+  display: inline-grid; place-items: center; inline-size: 1.9rem; block-size: 1.9rem;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer;
+}
+.tea-close:hover, .tea-close:focus-visible { background: var(--surface-3); color: var(--ink); }
+.tea-art { inline-size: 1.7rem; block-size: auto; margin-block-start: 0.15rem; }
+.tea-copy { min-inline-size: 0; padding-inline-end: 1.5rem; }
+.tea-title { margin: 0 0 0.2rem; color: var(--ink); font-weight: 600; font-size: 0.95rem; }
+.tea-body { margin: 0; color: var(--muted); font-size: 0.83rem; line-height: 1.5; }
+.tea-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; margin-block-start: 0.75rem; flex-wrap: wrap; }
+.tea-cta {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 2.1rem; padding-inline: 0.85rem;
+  border-radius: 999px; background: var(--grad); color: var(--accent-ink); font-weight: 600; font-size: 0.83rem;
+}
+.tea-cta:hover, .tea-cta:focus-visible { filter: brightness(1.08); text-decoration: none; }
+.tea-later {
+  border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.8rem;
+  padding: 0.45rem 0.5rem; border-radius: 8px; cursor: pointer;
+}
+.tea-later:hover, .tea-later:focus-visible { color: var(--ink); background: var(--surface-3); }
+
+@media (max-width: 40rem) {
+  .tea-nudge { inset-inline: 0.75rem; inset-block-end: 0.75rem; inline-size: auto; padding: 0.85rem 0.95rem 0.95rem; }
+}
