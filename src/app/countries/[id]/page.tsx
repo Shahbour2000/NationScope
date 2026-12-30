@@ -22,6 +22,7 @@ import { warDurationMs } from "@/features/economy/analytics";
 import { CountryBadge, Dt, Flag, ItemChip, Money, PlayerChip, RegionLink, Source, StatusBadge } from "@/features/entities/entities";
 import { countryName, regionName, term } from "@/features/entities/display";
 import { getBattleRules } from "@/lib/data/world";
+import { battleNamesFor } from "@/lib/data/battle-names";
 import { getDisplay } from "@/features/entities/display.server";
 import { loadBuilds } from "@/lib/data/players";
 import { getLocale, getMessages } from "@/i18n";
@@ -100,6 +101,8 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const live = battles.filter((b) => b.status === "active");
   // The round's cap: the game rule the battle page already prints. Read once, and never invented when it is missing.
   const rules = live.length > 0 ? await getBattleRules().catch(() => ({ roundsToWin: null, pointsToWinRound: null })) : { roundsToWin: null, pointsToWinRound: null };
+  // Names for the live battles shown below, in the page's language.
+  const battleNames = await battleNamesFor(live, d.locale).catch(() => ({} as Record<string, string>));
 
   // Damage: every figure and every bar comes from the game's own damage board, read per period and per archived day.
   const damage = await damageSeries("countryDamage", p.id, d.nl);
@@ -211,6 +214,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
               return (
                 <article className="battlecard" key={b.id}>
                   <Link className="bc-cover" href={`/battles/${encodeURIComponent(b.id)}`} aria-label={`${m.battlePage.back}`} />
+                  {battleNames[b.id] ? <p className="bc-name" dir="auto">{battleNames[b.id]}</p> : null}
                   <div className="bc-main">
                     <div className="bc-side">
                       <span className="bc-top">

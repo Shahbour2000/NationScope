@@ -54,3 +54,5 @@
 .empty { color: var(--muted); padding: 1.2rem 0.2rem; }
 .sec { margin-block: 1.4rem 0.6rem; font-size: 0.78rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } .flagBox :global(.cflag-img), .flagBox :global(.cflag) { inline-size: 3.4rem; block-size: 2.5rem; } }
+/* A battle's own name above its campaign row (only finished battles carry one). */
+.bname { font-size: 0.82rem; font-weight: 650; color: #eaf0fd; unicode-bidi: plaintext; }

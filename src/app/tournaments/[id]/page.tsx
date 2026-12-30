@@ -8,6 +8,7 @@ import { countryName } from "@/features/entities/display";
 import { getDisplay } from "@/features/entities/display.server";
 import { Dt, Money } from "@/features/entities/entities";
 import { getLocale, getMessages } from "@/i18n";
+import { battleNamesFor } from "@/lib/data/battle-names";
 import { getEditionBattles, getTournamentDetail } from "@/lib/data/tournaments";
 import { getUnitDetail } from "@/lib/data/units";
 import { getTournaments } from "@/lib/data/world";
@@ -34,6 +35,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
   const d = await getDisplay();
   const rules = await getTournaments().then((r) => ({ prizes: r.prizes, entryFee: r.entryFee })).catch(() => null);
   const { battles, checked, truncated } = await getEditionBattles(ed).catch(() => ({ battles: [], checked: 0, truncated: false }));
+  const battleNames: Record<string, string> = await battleNamesFor(battles, d.locale).catch(() => ({}));
   // History rows carry ids only: resolve winner / runner-up unit names (confirmed data) instead of printing raw ids.
   const unitNames = new Map<string, string>();
   if (ed.kind === "mu") await Promise.all([ed.winnerId, ed.runnerUpId].filter((x): x is string => !!x && !ed.entrants.some((e) => e.entrantId === x && e.name)).map(async (uid) => { const r = await getUnitDetail(uid).catch(() => null); if (r?.unit?.name) unitNames.set(uid, r.unit.name); }));
@@ -120,6 +122,7 @@ export default async function TournamentDetailPage({ params }: { params: Promise
                     <span className={s.side} data-win={win === "a"} dir="auto">{entrantName(a)}</span>
                     <span className={s.score}>{nf.format(b.attackerRounds ?? 0)} – {nf.format(b.defenderRounds ?? 0)}</span>
                     <span className={s.side} data-win={win === "d"} dir="auto">{entrantName(df)}</span>
+                    {battleNames[b.id] ? <span className={s.mname} dir="auto">{battleNames[b.id]}</span> : null}
                     <span className={s.mstate} data-s={live ? "active" : "done"}>{live ? t.live : t.ended}{b.startedAt ? <> · <Dt iso={b.startedAt} d={d} /></> : null}</span>
                   </Link>
                 </li>

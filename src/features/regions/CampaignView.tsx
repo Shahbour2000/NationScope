@@ -7,7 +7,7 @@ import s from "./region.module.css";
 
 const idOk = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
 
-function BattleRow({ b, regionId, d, m }: { b: CampaignBattle; regionId: string; d: Display; m: Messages }) {
+function BattleRow({ b, regionId, d, m, name }: { b: CampaignBattle; regionId: string; d: Display; m: Messages; name?: string | null }) {
   const t = m.regionPage.b, running = b.status === "active" && !b.endedAt;
   const side = (cid: string | null | undefined, win: boolean) => cid
     ? (idOk(cid) ? <Link className={s.versus} href={`/countries/${encodeURIComponent(cid)}`}><Flag id={cid} d={d} /><span data-win={win}>{countryName(cid, d.dir)}</span></Link> : <span className={s.versus}><Flag id={cid} d={d} /><span data-win={win}>{countryName(cid, d.dir)}</span></span>)
@@ -15,6 +15,7 @@ function BattleRow({ b, regionId, d, m }: { b: CampaignBattle; regionId: string;
   const hasScore = b.attackerRounds != null && b.defenderRounds != null;
   return (
     <li>
+      {name ? <b className={s.bname} dir="auto">{name}</b> : null}
       {side(b.attackerCountryId, b.winner === "attacker")}
       <span className={s.score} title={t.rounds}>{hasScore ? `${b.attackerRounds} – ${b.defenderRounds}` : "vs"}</span>
       {side(b.defenderCountryId, b.winner === "defender")}
@@ -41,7 +42,7 @@ function LooseRow({ x, d, m }: { x: unknown; d: Display; m: Messages }) {
 }
 
 /** Region campaign page body. Battles are fully typed (sample verified); `ownership` and `launchedFromHere` have never been captured populated, so they are read loosely and unreadable rows are only counted. */
-export function CampaignView({ campaign, regionId, d, m }: { campaign: Campaign; regionId: string; d: Display; m: Messages }) {
+export function CampaignView({ campaign, regionId, d, m, names }: { campaign: Campaign; regionId: string; d: Display; m: Messages; names?: Record<string, string> }) {
   const t = m.regionPage.b, nf = new Intl.NumberFormat(d.nl);
   const sum = campaignSummary(campaign.battles);
   if (!campaign.shapeOk) return <p className={s.empty}>{t.shapeBad}</p>;
@@ -58,7 +59,7 @@ export function CampaignView({ campaign, regionId, d, m }: { campaign: Campaign;
         <div><b>{nf.format(sum.heldByDefender)}</b><span>{t.defenderWins}</span></div>
         {sum.undecided > 0 ? <div><b>{nf.format(sum.undecided)}</b><span>{t.undecided}</span></div> : null}
       </div>
-      {campaign.battles.length === 0 ? <p className={s.empty}>{t.none}</p> : <ul className={s.list}>{campaign.battles.map((b) => <BattleRow key={b.id} b={b} regionId={regionId} d={d} m={m} />)}</ul>}
+      {campaign.battles.length === 0 ? <p className={s.empty}>{t.none}</p> : <ul className={s.list}>{campaign.battles.map((b) => <BattleRow key={b.id} b={b} regionId={regionId} d={d} m={m} name={names?.[b.id]} />)}</ul>}
       {campaign.skipped > 0 ? <p className={s.dim}>{t.skipped.replace("{n}", nf.format(campaign.skipped))}</p> : null}
 
       <h2 className={s.sec}>{t.ownership}</h2>
@@ -66,7 +67,7 @@ export function CampaignView({ campaign, regionId, d, m }: { campaign: Campaign;
 
       <h2 className={s.sec}>{t.launched}</h2>
       {launched.length === 0 ? <p className={s.empty}>{t.noLaunched}</p> : (
-        <ul className={s.list}>{launched.map((l, i) => l.p.success ? <BattleRow key={i} b={l.p.data} regionId={regionId} d={d} m={m} /> : <LooseRow key={i} x={l.x} d={d} m={m} />)}</ul>
+        <ul className={s.list}>{launched.map((l, i) => l.p.success ? <BattleRow key={i} b={l.p.data} regionId={regionId} d={d} m={m} name={names?.[l.p.data.id]} /> : <LooseRow key={i} x={l.x} d={d} m={m} />)}</ul>
       )}
       {unreadable > 0 ? <p className={s.dim}>{t.unreadable.replace("{n}", nf.format(unreadable))}</p> : null}
     </>

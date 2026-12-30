@@ -1,0 +1,3 @@
+
+/* A battle's own name inside a matchup row (only finished battles carry one). */
+.mname { grid-column: 1 / -1; font-size: 0.82rem; font-weight: 600; color: #eaf0fd; unicode-bidi: plaintext; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

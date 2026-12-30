@@ -10,6 +10,7 @@ import { BattleList } from "@/features/wars/BattlesBoard";
 import { isWarOngoing } from "@/features/wars/state";
 import { getLocale, getMessages } from "@/i18n";
 import { getBattlesBetween, getWar } from "@/lib/data/world";
+import { battleNamesFor } from "@/lib/data/battle-names";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import s from "./WarDetail.module.css";
 import { BannerIcon, PageBanner } from "@/components/PageBanner";
@@ -37,6 +38,8 @@ export default async function WarPage({ params }: { params: Promise<{ id: string
   let battles: Awaited<ReturnType<typeof getBattlesBetween>> = [];
   let battlesError: unknown = null;
   try { battles = (await getBattlesBetween(w.countryA, w.countryB)).filter((b) => b.type === "territorial" && Date.parse(b.startedAt ?? "") >= declared - 60_000 && (!w.endedAt || Date.parse(b.startedAt ?? "") <= Date.parse(w.endedAt) + 60_000)); } catch (e) { battlesError = e; }
+  // Battle names for the list below, in the page's language.
+  const names = await battleNamesFor(battles, d.locale).catch(() => ({}));
   const Side = ({ cid }: { cid: string }) => {
     const inner = <><Flag id={cid} d={d} /><span className={s.name} dir="auto">{countryName(cid, d.dir)}</span><span className={s.tag}>{w.declaredBy === cid ? t.declaredTag : ""}</span></>;
     return idOk(cid) ? <Link className={s.side} href={`/countries/${encodeURIComponent(cid)}`}>{inner}</Link> : <span className={s.side}>{inner}</span>;
@@ -68,7 +71,7 @@ export default async function WarPage({ params }: { params: Promise<{ id: string
       <section className={s.section}>
         <h2>{t.warBattles}</h2>
         <p>{t.battlesNote}</p>
-        {battlesError ? <ApiErrorState error={battlesError} retryLabel={m.common.retry} /> : battles.length === 0 ? <p>{t.noBattles}</p> : <BattleList rows={battles.sort((a, b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? ""))} d={d} m={m.battlesPage} nowMs={nowMs} />}
+        {battlesError ? <ApiErrorState error={battlesError} retryLabel={m.common.retry} /> : battles.length === 0 ? <p>{t.noBattles}</p> : <BattleList rows={battles.sort((a, b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? ""))} names={names} d={d} m={m.battlesPage} nowMs={nowMs} />}
       </section>
       <Provenance meta={res.meta} m={m} />
     </>

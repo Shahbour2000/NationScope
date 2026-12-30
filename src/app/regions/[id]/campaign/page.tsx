@@ -6,6 +6,7 @@ import { CampaignView } from "@/features/regions/CampaignView";
 import { RegionHeader } from "@/features/regions/RegionHeader";
 import { getLocale, getMessages } from "@/i18n";
 import { getRegionCampaign, getRegionDetail } from "@/lib/data/regions";
+import { battleNamesFor } from "@/lib/data/battle-names";
 
 export const dynamic = "force-dynamic";
 const safe = (v: string) => /^[A-Za-z0-9_-]{1,80}$/.test(v);
@@ -23,7 +24,7 @@ export default async function RegionCampaignPage({ params }: { params: Promise<{
     <>
       {header}
       <h2 className="sr-only">{m.regionPage.b.title}</h2>
-      <CampaignView campaign={ca.value} regionId={id} d={d} m={m} />
+      <CampaignView campaign={ca.value} regionId={id} d={d} m={m} names={await battleNamesFor(ca.value.battles, d.locale).catch(() => ({}))} />
       <Provenance meta={ca.value.meta} m={m} />
     </>
   );
