@@ -208,5 +208,5 @@
     border-radius: var(--radius) var(--radius) 0 0;
     z-index: 2;
   }
-  .mapFull .svg { block-size: auto; }
+  .mapFull .svg { block-size: 100vh; }
 }

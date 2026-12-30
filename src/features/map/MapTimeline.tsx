@@ -405,6 +405,7 @@ export function MapTimeline({ data, pathsUrl, t, locale }: { data: MapSnapshot; 
           ref={svgRef}
           className={s.svg}
           viewBox={geom ? `0 0 ${geom.width} ${geom.height}` : "0 0 1000 658"}
+          preserveAspectRatio={full ? "xMidYMid slice" : "xMidYMid meet"}
           role="img"
           aria-label={t.regions}
           onPointerDown={onPointerDown}
