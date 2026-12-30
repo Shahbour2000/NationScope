@@ -1488,13 +1488,11 @@ a.lb-topcard:hover { text-decoration: none; border-block-start-color: var(--sec-
 .bc-top a { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 0.5rem; color: inherit; text-decoration: none; }
 .bc-top a:hover { color: var(--cyan); }
 
-/* Unit page: the right column carries the full member ranking, so its last card takes whatever height the column has
-   left and the rows scroll inside it instead of stretching the page. Wide screens only; stacked on phones. */
+/* Unit page: the right column carries the full member ranking. The card keeps its own height (ten rows on a desktop,
+   five on a phone) and the rest of the ranking scrolls inside it instead of stretching the page. */
 @media (min-width: 64rem) {
-  .spy .scols[data-2] { align-items: stretch; }
-  .spy .ucol-fill { grid-template-rows: auto auto auto minmax(0, 1fr); align-content: stretch; }
-  .spy .ucol-fill > .scard-fill { display: flex; flex-direction: column; min-block-size: 0; }
-  .spy .ucol-fill > .scard-fill .fill-scroll { flex: 1 1 auto; min-block-size: 0; max-block-size: none; overflow: auto; }
+  /* Ten rows on a desktop screen; the rest of the ranking scrolls inside the card. */
+  .spy .scard-fill .fill-scroll { max-block-size: 30rem; overflow: auto; }
 }
 /* Phones and tablets: the same table, capped so it never adds page length, with touch scrolling of its own. */
 @media (max-width: 63.99rem) {

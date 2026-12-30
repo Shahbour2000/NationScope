@@ -161,7 +161,7 @@ export const en = {
   sectionNotes: {
     unitMembers: "Every member, with the build each one is classified as; the filter narrows the table to a single build.",
     unitTopWeekly: "Members ranked by the damage they dealt this week, with their lifetime totals beside it.",
-    unitFullRanking: "Every member, highest lifetime damage first. The table fills the column and scrolls inside it, so the page stays the same length.",
+    unitFullRanking: "Every member, highest lifetime damage first. The top ten show here and the rest scroll inside the table, so the page stays the same length.",
     unitByCountry: "How the unit's members are spread across countries, and each country's share of the unit.",
     unitTournaments: "Every tournament the unit entered, and how it finished.",
     allianceDevelopment: "The alliance's development, its share of the world total, and the damage bonus it carries.",
@@ -746,7 +746,7 @@ export const ar: Messages = {
   sectionNotes: {
     unitMembers: "كل عضو، مع البناء الذي صُنّف عليه؛ ويضيّق المرشّح الجدول إلى بناء واحد.",
     unitTopWeekly: "الأعضاء مرتبون حسب الضرر الذي أحدثوه هذا الأسبوع، مع إجمالي مسيرتهم إلى جانبه.",
-    unitFullRanking: "كل الأعضاء، الأعلى ضررًا طوال مسيرته أولًا. الجدول بيملأ العمود ويتحرك جواه، فالصفحة تفضل بنفس الطول.",
+    unitFullRanking: "كل الأعضاء، الأعلى ضررًا طوال مسيرته أولًا. بيظهر أعلى عشرة، والباقي بيتحرك جوه الجدول، فالصفحة تفضل بنفس الطول.",
     unitByCountry: "كيف يتوزع أعضاء الوحدة على الدول، ونصيب كل دولة من الوحدة.",
     unitTournaments: "كل بطولة دخلتها الوحدة، وكيف انتهت.",
     allianceDevelopment: "تطور التحالف، ونصيبه من إجمالي العالم، ومكافأة الضرر التي يحملها.",
