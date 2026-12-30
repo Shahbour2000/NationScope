@@ -60,7 +60,7 @@ export const en = {
     searchPlaceholder: "Search players, countries, units…", searchLabel: "Search", skip: "Skip to content", loading: "Loading NationScope",
   },
   support: {
-    by: "By",
+    by: "Developed By",
     cta: "Buy me a tea",
     title: "Enjoying NationScope?",
     body: "It is free and has no ads. If it saves you time, you can buy me a tea.",
@@ -161,6 +161,7 @@ export const en = {
   sectionNotes: {
     unitMembers: "Every member, with the build each one is classified as; the filter narrows the table to a single build.",
     unitTopWeekly: "Members ranked by the damage they dealt this week, with their lifetime totals beside it.",
+    unitFullRanking: "Every member, highest lifetime damage first. The table fills the column and scrolls inside it, so the page stays the same length.",
     unitByCountry: "How the unit's members are spread across countries, and each country's share of the unit.",
     unitTournaments: "Every tournament the unit entered, and how it finished.",
     allianceDevelopment: "The alliance's development, its share of the world total, and the damage bonus it carries.",
@@ -478,7 +479,7 @@ export const en = {
   unitPage: {
     overview: "Overview", members: "Members", tournaments: "Tournaments", online: "Online now", unitDamage: "Unit damage", weekly: "Weekly damage", lifetime: "Lifetime damage", wins: "Tournament wins",
     hq: "Headquarters", dorm: "Dormitories", level: "Level", attackBonus: "Attack bonus", nextLevel: "Next level", capacity: "Capacity", maxLevel: "max",
-    byCountry: "Members by country", topWeekly: "Weekly damage by member", calc: "Calculated from the members listed",
+    byCountry: "Members by country", topWeekly: "Weekly damage by member", fullRanking: "All members by damage", calc: "Calculated from the members listed",
     player: "Player", country: "Country", lastActive: "Last active", joined: "Joined", sortBy: "Sort members by",
     role: { owner: "Owner", commander: "Commander", member: "Member" }, join: { open: "Open to join", application: "Application required" },
     noMembers: "The API returned no members for this unit.", ago: "{t} ago", justNow: "just now", onlineNow: "Online", offline: "Offline", unknownPresence: "Presence unknown",
@@ -644,7 +645,7 @@ export const ar: Messages = {
     searchPlaceholder: "ابحث عن لاعبين ودول ووحدات…", searchLabel: "بحث", skip: "تخطَّ إلى المحتوى", loading: "جارٍ تحميل NationScope",
   },
   support: {
-    by: "By",
+    by: "طُوِّر بواسطة",
     cta: "Buy me a tea",
     title: "عاجبك NationScope؟",
     body: "الموقع مجاني وبلا إعلانات. لو بيوفّر عليك وقت، اعزمني على كوباية شاي.",
@@ -745,6 +746,7 @@ export const ar: Messages = {
   sectionNotes: {
     unitMembers: "كل عضو، مع البناء الذي صُنّف عليه؛ ويضيّق المرشّح الجدول إلى بناء واحد.",
     unitTopWeekly: "الأعضاء مرتبون حسب الضرر الذي أحدثوه هذا الأسبوع، مع إجمالي مسيرتهم إلى جانبه.",
+    unitFullRanking: "كل الأعضاء، الأعلى ضررًا طوال مسيرته أولًا. الجدول بيملأ العمود ويتحرك جواه، فالصفحة تفضل بنفس الطول.",
     unitByCountry: "كيف يتوزع أعضاء الوحدة على الدول، ونصيب كل دولة من الوحدة.",
     unitTournaments: "كل بطولة دخلتها الوحدة، وكيف انتهت.",
     allianceDevelopment: "تطور التحالف، ونصيبه من إجمالي العالم، ومكافأة الضرر التي يحملها.",
@@ -1062,7 +1064,7 @@ export const ar: Messages = {
   unitPage: {
     overview: "نظرة عامة", members: "الأعضاء", tournaments: "البطولات", online: "متصلون الآن", unitDamage: "ضرر الوحدة", weekly: "الضرر الأسبوعي", lifetime: "الضرر الكلي", wins: "انتصارات البطولات",
     hq: "المقر", dorm: "المهاجع", level: "المستوى", attackBonus: "مكافأة الهجوم", nextLevel: "المستوى التالي", capacity: "السعة", maxLevel: "الأقصى",
-    byCountry: "الأعضاء حسب الدولة", topWeekly: "الضرر الأسبوعي حسب العضو", calc: "محسوب من الأعضاء المعروضين",
+    byCountry: "الأعضاء حسب الدولة", topWeekly: "الضرر الأسبوعي حسب العضو", fullRanking: "كل الأعضاء حسب الضرر", calc: "محسوب من الأعضاء المعروضين",
     player: "اللاعب", country: "الدولة", lastActive: "آخر نشاط", joined: "الانضمام", sortBy: "ترتيب الأعضاء حسب",
     role: { owner: "المالك", commander: "القائد", member: "عضو" }, join: { open: "الانضمام مفتوح", application: "يتطلب طلب انضمام" },
     noMembers: "لم تُرجع الواجهة أي أعضاء لهذه الوحدة.", ago: "قبل {t}", justNow: "الآن", onlineNow: "متصل", offline: "غير متصل", unknownPresence: "حالة الاتصال غير معروفة",

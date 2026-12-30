@@ -80,6 +80,10 @@ export default async function UnitProfilePage({ params, searchParams }: { params
   const roleOf = (r: string) => (r === "owner" ? u.role.owner : r === "commander" ? u.role.commander : u.role.member);
   const JOIN: Record<string, string> = { open: u.join.open, application: u.join.application };
   const ranked = [...unit.members].filter((x) => x.weeklyDamage !== null).sort((a, b) => (BigInt(b.weeklyDamage!) > BigInt(a.weeklyDamage!) ? 1 : -1));
+  // The full ranking on the right orders by lifetime damage: the left column already ranks this week.
+  const byLifetime = [...unit.members]
+    .filter((x) => x.totalDamage !== null && /^\d+$/.test(x.totalDamage))
+    .sort((a, b) => (BigInt(b.totalDamage!) > BigInt(a.totalDamage!) ? 1 : -1));
   const top = ranked.slice(0, 5);
   const topMax = Number(ranked[0]?.weeklyDamage ?? 0);
   const weekTotal = ranked.reduce((a, x) => a + Number(x.weeklyDamage), 0);
@@ -229,7 +233,7 @@ export default async function UnitProfilePage({ params, searchParams }: { params
 
             </div>
 
-            <div className="ucol">
+            <div className="ucol ucol-fill">
               {/* Damage tiles. */}
               <section className="scard" aria-label={s.damage}>
                 <h2 className="scard-h"><span>{s.damage}</span></h2>
@@ -268,6 +272,35 @@ export default async function UnitProfilePage({ params, searchParams }: { params
                       ))}
                     </tbody>
                   </table>
+                )}
+              </section>
+
+              {/* Every member by damage: this column had the room, so the full ranking lives here and scrolls inside it.
+                  The left column keeps the top five, which stays a summary rather than the same list twice. */}
+              <section className="scard scard-fill" aria-label={u.fullRanking}>
+                <h2 className="scard-h"><span>{u.fullRanking}</span><small>{byLifetime.length} / {sum.count}</small></h2>
+                <p className="sec-note">{m.sectionNotes.unitFullRanking}</p>
+                {byLifetime.length === 0 ? <p className="empty-mini">{u.notProvided}</p> : (
+                  <div className="table-scroll fill-scroll">
+                    <table className="dtable fill-table">
+                      <thead><tr><th>{u.rank}</th><th>{u.player}</th><th className="num">{s.lifetime}</th></tr></thead>
+                      <tbody>
+                        {byLifetime.map((x, i) => (
+                          <tr key={x.id}>
+                            <td className="rank" data-rank={i + 1}>{i + 1}</td>
+                            <td>
+                              <span className="who">
+                                <RemoteImage src={x.avatar} size={24} round fallback={<span className="img-fallback">{x.name.slice(0, 2).toUpperCase()}</span>} />
+                                <Link href={`/players/${encodeURIComponent(x.id)}`} title={x.name} dir="auto">{x.name}</Link>
+                                {x.countryId ? <Link href={`/countries/${encodeURIComponent(x.countryId)}`} aria-label={countryName(x.countryId, d.dir)}><Flag id={x.countryId} d={d} /></Link> : null}
+                              </span>
+                            </td>
+                            <td className="num"><b className="dmg-fig">{x.totalDamage ? <><Icon name="war" size={12} />{compact.format(Number(x.totalDamage))}</> : "—"}</b></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </section>
             </div>

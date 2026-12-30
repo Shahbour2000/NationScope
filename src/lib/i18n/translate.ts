@@ -1,4 +1,5 @@
 import { cacheWrap } from "@/lib/api/instance";
+import placeNames from "./place-names.json";
 import type { Locale } from "@/i18n/messages";
 
 /**
@@ -23,6 +24,48 @@ import type { Locale } from "@/i18n/messages";
 const ARABIC = /[\u0600-\u06FF]/;
 const LATIN = /[A-Za-z]/;
 
+/**
+ * The game's own place names, from its map data (735 regions and their main cities): Arabic spelling -> the name the
+ * game uses in English. A place inside a battle name keeps the game's name instead of being translated word by word,
+ * so «رايات المدينة» reads "Al Madinah banners" and not "City banners". Longest Arabic spelling first, so the full
+ * name wins over a short form of it.
+ */
+const PLACE_PAIRS = placeNames.pairs as [string, string][];
+
+/** True when the match is a whole word in Arabic text, not part of a longer word. */
+function wholeArabicWord(text: string, at: number, length: number): boolean {
+  const before = text[at - 1] ?? " ";
+  const after = text[at + length] ?? " ";
+  return !ARABIC.test(before) && !ARABIC.test(after);
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Puts the game's English place names into Arabic text, so the translator has nothing to guess at. */
+function placesToEnglish(text: string): string {
+  let out = text;
+  for (const [ar, en] of PLACE_PAIRS) {
+    let at = out.indexOf(ar);
+    while (at >= 0) {
+      if (wholeArabicWord(out, at, ar.length)) out = `${out.slice(0, at)}${en}${out.slice(at + ar.length)}`;
+      at = out.indexOf(ar, at + ar.length);
+    }
+  }
+  return out;
+}
+
+/** The mirror image: English place names become their Arabic spelling before an English name is put into Arabic. */
+function placesToArabic(text: string): string {
+  let out = text;
+  for (const [ar, en] of PLACE_PAIRS) {
+    const pattern = new RegExp(`\\b${escapeRegExp(en)}\\b`, "gi");
+    out = out.replace(pattern, ar);
+  }
+  return out;
+}
+
 /** Longest text this will translate; longer text (a newspaper article) is left as written. */
 const MAX_CHARS = 300;
 const TIMEOUT_MS = 5000;
@@ -39,7 +82,10 @@ export function scriptLang(text: string): Locale | null {
  * A value equal to the key means "leave it alone" (a player's name or a joke that should not be translated).
  */
 const OVERRIDES: Record<Locale, Record<string, string>> = {
-  en: {},
+  en: {
+    // With the place name already in English the translator read «سور» as "vultures"; the phrase is a wall.
+    "سور الهندوكوش": "Wall of the Hindu Kush",
+  },
   ar: {
     // "Vote Maddox" is a player's campaign joke, not a phrase: translating it produced "التصويت لمادوكس".
     "Vote Maddox": "Vote Maddox",
@@ -75,11 +121,19 @@ export async function localizeGameText(text: string | null | undefined, locale: 
   const override = OVERRIDES[locale]?.[value];
   if (override !== undefined) return override;
   if (value.length > MAX_CHARS) return value;
+  // Place names first: the game's own English name for a place is the answer, never a literal translation of it.
+  const prepared = from === "ar" ? placesToEnglish(value) : placesToArabic(value);
+  const preparedLang = scriptLang(prepared) ?? from;
+  if (preparedLang === locale) return prepared;
   try {
-    const out = await cacheWrap(() => machineTranslate(value, from, locale), `mt:${from}:${locale}:${value}`, TRANSLATION_TTL_MS);
-    return out ?? value;
+    const out = await cacheWrap(
+      () => machineTranslate(prepared, preparedLang, locale),
+      `mt:${from}:${locale}:${value}`,
+      TRANSLATION_TTL_MS,
+    );
+    return out ?? prepared;
   } catch {
-    return value;
+    return prepared;
   }
 }
 
